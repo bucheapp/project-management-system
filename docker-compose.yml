@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: pms-postgres
+    env_file:
+      - .env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  backend:
+    build:
+      context: "./"
+      dockerfile: Dockerfile
+    container_name: pms-api
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - postgres
+    volumes:
+      - data_volume:/data
+  frontend:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: pms-client
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - backend
+volumes:
+  pgdata:
+  data_volume:
