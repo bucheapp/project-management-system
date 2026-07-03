@@ -9,7 +9,7 @@ public interface UserService {
 	public User get(long id);
 	public User get(String displayId);
 	public List<User> getAll();
-	
+
 	public void create(UserRequest userRequest);
 	public void update(UserRequest userRequest);
 	
