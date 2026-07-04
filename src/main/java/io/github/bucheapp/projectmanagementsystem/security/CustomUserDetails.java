@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -12,8 +11,11 @@ import org.springframework.security.core.userdetails.UserDetails;
 import io.github.bucheapp.projectmanagementsystem.models.User;
 
 public class CustomUserDetails implements UserDetails {
-	@Autowired
-	private User user;
+	private final User user;
+	
+	public CustomUserDetails(User user) {
+		this.user = user;
+	}
 
 	public User getUser() {
 		return user;

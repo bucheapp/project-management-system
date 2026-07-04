@@ -10,6 +10,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToMany;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -32,6 +33,10 @@ public class User {
 	private String displayId;
 	
 	@Column
+	@Email
+	private String email;
+	
+	@Column
 	@NotBlank
 	private String name;
 	
@@ -43,6 +48,10 @@ public class User {
 	
 	@ManyToMany(fetch = FetchType.EAGER)
 	private Set<Permission> permissions;
+	
+	@Column
+	@NotNull
+	private Provider provider;
 
 	@Column
 	@NotNull
