@@ -1,16 +1,21 @@
 package io.github.bucheapp.projectmanagementsystem.models;
 
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToMany;
-import jakarta.validation.constraints.Email;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -22,23 +27,27 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @Entity
+@Table(
+	uniqueConstraints = {
+		@UniqueConstraint(columnNames = {"provider", "provider_id"})
+	}
+)
 public class User {
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	@Column
 	private long Id;
 	
-	@Column
+	@Column(unique=true)
 	@NotNull
 	private String displayId;
 	
 	@Column
-	@Email
-	private String email;
-	
-	@Column
 	@NotBlank
 	private String name;
+
+	@Column(unique=true)
+	private String email;
 	
 	@Column
 	private String iconUrl;
@@ -51,7 +60,12 @@ public class User {
 	
 	@Column
 	@NotNull
+	@Enumerated(EnumType.STRING)
 	private Provider provider;
+
+	@Column
+	@NotNull
+	private String providerId;
 
 	@Column
 	@NotNull
@@ -62,4 +76,17 @@ public class User {
 
 	@Column
 	private Instant deletedAt;
+
+	public Set<Permission> getAllPermissions() {
+		Set<Permission> allPermissions = new HashSet<>();
+
+		Set<Permission> rolePermissions = roles.stream()
+			.flatMap(role -> role.getPermissions().stream())
+			.collect(Collectors.toSet());
+		
+		allPermissions.addAll(rolePermissions);
+		allPermissions.addAll(permissions);
+		
+		return permissions;
+	}
 }

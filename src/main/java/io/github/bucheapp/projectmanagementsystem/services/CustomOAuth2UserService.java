@@ -1,9 +1,71 @@
 package io.github.bucheapp.projectmanagementsystem.services;
 
+import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
+import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
+
+import io.github.bucheapp.projectmanagementsystem.models.Provider;
+import io.github.bucheapp.projectmanagementsystem.models.Role;
+import io.github.bucheapp.projectmanagementsystem.models.User;
+import io.github.bucheapp.projectmanagementsystem.repositories.RoleRepository;
+import io.github.bucheapp.projectmanagementsystem.repositories.UserRepository;
+import io.github.bucheapp.projectmanagementsystem.security.CustomOAuth2User;
 
 @Service
 public class CustomOAuth2UserService extends DefaultOAuth2UserService {
-	
+	@Autowired
+	private UserRepository userRepository;
+
+	@Autowired
+	private RoleRepository roleRepository;
+
+	@Override
+	public OAuth2User loadUser(OAuth2UserRequest userRequest) throws OAuth2AuthenticationException {
+		OAuth2User oAuth2User = super.loadUser(userRequest);
+
+		String provider = userRequest.getClientRegistration().getRegistrationId();
+
+		User user = null;
+
+		if ("github".equals(provider)) {
+			String providerId = String.valueOf(oAuth2User.getAttribute("id"));
+			String name = oAuth2User.getAttribute("name");
+			String email = oAuth2User.getAttribute("email");
+			String avatarUrl = oAuth2User.getAttribute("avatar_url");
+
+			user = userRepository.findByProviderAndProviderId(Provider.GITHUB,providerId)
+					.orElseGet(() -> {
+						User newUser = new User();
+						newUser.setCreateAt(Instant.now());
+						newUser.setName(name);
+						newUser.setEmail(email);
+						newUser.setIconUrl(avatarUrl);
+
+						// displayIdを生成する
+						newUser.setDisplayId("test");
+
+						Role userRole = roleRepository.findByName("ROLE_USER")
+						.orElseThrow();
+
+						Set<Role> roles = new HashSet<Role>();
+						roles.add(userRole);
+
+						newUser.setRoles(roles);
+
+						return userRepository.save(newUser);
+					});
+		}
+
+		return new CustomOAuth2User(
+			user,
+			oAuth2User.getAttributes()
+		);
+	}
 }

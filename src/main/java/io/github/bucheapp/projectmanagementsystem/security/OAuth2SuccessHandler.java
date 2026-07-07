@@ -1,14 +1,17 @@
 package io.github.bucheapp.projectmanagementsystem.security;
 
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import java.io.IOException;
+import java.time.Instant;
+
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
-import org.springframework.security.oauth2.core.user.OAuth2User;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
-
+import io.github.bucheapp.projectmanagementsystem.models.RefreshToken;
 import io.github.bucheapp.projectmanagementsystem.models.User;
 import io.github.bucheapp.projectmanagementsystem.repositories.UserRepository;
 import io.github.bucheapp.projectmanagementsystem.services.JwtService;
@@ -27,16 +30,40 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
 			Authentication authentication
 			) throws IOException {
 		
-		OAuth2User oAuth2User = (OAuth2User) authentication.getPrincipal();
-		String provider = ((OAuth2AuthenticationToken) authentication).getAuthorizedClientRegistrationId();
+		CustomOAuth2User principal = (CustomOAuth2User) authentication.getPrincipal();
+		User user = principal.getUser();
 		
-		String email = oAuth2User.getAttribute("email");
-		
-		User user = userRepository.findByEmail(email)
-				.orElseGet(() -> {
-					User newUser = new User();
-					newUser.setEmail(email);
-					return userRepository.save(newUser);
-				});
+		String refreshTokenText = jwtService.generateRefreshToken();
+		String accessTokenText = jwtService.generateAccessToken(user.getId(),
+			user.getAllPermissions().stream()
+			.map(permission -> permission.getName())
+			.toList()
+		);
+
+		int time = 60 * 60 * 24 * 7;
+
+		RefreshToken refreshToken = new RefreshToken();
+		refreshToken.setToken(refreshTokenText);
+		refreshToken.setExpiryDate(Instant.now().plusSeconds(time));
+
+		Cookie refreshCookie = new Cookie("refreshToken", refreshTokenText);
+		refreshCookie.setHttpOnly(true);
+		// TODO : Https化にした時はtrueにする
+		refreshCookie.setSecure(false);
+		refreshCookie.setPath("/");
+		refreshCookie.setMaxAge(time);
+
+		response.addCookie(refreshCookie);
+
+
+		response.setContentType("application/json");
+		response.setCharacterEncoding("UTF-8");
+
+		response.getWriter().write(
+			"{\"accessToken\":" + accessTokenText + "}"
+		);
+
+		// TODO : フロントにログイン成功のリダイレクトを行う
+		getRedirectStrategy().sendRedirect(request, response, "");
 	}
 }

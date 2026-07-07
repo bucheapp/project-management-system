@@ -20,7 +20,7 @@ public class Permission {
 	private long Id;
 
 	@NotNull
-	@Column
+	@Column(unique=true)
 	private String name;
 	
 	public Permission(String name) {

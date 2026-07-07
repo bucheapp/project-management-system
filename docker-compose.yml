@@ -17,6 +17,8 @@ services:
       - postgres
     volumes:
       - data_volume:/data
+    env_file:
+      - .env
   frontend:
     build:
       context: ./client

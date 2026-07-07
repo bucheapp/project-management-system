@@ -40,26 +40,8 @@ public class CustomUserDetails implements UserDetails {
 	public Collection<? extends GrantedAuthority> getAuthorities() {
 		List<GrantedAuthority> authorities = new ArrayList<>();
 		
-		/*
-		// Role
 		authorities.addAll(
-			user.getRoles().stream()
-			.map(role -> new SimpleGrantedAuthority("ROLE_" + role.getName()))
-			.toList()
-		);
-		*/
-		
-		// Role Permission
-		authorities.addAll(
-			user.getRoles().stream()
-			.flatMap(role -> role.getPermissions().stream())
-			.map(permission -> new SimpleGrantedAuthority(permission.getName()))
-			.toList()
-		);
-		
-		// User Permission
-		authorities.addAll(
-			user.getPermissions().stream()
+			user.getAllPermissions().stream()
 			.map(permission -> new SimpleGrantedAuthority(permission.getName()))
 			.toList()
 		);
