@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import io.github.bucheapp.projectmanagementsystem.models.Provider;
 import io.github.bucheapp.projectmanagementsystem.models.Role;
 import io.github.bucheapp.projectmanagementsystem.models.User;
+import io.github.bucheapp.projectmanagementsystem.models.UserState;
 import io.github.bucheapp.projectmanagementsystem.repositories.RoleRepository;
 import io.github.bucheapp.projectmanagementsystem.repositories.UserRepository;
 import io.github.bucheapp.projectmanagementsystem.security.CustomOAuth2User;
@@ -47,8 +48,9 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 						newUser.setName(name);
 						newUser.setEmail(email);
 						newUser.setIconUrl(avatarUrl);
+						newUser.setState(UserState.ACTIVE);
 
-						// displayIdを生成する
+						// TODO: displayIdを生成するサービスを作成
 						newUser.setDisplayId("test");
 
 						Role userRole = roleRepository.findByName("ROLE_USER")

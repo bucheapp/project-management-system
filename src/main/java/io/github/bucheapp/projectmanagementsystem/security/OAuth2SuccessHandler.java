@@ -35,23 +35,22 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
 		
 		String refreshTokenText = jwtService.generateRefreshToken();
 		String accessTokenText = jwtService.generateAccessToken(user.getId(),
+			user.getDisplayId(),
 			user.getAllPermissions().stream()
 			.map(permission -> permission.getName())
 			.toList()
 		);
 
-		int time = 60 * 60 * 24 * 7;
-
 		RefreshToken refreshToken = new RefreshToken();
 		refreshToken.setToken(refreshTokenText);
-		refreshToken.setExpiryDate(Instant.now().plusSeconds(time));
+		refreshToken.setExpiryDate(Instant.now().plusMillis(60 * 60 * 24 * 7 * 1000));
 
 		Cookie refreshCookie = new Cookie("refreshToken", refreshTokenText);
 		refreshCookie.setHttpOnly(true);
 		// TODO : Https化にした時はtrueにする
 		refreshCookie.setSecure(false);
 		refreshCookie.setPath("/");
-		refreshCookie.setMaxAge(time);
+		refreshCookie.setMaxAge(60 * 60 * 24 * 7);
 
 		response.addCookie(refreshCookie);
 
