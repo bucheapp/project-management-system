@@ -2,7 +2,6 @@ package io.github.bucheapp.projectmanagementsystem.config;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -26,14 +25,11 @@ import lombok.RequiredArgsConstructor;
 @EnableMethodSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
-	@Autowired
-	private JwtAuthenticationFilter jwtAuthenticationFilter;
+	private final JwtAuthenticationFilter jwtAuthenticationFilter;
 	
-	@Autowired
-	private CustomOAuth2UserService customOAuth2UserService;
+	private final CustomOAuth2UserService customOAuth2UserService;
 	
-	@Autowired
-	private OAuth2SuccessHandler oAuth2SuccessHandler;
+	private final OAuth2SuccessHandler oAuth2SuccessHandler;
 	
 	@Value("${app.cors.allowed-origins}")
 	private List<String> allowedOrigins;

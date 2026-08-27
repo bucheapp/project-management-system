@@ -1,16 +1,16 @@
 package io.github.bucheapp.projectmanagementsystem.security;
 
+import java.io.IOException;
+import java.time.Instant;
+
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import java.io.IOException;
-import java.time.Instant;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
+
 import io.github.bucheapp.projectmanagementsystem.models.RefreshToken;
 import io.github.bucheapp.projectmanagementsystem.models.User;
 import io.github.bucheapp.projectmanagementsystem.repositories.UserRepository;
@@ -18,11 +18,14 @@ import io.github.bucheapp.projectmanagementsystem.services.JwtService;
 
 @Component
 public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
-	@Autowired
-	private JwtService jwtService;
+	private final JwtService jwtService;
 	
-	@Autowired
-	UserRepository userRepository;
+	final UserRepository userRepository;
+
+	OAuth2SuccessHandler(UserRepository userRepository, JwtService jwtService) {
+		this.userRepository = userRepository;
+		this.jwtService = jwtService;
+	}
 	
 	public void onAuthenticationSuccess(
 			HttpServletRequest request,

@@ -1,6 +1,5 @@
 package io.github.bucheapp.projectmanagementsystem.services;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -10,8 +9,11 @@ import io.github.bucheapp.projectmanagementsystem.repositories.UserRepository;
 import io.github.bucheapp.projectmanagementsystem.security.CustomUserDetails;
 
 public class CustomUserDetailsService implements UserDetailsService {
-	@Autowired
-	private UserRepository userRepository;
+	private final UserRepository userRepository;
+
+	CustomUserDetailsService(UserRepository userRepository) {
+		this.userRepository = userRepository;
+	}
 	
 	public UserDetails loadUserById(long id) {
 		User user = userRepository.findById(id)

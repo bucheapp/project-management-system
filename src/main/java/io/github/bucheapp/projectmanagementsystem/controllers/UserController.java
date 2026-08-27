@@ -1,6 +1,5 @@
 package io.github.bucheapp.projectmanagementsystem.controllers;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,42 +19,47 @@ import io.github.bucheapp.projectmanagementsystem.services.UserService;
 @RestController
 @RequestMapping("api/users")
 public class UserController {
-	@Autowired
-	private UserService userService;
+	private final UserService userService;
+
+	UserController(UserService userService) {
+		this.userService = userService;
+	}
     
-	@GetMapping("{displayId}")
-	public ResponseEntity<UserResponse> getUser(@PathVariable String displayId) {
-		User user = userService.get(displayId);
+	@GetMapping("{userDisplayId}")
+	public ResponseEntity<UserResponse> getUser(@PathVariable String userDisplayId) {
+		User user = userService.get(userDisplayId);
 		UserResponse userResponse = new UserResponse(user);
 
 		return ResponseEntity.ok(userResponse);
 	}
 
-	@PutMapping("me")
+	@PutMapping("{userDisplayId}")
 	public ResponseEntity<UserResponse> updateUser(
+		@PathVariable String userDisplayId,
 		@RequestBody UpdateUserRequest updateUserRequest
 	) {
-		User user = userService.update(updateUserRequest);
+		User user = userService.update(userDisplayId,updateUserRequest);
 
 		UserResponse userResponse = new UserResponse(user);
 		
 		return ResponseEntity.ok(userResponse);
 	}
 
-	@PatchMapping("me")
+	@PatchMapping("{userDisplayId}")
 	public ResponseEntity<UserResponse> updatePassword(
+		@PathVariable String userDisplayId,
 		@RequestBody UpdatePasswordRequest updatePasswordRequest
 	) {
-		User user = userService.updatePassword(updatePasswordRequest);
+		User user = userService.updatePassword(userDisplayId,updatePasswordRequest);
 
 		UserResponse userResponse = new UserResponse(user);
 		
 		return ResponseEntity.ok(userResponse);
 	}
 
-	@DeleteMapping("{displayId}")
-	public ResponseEntity<Void> deleteUser(@PathVariable String displayId) {
-		userService.delete(displayId);
+	@DeleteMapping("{userDisplayId}")
+	public ResponseEntity<Void> deleteUser(@PathVariable String userDisplayId) {
+		userService.delete(userDisplayId);
 		return ResponseEntity.ok().build();
 	}
 }

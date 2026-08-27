@@ -6,7 +6,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import javax.crypto.SecretKey;
+
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.stereotype.Service;
 
@@ -16,8 +17,11 @@ import io.jsonwebtoken.security.Keys;
 
 @Service
 public class JwtServiceImpl implements JwtService {
-	@Autowired
-	private SecretKeyService secretKeyService;
+	private final SecretKeyService secretKeyService;
+
+	JwtServiceImpl(SecretKeyService secretKeyService) {
+		this.secretKeyService = secretKeyService;
+	}
 
 	@Override
 	public String generateAccessToken(long id,String displayId, List<String> permissions) throws IOException {
@@ -28,8 +32,8 @@ public class JwtServiceImpl implements JwtService {
 		.claim("id", id)
 		.claim("displayId",displayId)
 		.claim("permissions", permissions)
-		.setIssuedAt(new Date(now))
-		.setExpiration(new Date(now + 60 * 60 * 1000))
+		.issuedAt(new Date(now))
+		.expiration(new Date(now + 60 * 60 * 1000))
 		.signWith(Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8)))
 		.compact();
 	}
@@ -45,10 +49,14 @@ public class JwtServiceImpl implements JwtService {
 		try {
 			String secretKey = secretKeyService.getOrCreate();
 
-			Jwts.parserBuilder()
-				.setSigningKey(Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8)))
+			SecretKey key = Keys.hmacShaKeyFor(
+				secretKey.getBytes(StandardCharsets.UTF_8)
+			);
+
+			Jwts.parser()
+				.verifyWith(key)
 				.build()
-				.parseClaimsJws(token);
+				.parseSignedClaims(token);
 
 			return true;
 		} catch (JwtException | IllegalArgumentException e) {
@@ -75,11 +83,15 @@ public class JwtServiceImpl implements JwtService {
 	private Claims extractClaims(String token) throws IOException {
 		String secretKey = secretKeyService.getOrCreate();
 
-		return Jwts.parserBuilder()
-			.setSigningKey(Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8)))
+		SecretKey key = Keys.hmacShaKeyFor(
+			secretKey.getBytes(StandardCharsets.UTF_8)
+		);
+
+		return Jwts.parser()
+			.verifyWith(key)
 			.build()
-			.parseClaimsJws(token)
-			.getBody();
+			.parseSignedClaims(token)
+			.getPayload();
 	}
 
 }
