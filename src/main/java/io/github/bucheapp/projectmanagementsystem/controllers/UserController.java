@@ -1,16 +1,16 @@
 package io.github.bucheapp.projectmanagementsystem.controllers;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import io.github.bucheapp.projectmanagementsystem.dto.request.UpdatePasswordRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateUserRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.response.UserResponse;
 import io.github.bucheapp.projectmanagementsystem.models.User;
@@ -33,28 +33,25 @@ public class UserController {
 		return ResponseEntity.ok(userResponse);
 	}
 
-	@PutMapping("{userDisplayId}")
+	@PutMapping("me")
 	public ResponseEntity<UserResponse> updateUser(
-		@PathVariable String userDisplayId,
 		@RequestBody UpdateUserRequest updateUserRequest
 	) {
-		User user = userService.update(userDisplayId,updateUserRequest);
-
-		UserResponse userResponse = new UserResponse(user);
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		long userId = (Long) authentication.getPrincipal();
 		
-		return ResponseEntity.ok(userResponse);
+		userService.update(userId,updateUserRequest);
+		
+		return ResponseEntity.ok().build();
 	}
-
-	@PatchMapping("{userDisplayId}")
-	public ResponseEntity<UserResponse> updatePassword(
-		@PathVariable String userDisplayId,
-		@RequestBody UpdatePasswordRequest updatePasswordRequest
-	) {
-		User user = userService.updatePassword(userDisplayId,updatePasswordRequest);
-
-		UserResponse userResponse = new UserResponse(user);
+	
+	@DeleteMapping("me")
+	public ResponseEntity<Void> deleteMe() {
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		long userId = (Long) authentication.getPrincipal();
 		
-		return ResponseEntity.ok(userResponse);
+		userService.delete(userId);
+		return ResponseEntity.ok().build();
 	}
 
 	@DeleteMapping("{userDisplayId}")
