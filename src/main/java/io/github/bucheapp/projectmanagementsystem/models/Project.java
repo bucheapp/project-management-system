@@ -14,6 +14,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter
+@Setter
 @NoArgsConstructor
 @Entity
 public class Project {
@@ -37,6 +38,7 @@ public class Project {
 	private Member owner;
 	
 	@Column
+	@NotNull
 	private Instant startDate;
 	
 	@Column
@@ -44,14 +46,11 @@ public class Project {
 	
 	@Column
 	@NotNull
-	@Setter
 	private Instant createdAt;
 
 	@Column
-	@Setter
 	private Instant updatedAt;
 
 	@Column
-	@Setter
 	private Instant deletedAt;
 }

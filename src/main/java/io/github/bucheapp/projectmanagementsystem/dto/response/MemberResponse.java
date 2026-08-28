@@ -5,8 +5,9 @@ import lombok.Data;
 
 @Data
 public class MemberResponse {
+	UserResponse userResponse;
 	
 	public MemberResponse(Member member) {
-		
+		this.userResponse = new UserResponse(member.getUser());
 	}
 }
