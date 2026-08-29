@@ -7,6 +7,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToOne;
 import jakarta.validation.constraints.NotNull;
 
 import lombok.Getter;
@@ -26,6 +27,11 @@ public class RefreshToken {
 	@Column(unique = true)
 	@NotNull
 	private String token;
+	
+	@Column
+	@NotNull
+	@OneToOne
+	private User user;
 
 	@Column
 	@NotNull
