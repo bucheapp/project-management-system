@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateUserRequest;
+import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateUserStateRequest;
 import io.github.bucheapp.projectmanagementsystem.models.User;
 import io.github.bucheapp.projectmanagementsystem.repositories.UserRepository;
 
@@ -15,6 +16,11 @@ public class UserServiceImpl implements UserService {
 
 	UserServiceImpl(UserRepository userRepository) {
 		this.userRepository = userRepository;
+	}
+	
+	@Override
+	public User get(long userId) {
+		return userRepository.findById(userId).orElseThrow();
 	}
 
 	@Override
@@ -42,16 +48,27 @@ public class UserServiceImpl implements UserService {
 		
 		userRepository.save(user);
 	}
+	
+	@Override
+	public void updateState(String userDisplayId, UpdateUserStateRequest updateUserStateRequest) {
+		User user = userRepository.findByDisplayId(userDisplayId).orElseThrow();
+		user.setState(updateUserStateRequest.getState());
+		userRepository.save(user);
+	}
 
 	@Override
 	public void delete(long userId) {		
 		User user = userRepository.findById(userId).orElseThrow();
 		user.setDeletedAt(Instant.now());
+		
+		userRepository.save(user);
 	}
 	
 	@Override
 	public void delete(String userDisplayId) {
 		User user = userRepository.findByDisplayId(userDisplayId).orElseThrow();
 		user.setDeletedAt(Instant.now());
+		
+		userRepository.save(user);
 	}
 }

@@ -3,13 +3,16 @@ package io.github.bucheapp.projectmanagementsystem.services;
 import java.util.List;
 
 import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateUserRequest;
+import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateUserStateRequest;
 import io.github.bucheapp.projectmanagementsystem.models.User;
 
 public interface UserService {
+	public User get(long userId);
 	public User get(String userDisplayId);
 	public List<User> getAll();
 
 	public void update(long userId,UpdateUserRequest updateUserRequest);
+	public void updateState(String userDisplayId,UpdateUserStateRequest updateUserStateRequest);
 	
 	public void delete(long userId);
 	public void delete(String userDisplayId);

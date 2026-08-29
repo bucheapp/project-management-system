@@ -5,6 +5,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateUserRequest;
+import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateUserStateRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.response.UserResponse;
 import io.github.bucheapp.projectmanagementsystem.models.User;
 import io.github.bucheapp.projectmanagementsystem.services.UserService;
@@ -24,6 +26,17 @@ public class UserController {
 	UserController(UserService userService) {
 		this.userService = userService;
 	}
+	
+	@GetMapping("me")
+	public ResponseEntity<UserResponse> getMe() {
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		long userId = (Long) authentication.getPrincipal();
+		
+		User user = userService.get(userId);
+		UserResponse userResponse = new UserResponse(user);
+
+		return ResponseEntity.ok(userResponse);
+	}
     
 	@GetMapping("{userDisplayId}")
 	public ResponseEntity<UserResponse> getUser(@PathVariable String userDisplayId) {
@@ -34,13 +47,23 @@ public class UserController {
 	}
 
 	@PutMapping("me")
-	public ResponseEntity<UserResponse> updateUser(
+	public ResponseEntity<Void> updateMe(
 		@RequestBody UpdateUserRequest updateUserRequest
 	) {
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 		long userId = (Long) authentication.getPrincipal();
 		
 		userService.update(userId,updateUserRequest);
+		
+		return ResponseEntity.ok().build();
+	}
+	
+	@PatchMapping("{userDisplayId}/state")
+	public ResponseEntity<Void> updateUserState(
+			@PathVariable String userDisplayId,
+			@RequestBody UpdateUserStateRequest updateUserStateRequest
+		) {
+		userService.updateState(userDisplayId, updateUserStateRequest);
 		
 		return ResponseEntity.ok().build();
 	}
