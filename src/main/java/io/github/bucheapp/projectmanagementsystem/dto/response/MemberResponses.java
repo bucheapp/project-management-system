@@ -1,17 +1,15 @@
 package io.github.bucheapp.projectmanagementsystem.dto.response;
 
-import java.util.List;
+import java.util.Set;
 
 import io.github.bucheapp.projectmanagementsystem.models.Member;
-import lombok.Data;
 
-@Data
 public class MemberResponses {
-	List<MemberResponse> members;
+	Set<MemberResponse> members;
 	
-	public MemberResponses(List<Member> members) {
+	public MemberResponses(Set<Member> members) {
 		for(Member member : members) {
-			this.members.add(new MemberResponse(member));
+			members.add(member);
 		}
 	}
 }

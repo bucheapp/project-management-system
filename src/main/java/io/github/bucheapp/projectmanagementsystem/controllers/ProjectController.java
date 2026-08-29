@@ -1,8 +1,10 @@
 package io.github.bucheapp.projectmanagementsystem.controllers;
 
-import java.util.List;
+import java.util.Set;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -30,7 +32,7 @@ public class ProjectController {
 	
 	@GetMapping
 	public ResponseEntity<ProjectResponses> getAll() {
-		List<Project> projects =  projectService.getAll();
+		Set<Project> projects =  projectService.getAll();
 		ProjectResponses projectResponses = new ProjectResponses(projects);
 		return ResponseEntity.ok(projectResponses);
 	}
@@ -44,7 +46,10 @@ public class ProjectController {
 	
 	@PostMapping
 	public ResponseEntity<ProjectResponse> createProject(ProjectRequest projectRequest) {
-		Project project = projectService.create(projectRequest);
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		long userId = (Long) authentication.getPrincipal();
+		
+		Project project = projectService.create(userId,projectRequest);
 		ProjectResponse projectResponse = new ProjectResponse(project);
 		return ResponseEntity.ok(projectResponse);
 	}
@@ -53,14 +58,20 @@ public class ProjectController {
 	public ResponseEntity<Void> updateProject(
 			@PathVariable String projectDisplayId,
 			@RequestBody UpdateProjectRequest updatePtojectRequest) {
-		projectService.update(projectDisplayId, updatePtojectRequest);
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		long userId = (Long) authentication.getPrincipal();
+		
+		projectService.update(userId,projectDisplayId, updatePtojectRequest);
 		
 		return ResponseEntity.ok().build();
 	}
 	
 	@DeleteMapping("{projectDisplayId}")
 	public ResponseEntity<Void> deleteProject(@PathVariable String projectDisplayId) {
-		projectService.delete(projectDisplayId);
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		long userId = (Long) authentication.getPrincipal();
+		
+		projectService.delete(userId,projectDisplayId);
 		return ResponseEntity.ok().build();
 	}
 }

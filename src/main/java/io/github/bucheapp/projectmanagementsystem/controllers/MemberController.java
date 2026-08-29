@@ -1,6 +1,6 @@
 package io.github.bucheapp.projectmanagementsystem.controllers;
 
-import java.util.List;
+import java.util.Set;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,7 +13,7 @@ import io.github.bucheapp.projectmanagementsystem.models.Member;
 import io.github.bucheapp.projectmanagementsystem.services.MemberService;
 
 @RestController
-@RequestMapping("api/members")
+@RequestMapping("api/projects")
 public class MemberController {
 	final MemberService memberService;
 
@@ -25,8 +25,9 @@ public class MemberController {
 	public ResponseEntity<MemberResponses> getAll(
 			@PathVariable String projectDisplayId
 			) {
-		List<Member> members = memberService.getAll(projectDisplayId);
+		Set<Member> members = memberService.getAll(projectDisplayId);
 		MemberResponses memberResponses = new MemberResponses(members);
+		
 		return ResponseEntity.ok(memberResponses);
 	}
 }

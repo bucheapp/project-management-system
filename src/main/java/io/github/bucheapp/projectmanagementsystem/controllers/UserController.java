@@ -46,17 +46,14 @@ public class UserController {
 	}
 
 	@PatchMapping("{userDisplayId}")
-	public ResponseEntity<UserResponse> updatePassword(
+	public ResponseEntity<Void> updatePassword(
 		@PathVariable String userDisplayId,
 		@RequestBody UpdatePasswordRequest updatePasswordRequest
 	) {
-		User user = userService.updatePassword(userDisplayId,updatePasswordRequest);
-
-		UserResponse userResponse = new UserResponse(user);
-		
-		return ResponseEntity.ok(userResponse);
+		userService.updatePassword(userDisplayId,updatePasswordRequest);
+		return ResponseEntity.ok().build();
 	}
-
+	
 	@DeleteMapping("{userDisplayId}")
 	public ResponseEntity<Void> deleteUser(@PathVariable String userDisplayId) {
 		userService.delete(userDisplayId);
