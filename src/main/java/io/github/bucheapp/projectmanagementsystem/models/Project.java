@@ -9,23 +9,27 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.validation.constraints.NotNull;
 
-import lombok.Getter;
+import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-@Getter
-@Setter
+@Data
 @NoArgsConstructor
 @Entity
 public class Project {
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	@Column
-	private long Id;
+	private long id;
+	
+	@Column(unique=true)
+	@NotNull
+	@Setter
+	private String displayId;
 
 	@Column(unique=true)
 	@NotNull
-	private String name;
+	private String title;
 	
 	@Column
 	private String description;

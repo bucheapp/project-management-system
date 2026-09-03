@@ -17,7 +17,7 @@ public class Permission {
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	@Column
-	private long Id;
+	private long id;
 
 	@NotNull
 	@Column(unique=true)

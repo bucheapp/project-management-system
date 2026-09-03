@@ -4,8 +4,10 @@ import java.util.Set;
 
 import io.github.bucheapp.projectmanagementsystem.models.Project;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
+@NoArgsConstructor
 public class ProjectResponses {
 	Set<ProjectResponse> projects;
 	

@@ -4,10 +4,13 @@ import java.time.Instant;
 
 import io.github.bucheapp.projectmanagementsystem.models.Project;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
+@NoArgsConstructor
 public class ProjectResponse {
-	String name;
+	String displayId;
+	String title;
 	String description;
 	Instant startDate;
 	Instant endDate;
@@ -16,7 +19,7 @@ public class ProjectResponse {
 	Instant deletedAt;
 	
 	public ProjectResponse(Project project) {
-		name = project.getName();
+		title = project.getTitle();
 		description = project.getDescription();
 		startDate = project.getStartDate();
 		endDate = project.getEndDate();

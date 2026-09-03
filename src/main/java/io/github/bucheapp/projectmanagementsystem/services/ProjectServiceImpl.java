@@ -1,5 +1,6 @@
 package io.github.bucheapp.projectmanagementsystem.services;
 
+import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -43,8 +44,7 @@ public class ProjectServiceImpl implements ProjectService {
 
 	@Override
 	public Set<Project> getAll() {
-		Set<Project> projects = new HashSet<>(projectRepository.findAll());
-		return projects;
+		return new HashSet<>(projectRepository.findAll());
 	}
 
 	@Override
@@ -54,71 +54,72 @@ public class ProjectServiceImpl implements ProjectService {
 		creator.setUser(user);
 		
 		Project project = new Project();
-		project.setName(projectRequest.getName());
+		project.setTitle(projectRequest.getTitle());
 		project.setCreator(creator);
 		project.setOwner(creator);
 		project.setDescription(projectRequest.getDescription());
 		project.setStartDate(projectRequest.getStartDate());
 		project.setEndDate(projectRequest.getEndDate());
+		project.setCreatedAt(Instant.now());
 		
 		return projectRepository.save(project);
 	}
 
 	@Override
 	public void update(long userId,String projectDisplayId, UpdateProjectRequest updateProjectRequest) {
-		User user = userRepository.findById(userId).orElseThrow();
-		Member member = memberRepository.findByUser(user).orElseThrow();
-		
 		Project project = projectRepository.findByDisplayId(projectDisplayId)
-							.orElseThrow();
+				.orElseThrow();
+		
+		User user = userRepository.findById(userId).orElseThrow();
+		Member member = memberRepository.findByUserAndProject(user,project).orElseThrow();
 		
 		ProjectPermission editProjectPermission = projectPermissionRepository.findByName("EDIT").orElseThrow();
 		
-		if(member.getAllProjectPermissions().contains(editProjectPermission)) {
-			if(user.getId() == project.getId()) {
-				return;
-			}
-			
-			if(updateProjectRequest.getName() != null) {
-				project.setName(updateProjectRequest.getName());
-			}
-			
-			if(updateProjectRequest.getDescription() != null) {
-				project.setDescription(updateProjectRequest.getDescription());
-			}
-			
-			if(updateProjectRequest.getStartDate() != null) {
-				project.setStartDate(updateProjectRequest.getStartDate());
-			}
-			
-			if(updateProjectRequest.getEndDate() != null) {
-				project.setEndDate(updateProjectRequest.getEndDate());
-			}
-			
-			projectRepository.save(project);
-		} else {
+		if(!member.getAllProjectPermissions().contains(editProjectPermission)) {
 			//TODO : 403エラーを出す
 		}
+		
+		if(user.getId() == project.getId()) {
+			return;
+		}
+		
+		if(updateProjectRequest.getTitle() != null) {
+			project.setTitle(updateProjectRequest.getTitle());
+		}
+		
+		if(updateProjectRequest.getDescription() != null) {
+			project.setDescription(updateProjectRequest.getDescription());
+		}
+		
+		if(updateProjectRequest.getStartDate() != null) {
+			project.setStartDate(updateProjectRequest.getStartDate());
+		}
+		
+		if(updateProjectRequest.getEndDate() != null) {
+			project.setEndDate(updateProjectRequest.getEndDate());
+		}
+		
+		projectRepository.save(project);
 	}
 
 	@Override
 	public void delete(long userId,String projectDisplayId) {
-		User user = userRepository.findById(userId).orElseThrow();
-		Member member = memberRepository.findByUser(user).orElseThrow();
-		
 		Project project = projectRepository.findByDisplayId(projectDisplayId)
 				.orElseThrow();
 		
+		User user = userRepository.findById(userId).orElseThrow();
+		Member member = memberRepository.findByUserAndProject(user,project).orElseThrow();
+		
 		ProjectPermission deleteProjectPermission = projectPermissionRepository.findByName("DELETE").orElseThrow();
 		
-		if(member.getAllProjectPermissions().contains(deleteProjectPermission)) {
-			if(user.getId() == project.getId()) {
-				return;
-			}
-			
-			projectRepository.delete(project);
-		} else {
-			//TODO : 403エラーを出す
+		if(!member.getAllProjectPermissions().contains(deleteProjectPermission)) {
+			//403エラー
 		}
+		
+		if(user.getId() == project.getId()) {
+			return;
+		}
+		
+		projectRepository.delete(project);
 	}
 }

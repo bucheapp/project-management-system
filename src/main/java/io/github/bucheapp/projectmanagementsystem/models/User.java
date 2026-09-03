@@ -35,7 +35,7 @@ public class User {
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	@Column
-	private long Id;
+	private long id;
 	
 	@Column(unique=true)
 	@NotNull

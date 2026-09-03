@@ -7,9 +7,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -54,7 +54,7 @@ public class ProjectController {
 		return ResponseEntity.ok(projectResponse);
 	}
 	
-	@PatchMapping("{projectDisplayId}")
+	@PutMapping("{projectDisplayId}")
 	public ResponseEntity<Void> updateProject(
 			@PathVariable String projectDisplayId,
 			@RequestBody UpdateProjectRequest updatePtojectRequest) {

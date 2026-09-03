@@ -24,7 +24,7 @@ public class Member {
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	@Column
-	private long Id;
+	private long id;
 	
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "user_id")
@@ -33,7 +33,6 @@ public class Member {
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "project_id")
 	private Project project;
-	
 	
 	@ManyToMany(fetch = FetchType.EAGER)
 	Set<ProjectRole> projectRoles;
