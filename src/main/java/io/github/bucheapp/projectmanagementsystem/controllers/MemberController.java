@@ -3,6 +3,8 @@ package io.github.bucheapp.projectmanagementsystem.controllers;
 import java.util.Set;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -10,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import io.github.bucheapp.projectmanagementsystem.dto.response.MemberResponse;
 import io.github.bucheapp.projectmanagementsystem.dto.response.MemberResponses;
 import io.github.bucheapp.projectmanagementsystem.models.Member;
 import io.github.bucheapp.projectmanagementsystem.services.MemberService;
@@ -34,10 +37,17 @@ public class MemberController {
 	}
 	
 	@PostMapping
-	public void joinProject(
+	public ResponseEntity<MemberResponse> joinProject(
 			@PathVariable String projectDisplayId
 			) {
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		long userId = (Long) authentication.getPrincipal();
 		
+		Member member = memberService.join(userId, projectDisplayId);
+		
+		MemberResponse memberResponse = new MemberResponse(member);
+		
+		return ResponseEntity.ok(memberResponse);
 	}
 	
 	

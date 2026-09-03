@@ -38,18 +38,29 @@ public class DataInitializer implements CommandLineRunner {
 		
 		Permission updateUserStatePermission = new Permission("UPDATE_USERSTATE");
 		
-		Permission grantUserPermission = new Permission("GRANT_USER");
-		Permission revokeUserPermission = new Permission("REVOKE_USER");
+		Permission grantPermission = new Permission("GRANT_PERMISSION");
+		Permission revokePermission = new Permission("REVOKE_PERMISSION");
 		
 		permissionRepository.save(updateUserPermission);
 		permissionRepository.save(deleteUserPermission);
 		permissionRepository.save(updateUserStatePermission);
-		permissionRepository.save(grantUserPermission);
-		permissionRepository.save(revokeUserPermission);
+		permissionRepository.save(grantPermission);
+		permissionRepository.save(revokePermission);
 		
 		//Role
 		Role superAdminRole = new Role("SUPER_ADMIN");
+		superAdminRole.getPermissions().add(updateUserPermission);
+		superAdminRole.getPermissions().add(deleteUserPermission);
+		superAdminRole.getPermissions().add(updateUserStatePermission);
+		superAdminRole.getPermissions().add(grantPermission);
+		superAdminRole.getPermissions().add(revokePermission);
+		
 		Role adminRole = new Role("ADMIN");
+		adminRole.getPermissions().add(deleteUserPermission);
+		adminRole.getPermissions().add(updateUserStatePermission);
+		adminRole.getPermissions().add(grantPermission);
+		adminRole.getPermissions().add(revokePermission);
+		
 		Role userRole = new Role("USER");
 		
 		roleRepository.save(superAdminRole);
@@ -64,8 +75,8 @@ public class DataInitializer implements CommandLineRunner {
 		ProjectPermission editTaskProjectPermission = new ProjectPermission("EDIT_TASK");
 		ProjectPermission deleteTaskProjectPermission = new ProjectPermission("DELETE_TASK");
 		
-		ProjectPermission grantMemberProjectPermission = new ProjectPermission("GRANT_MEMBER");
-		ProjectPermission revokeMemberProjectPermission = new ProjectPermission("REVOKE_MEMBER");
+		ProjectPermission grantPermissionProjectPermission = new ProjectPermission("GRANT_PERMISSION");
+		ProjectPermission revokePermissionProjectPermission = new ProjectPermission("REVOKE_PERMISSION");
 		
 		ProjectPermission kickMemberProjectPermission = new ProjectPermission("KICK_MEMBER");
 		ProjectPermission banMemberProjectPermission = new ProjectPermission("KICK_MEMBER");
@@ -79,8 +90,8 @@ public class DataInitializer implements CommandLineRunner {
 		projectPermissionRepository.save(editTaskProjectPermission);
 		projectPermissionRepository.save(deleteTaskProjectPermission);
 		
-		projectPermissionRepository.save(grantMemberProjectPermission);
-		projectPermissionRepository.save(revokeMemberProjectPermission);
+		projectPermissionRepository.save(grantPermissionProjectPermission);
+		projectPermissionRepository.save(revokePermissionProjectPermission);
 		
 		projectPermissionRepository.save(kickMemberProjectPermission);
 		projectPermissionRepository.save(banMemberProjectPermission);
@@ -89,7 +100,27 @@ public class DataInitializer implements CommandLineRunner {
 		
 		//ProjectRole
 		ProjectRole superAdminProjectRole = new ProjectRole("SUPER_ADMIN");
+		superAdminProjectRole.getProjectPermissions().add(editProjectPermission);
+		superAdminProjectRole.getProjectPermissions().add(deleteProjectPermission);
+		superAdminProjectRole.getProjectPermissions().add(createTaskProjectPermission);
+		superAdminProjectRole.getProjectPermissions().add(editTaskProjectPermission);
+		superAdminProjectRole.getProjectPermissions().add(deleteTaskProjectPermission);
+		superAdminProjectRole.getProjectPermissions().add(grantPermissionProjectPermission);
+		superAdminProjectRole.getProjectPermissions().add(revokePermissionProjectPermission);
+		superAdminProjectRole.getProjectPermissions().add(kickMemberProjectPermission);
+		superAdminProjectRole.getProjectPermissions().add(banMemberProjectPermission);
+		superAdminProjectRole.getProjectPermissions().add(viewDocumentMemberProjectPermission);
+		
 		ProjectRole adminProjectRole = new ProjectRole("ADMIN");
+		adminProjectRole.getProjectPermissions().add(createTaskProjectPermission);
+		adminProjectRole.getProjectPermissions().add(editTaskProjectPermission);
+		adminProjectRole.getProjectPermissions().add(deleteTaskProjectPermission);
+		adminProjectRole.getProjectPermissions().add(grantPermissionProjectPermission);
+		adminProjectRole.getProjectPermissions().add(revokePermissionProjectPermission);
+		adminProjectRole.getProjectPermissions().add(kickMemberProjectPermission);
+		adminProjectRole.getProjectPermissions().add(banMemberProjectPermission);
+		adminProjectRole.getProjectPermissions().add(viewDocumentMemberProjectPermission);
+		
 		ProjectRole userProjectRole = new ProjectRole("USER");
 		
 		projectRoleRepository.save(superAdminProjectRole);
