@@ -3,6 +3,7 @@ package io.github.bucheapp.projectmanagementsystem.services;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
@@ -53,7 +54,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 						newUser.setState(UserState.ACTIVE);
 
 						// TODO: displayIdを生成するサービスを作成
-						newUser.setDisplayId("test");
+						newUser.setDisplayId(UUID.randomUUID().toString());
 
 						Role userRole = roleRepository.findByName("ROLE_USER")
 						.orElseThrow();

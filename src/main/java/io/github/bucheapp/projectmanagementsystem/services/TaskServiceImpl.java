@@ -2,6 +2,7 @@ package io.github.bucheapp.projectmanagementsystem.services;
 
 import java.time.Instant;
 import java.util.Set;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
@@ -73,6 +74,7 @@ public class TaskServiceImpl implements TaskService {
 		task.setEndDate(taskRequest.getEndDate());
 		task.setCreatedAt(Instant.now());
 		task.setProject(project);
+		task.setDisplayId(UUID.randomUUID().toString());
 		
 		taskRepository.save(task);
 		

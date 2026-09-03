@@ -1,6 +1,8 @@
 package io.github.bucheapp.projectmanagementsystem.services;
 
+import java.time.Instant;
 import java.util.Set;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
@@ -45,6 +47,8 @@ public class MemberServiceImpl implements MemberService {
 		Member member = new Member();
 		member.setProject(project);
 		member.setUser(user);
+		member.setCreateAt(Instant.now());
+		member.setDisplayId(UUID.randomUUID().toString());
 		
 		ProjectRole userProjectRole = projectRoleRepository.findByName("USER").orElseThrow();
 		

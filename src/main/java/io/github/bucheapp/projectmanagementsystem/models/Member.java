@@ -1,5 +1,6 @@
 package io.github.bucheapp.projectmanagementsystem.models;
 
+import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -27,6 +28,10 @@ public class Member {
 	@Column
 	private long id;
 	
+	@Column(unique=true)
+	@NotNull
+	private String displayId;
+	
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "user_id")
 	public User user;
@@ -45,6 +50,16 @@ public class Member {
 	@Column
 	@NotNull
 	MemberState state;
+	
+	@Column
+	@NotNull
+	private Instant createAt;
+
+	@Column
+	private Instant updatedAt;
+
+	@Column
+	private Instant deletedAt;
 	
 	public Set<ProjectPermission> getAllProjectPermissions() {
 		Set<ProjectPermission> allPermissions = new HashSet<>();

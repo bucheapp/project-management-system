@@ -11,7 +11,6 @@ import jakarta.validation.constraints.NotNull;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Data
 @NoArgsConstructor
@@ -24,7 +23,6 @@ public class Project {
 	
 	@Column(unique=true)
 	@NotNull
-	@Setter
 	private String displayId;
 
 	@Column(unique=true)

@@ -19,11 +19,10 @@ import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
-import lombok.Getter;
+import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-@Getter
+@Data
 @NoArgsConstructor
 @Entity
 @Table(
@@ -39,58 +38,46 @@ public class User {
 	
 	@Column(unique=true)
 	@NotNull
-	@Setter
 	private String displayId;
 	
 	@Column
 	@NotBlank
-	@Setter
 	private String name;
 
 	@Column(unique=true)
-	@Setter
 	private String email;
 	
 	@Column
-	@Setter
 	private String iconUrl;
 
 	@ManyToMany(fetch = FetchType.EAGER)
-	@Setter
 	private Set<Role> roles;
 	
 	@ManyToMany(fetch = FetchType.EAGER)
-	@Setter
 	private Set<Permission> permissions;
 	
 	@Column
 	@NotNull
 	@Enumerated(EnumType.STRING)
-	@Setter
 	private Provider provider;
 
 	@Column
 	@NotNull
-	@Setter
 	private String providerId;
 
 	@Column
 	@NotNull
 	@Enumerated(EnumType.STRING)
-	@Setter
 	private UserState state;
 
 	@Column
 	@NotNull
-	@Setter
 	private Instant createAt;
 
 	@Column
-	@Setter
 	private Instant updatedAt;
 
 	@Column
-	@Setter
 	private Instant deletedAt;
 
 	public Set<Permission> getAllPermissions() {

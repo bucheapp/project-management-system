@@ -3,6 +3,7 @@ package io.github.bucheapp.projectmanagementsystem.services;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
@@ -72,6 +73,7 @@ public class ProjectServiceImpl implements ProjectService {
 		project.setStartDate(projectRequest.getStartDate());
 		project.setEndDate(projectRequest.getEndDate());
 		project.setCreatedAt(Instant.now());
+		project.setDisplayId(UUID.randomUUID().toString());
 		
 		creator.setProject(project);
 		
