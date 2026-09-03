@@ -15,7 +15,7 @@ import io.github.bucheapp.projectmanagementsystem.repositories.UserRepository;
 public class UserServiceImpl implements UserService {
 	final UserRepository userRepository;
 
-	UserServiceImpl(UserRepository userRepository) {
+	public UserServiceImpl(UserRepository userRepository) {
 		this.userRepository = userRepository;
 	}
 	

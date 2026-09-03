@@ -9,12 +9,15 @@ import org.springframework.stereotype.Service;
 import io.github.bucheapp.projectmanagementsystem.dto.request.ProjectRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateProjectRequest;
 import io.github.bucheapp.projectmanagementsystem.models.Member;
+import io.github.bucheapp.projectmanagementsystem.models.MemberState;
 import io.github.bucheapp.projectmanagementsystem.models.Project;
 import io.github.bucheapp.projectmanagementsystem.models.ProjectPermission;
+import io.github.bucheapp.projectmanagementsystem.models.ProjectRole;
 import io.github.bucheapp.projectmanagementsystem.models.User;
 import io.github.bucheapp.projectmanagementsystem.repositories.MemberRepository;
 import io.github.bucheapp.projectmanagementsystem.repositories.ProjectPermissionRepository;
 import io.github.bucheapp.projectmanagementsystem.repositories.ProjectRepository;
+import io.github.bucheapp.projectmanagementsystem.repositories.ProjectRoleRepository;
 import io.github.bucheapp.projectmanagementsystem.repositories.UserRepository;
 
 @Service
@@ -22,17 +25,20 @@ public class ProjectServiceImpl implements ProjectService {
 	final ProjectRepository projectRepository;
 	final UserRepository userRepository;
 	final MemberRepository memberRepository;
+	final ProjectRoleRepository projectRoleRepository;
 	final ProjectPermissionRepository projectPermissionRepository;
 
-	ProjectServiceImpl(
+	public ProjectServiceImpl(
 			ProjectRepository projectRepository,
 			UserRepository userRepository,
 			MemberRepository memberRepository,
+			ProjectRoleRepository projectRoleRepository,
 			ProjectPermissionRepository projectPermissionRepository
 			) {
 		this.projectRepository = projectRepository;
 		this.userRepository = userRepository;
 		this.memberRepository = memberRepository;
+		this.projectRoleRepository = projectRoleRepository;
 		this.projectPermissionRepository = projectPermissionRepository;
 	}
 	
@@ -50,8 +56,13 @@ public class ProjectServiceImpl implements ProjectService {
 	@Override
 	public Project create(long userId,ProjectRequest projectRequest) {
 		User user = userRepository.findById(userId).orElseThrow();
+		
+		ProjectRole superAdminProjectRole = projectRoleRepository.findByName("SUPER_ADMIN").orElseThrow();
+		
 		Member creator = new Member();
 		creator.setUser(user);
+		creator.setState(MemberState.JOINING);
+		creator.getProjectRoles().add(superAdminProjectRole);
 		
 		Project project = new Project();
 		project.setTitle(projectRequest.getTitle());
@@ -61,6 +72,8 @@ public class ProjectServiceImpl implements ProjectService {
 		project.setStartDate(projectRequest.getStartDate());
 		project.setEndDate(projectRequest.getEndDate());
 		project.setCreatedAt(Instant.now());
+		
+		creator.setProject(project);
 		
 		return projectRepository.save(project);
 	}

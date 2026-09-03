@@ -6,4 +6,5 @@ import io.github.bucheapp.projectmanagementsystem.models.Member;
 
 public interface MemberService {
 	public Set<Member> getAll(String projectDisplayId);
+	public Member join(long userId,String projectDisplayId);
 }

@@ -4,7 +4,9 @@ import java.util.Set;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -13,7 +15,7 @@ import io.github.bucheapp.projectmanagementsystem.models.Member;
 import io.github.bucheapp.projectmanagementsystem.services.MemberService;
 
 @RestController
-@RequestMapping("api/projects")
+@RequestMapping("api/projects/{projectDisplayId}/members")
 public class MemberController {
 	final MemberService memberService;
 
@@ -21,7 +23,7 @@ public class MemberController {
 		this.memberService = memberService;
 	}
 	
-	@GetMapping("{projectDisplayId}")
+	@GetMapping
 	public ResponseEntity<MemberResponses> getAll(
 			@PathVariable String projectDisplayId
 			) {
@@ -29,5 +31,21 @@ public class MemberController {
 		MemberResponses memberResponses = new MemberResponses(members);
 		
 		return ResponseEntity.ok(memberResponses);
+	}
+	
+	@PostMapping
+	public void joinProject(
+			@PathVariable String projectDisplayId
+			) {
+		
+	}
+	
+	
+	@PatchMapping("{memberDisplayId}/state")
+	public void updateMemberState(
+			@PathVariable String projectDisplayId,
+			@PathVariable String memberDisplayId
+			) {
+		
 	}
 }

@@ -19,7 +19,7 @@ import io.jsonwebtoken.security.Keys;
 public class JwtServiceImpl implements JwtService {
 	private final SecretKeyService secretKeyService;
 
-	JwtServiceImpl(SecretKeyService secretKeyService) {
+	public JwtServiceImpl(SecretKeyService secretKeyService) {
 		this.secretKeyService = secretKeyService;
 	}
 

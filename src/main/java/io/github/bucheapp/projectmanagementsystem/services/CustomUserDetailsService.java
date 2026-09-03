@@ -11,7 +11,7 @@ import io.github.bucheapp.projectmanagementsystem.security.CustomUserDetails;
 public class CustomUserDetailsService implements UserDetailsService {
 	private final UserRepository userRepository;
 
-	CustomUserDetailsService(UserRepository userRepository) {
+	public CustomUserDetailsService(UserRepository userRepository) {
 		this.userRepository = userRepository;
 	}
 	

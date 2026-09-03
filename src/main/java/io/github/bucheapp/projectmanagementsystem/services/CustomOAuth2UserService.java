@@ -24,7 +24,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
 	private final RoleRepository roleRepository;
 
-	CustomOAuth2UserService(RoleRepository roleRepository, UserRepository userRepository) {
+	public CustomOAuth2UserService(RoleRepository roleRepository, UserRepository userRepository) {
 		this.roleRepository = roleRepository;
 		this.userRepository = userRepository;
 	}

@@ -13,6 +13,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import jakarta.validation.constraints.NotNull;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -40,6 +41,10 @@ public class Member {
 	
 	@ManyToMany(fetch = FetchType.EAGER)
 	Set<ProjectPermission> projectPermissions;
+	
+	@Column
+	@NotNull
+	MemberState state;
 	
 	public Set<ProjectPermission> getAllProjectPermissions() {
 		Set<ProjectPermission> allPermissions = new HashSet<>();

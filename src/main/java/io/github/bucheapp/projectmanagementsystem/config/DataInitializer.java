@@ -3,6 +3,7 @@ package io.github.bucheapp.projectmanagementsystem.config;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
+import io.github.bucheapp.projectmanagementsystem.models.Permission;
 import io.github.bucheapp.projectmanagementsystem.models.ProjectPermission;
 import io.github.bucheapp.projectmanagementsystem.models.ProjectRole;
 import io.github.bucheapp.projectmanagementsystem.models.Role;
@@ -32,6 +33,20 @@ public class DataInitializer implements CommandLineRunner {
 	public void run(String... args) throws Exception {
 		//Permission
 		
+		Permission updateUserPermission = new Permission("UPDATE_USER");
+		Permission deleteUserPermission = new Permission("DELETE_USER");
+		
+		Permission updateUserStatePermission = new Permission("UPDATE_USERSTATE");
+		
+		Permission grantUserPermission = new Permission("GRANT_USER");
+		Permission revokeUserPermission = new Permission("REVOKE_USER");
+		
+		permissionRepository.save(updateUserPermission);
+		permissionRepository.save(deleteUserPermission);
+		permissionRepository.save(updateUserStatePermission);
+		permissionRepository.save(grantUserPermission);
+		permissionRepository.save(revokeUserPermission);
+		
 		//Role
 		Role superAdminRole = new Role("SUPER_ADMIN");
 		Role adminRole = new Role("ADMIN");
@@ -45,8 +60,32 @@ public class DataInitializer implements CommandLineRunner {
 		ProjectPermission editProjectPermission = new ProjectPermission("EDIT");
 		ProjectPermission deleteProjectPermission = new ProjectPermission("DELETE");
 		
+		ProjectPermission createTaskProjectPermission = new ProjectPermission("CREATE_TASK");
+		ProjectPermission editTaskProjectPermission = new ProjectPermission("EDIT_TASK");
+		ProjectPermission deleteTaskProjectPermission = new ProjectPermission("DELETE_TASK");
+		
+		ProjectPermission grantMemberProjectPermission = new ProjectPermission("GRANT_MEMBER");
+		ProjectPermission revokeMemberProjectPermission = new ProjectPermission("REVOKE_MEMBER");
+		
+		ProjectPermission kickMemberProjectPermission = new ProjectPermission("KICK_MEMBER");
+		ProjectPermission banMemberProjectPermission = new ProjectPermission("KICK_MEMBER");
+		
+		ProjectPermission viewDocumentMemberProjectPermission = new ProjectPermission("VIEW_DOCUMENT");
+		
 		projectPermissionRepository.save(editProjectPermission);
 		projectPermissionRepository.save(deleteProjectPermission);
+		
+		projectPermissionRepository.save(createTaskProjectPermission);
+		projectPermissionRepository.save(editTaskProjectPermission);
+		projectPermissionRepository.save(deleteTaskProjectPermission);
+		
+		projectPermissionRepository.save(grantMemberProjectPermission);
+		projectPermissionRepository.save(revokeMemberProjectPermission);
+		
+		projectPermissionRepository.save(kickMemberProjectPermission);
+		projectPermissionRepository.save(banMemberProjectPermission);
+		
+		projectPermissionRepository.save(viewDocumentMemberProjectPermission);
 		
 		//ProjectRole
 		ProjectRole superAdminProjectRole = new ProjectRole("SUPER_ADMIN");
