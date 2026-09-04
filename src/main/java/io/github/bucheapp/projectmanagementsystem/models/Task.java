@@ -13,7 +13,10 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -23,9 +26,10 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @Entity
+@Table(name = "tasks")
 public class Task {
 	@Id
-	@GeneratedValue(strategy = GenerationType.AUTO)
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column
 	private long id;
 	
@@ -40,11 +44,16 @@ public class Task {
 	@Column
 	private String content;
 	
-	@Column
-	@NotNull
+	@ManyToOne
+	@JoinColumn(name = "creator_id", nullable = false)
 	private Member creator;
 	
-	@Column
+	@ManyToMany
+	@JoinTable(
+		name = "task_assignees",
+		joinColumns = @JoinColumn(name = "task_id"),
+		inverseJoinColumns = @JoinColumn(name = "member_id")
+	)
 	@NotNull
 	private Set<Member> assigneeMembers = new HashSet<>();
 	

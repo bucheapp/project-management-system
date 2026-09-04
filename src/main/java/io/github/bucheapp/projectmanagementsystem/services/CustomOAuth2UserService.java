@@ -44,7 +44,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 			String email = oAuth2User.getAttribute("email");
 			String avatarUrl = oAuth2User.getAttribute("avatar_url");
 
-			user = userRepository.findByProviderAndUserStateAndProviderIdAndDeletedAtIsNull(Provider.GITHUB,providerId,UserState.ACTIVE)
+			user = userRepository.findByProviderAndStateAndProviderIdAndDeletedAtIsNull(Provider.GITHUB,providerId,UserState.ACTIVE)
 					.orElseGet(() -> {
 						User newUser = new User();
 						newUser.setCreateAt(Instant.now());

@@ -7,6 +7,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -16,9 +19,10 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @Entity
+@Table(name = "projects")
 public class Project {
 	@Id
-	@GeneratedValue(strategy = GenerationType.AUTO)
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column
 	private long id;
 	
@@ -33,11 +37,12 @@ public class Project {
 	@Column
 	private String description;
 	
-	@Column
-	@NotNull
+	@ManyToOne
+	@JoinColumn(name = "creator_id", nullable = false)
 	private Member creator;
 	
-	@Column
+	@ManyToOne
+	@JoinColumn(name = "owner_id", nullable = false)
 	private Member owner;
 	
 	@Column

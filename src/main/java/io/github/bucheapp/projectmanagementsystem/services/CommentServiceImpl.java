@@ -196,7 +196,7 @@ public class CommentServiceImpl implements CommentService {
 				)
 			);
 
-		Page<Comment> page = commentRepository.findByCommentLocationAndDeletedAtIsNull(
+		Page<Comment> page = commentRepository.findByLocationAndDeletedAtIsNull(
 			searchCommentRequest.getLocation(),
 			pageable
 		);

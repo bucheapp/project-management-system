@@ -12,4 +12,4 @@ RUN ./gradlew bootJar -x test --no-daemon
 
 EXPOSE 8080
 
-ENTRYPOINT ["java","-jar","build/libs/roost-0.0.1-SNAPSHOT.jar"]
+ENTRYPOINT ["java","-jar","build/libs/project-management-system-0.0.1-SNAPSHOT.jar"]

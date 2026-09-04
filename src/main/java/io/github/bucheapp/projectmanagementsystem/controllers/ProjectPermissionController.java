@@ -37,7 +37,7 @@ public class ProjectPermissionController {
 		return ResponseEntity.ok(projectPermissionResposes);
 	}
 	
-	@PatchMapping
+	@PatchMapping("/grant")
 	public ResponseEntity<Void> grant(
 			@PathVariable String projectDisplayId,
 			@PathVariable String memberDisplayId,
@@ -50,7 +50,7 @@ public class ProjectPermissionController {
 		return ResponseEntity.ok().build();
 	}
 	
-	@PatchMapping
+	@PatchMapping("/revoke")
 	public ResponseEntity<Void> revoke(
 			@PathVariable String projectDisplayId,
 			@PathVariable String memberDisplayId,

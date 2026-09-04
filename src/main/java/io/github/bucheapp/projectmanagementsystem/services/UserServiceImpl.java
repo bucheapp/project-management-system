@@ -27,7 +27,7 @@ public class UserServiceImpl implements UserService {
 
 	@Override
 	public User get(String userDisplayId) {
-		return userRepository.findByDisplayIdAndUserStateAndDeletedAtIsNull(userDisplayId,UserState.ACTIVE)
+		return userRepository.findByDisplayIdAndStateAndDeletedAtIsNull(userDisplayId,UserState.ACTIVE)
 				.orElseThrow();
 	}
 
@@ -48,7 +48,7 @@ public class UserServiceImpl implements UserService {
 	
 	@Override
 	public void update(String userDisplayId, UpdateUserRequest updateUserRequest) {
-		User user = userRepository.findByDisplayIdAndUserStateAndDeletedAtIsNull(userDisplayId,UserState.ACTIVE).orElseThrow();
+		User user = userRepository.findByDisplayIdAndStateAndDeletedAtIsNull(userDisplayId,UserState.ACTIVE).orElseThrow();
 		
 		if(updateUserRequest.getName() != null) {
 			user.setName(updateUserRequest.getName());
@@ -78,7 +78,7 @@ public class UserServiceImpl implements UserService {
 	
 	@Override
 	public void delete(String userDisplayId) {
-		User user = userRepository.findByDisplayIdAndUserStateAndDeletedAtIsNull(userDisplayId,UserState.ACTIVE).orElseThrow();
+		User user = userRepository.findByDisplayIdAndStateAndDeletedAtIsNull(userDisplayId,UserState.ACTIVE).orElseThrow();
 		user.setDeletedAt(Instant.now());
 		
 		userRepository.save(user);

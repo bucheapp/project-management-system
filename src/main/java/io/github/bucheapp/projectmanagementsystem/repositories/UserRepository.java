@@ -10,8 +10,8 @@ import io.github.bucheapp.projectmanagementsystem.models.User;
 import io.github.bucheapp.projectmanagementsystem.models.UserState;
 
 public interface UserRepository extends JpaRepository<User,Long> {
-	Set<User> findByNameAndUserStateAndDeletedAtIsNull(String name,UserState userState);
-	Optional<User> findByDisplayIdAndUserStateAndDeletedAtIsNull(String displayId,UserState userState);
+	Set<User> findByNameAndStateAndDeletedAtIsNull(String name,UserState state);
+	Optional<User> findByDisplayIdAndStateAndDeletedAtIsNull(String displayId,UserState state);
 	Optional<User> findByDisplayId(String displayId);
-	Optional<User> findByProviderAndUserStateAndProviderIdAndDeletedAtIsNull(Provider provider, String providerId,UserState userState);
+	Optional<User> findByProviderAndStateAndProviderIdAndDeletedAtIsNull(Provider provider, String providerId,UserState state);
 }

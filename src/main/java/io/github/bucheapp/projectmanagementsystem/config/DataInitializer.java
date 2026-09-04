@@ -157,7 +157,8 @@ public class DataInitializer implements CommandLineRunner {
 		projectPermissionRepository.save(createAnnouncementCommentProjectPermission);
 		projectPermissionRepository.save(editAnnouncementCommentProjectPermission);
 		projectPermissionRepository.save(deleteAnnouncementCommentProjectPermission);
-
+		
+		projectPermissionRepository.save(viewDocumentCommentProjectPermission);
 		projectPermissionRepository.save(createDocumentCommentProjectPermission);
 		projectPermissionRepository.save(editDocumentCommentProjectPermission);
 		projectPermissionRepository.save(deleteDocumentCommentProjectPermission);
