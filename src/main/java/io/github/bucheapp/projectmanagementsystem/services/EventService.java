@@ -7,8 +7,8 @@ import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateEventRequest
 import io.github.bucheapp.projectmanagementsystem.models.Event;
 
 public interface EventService {
-	public Event get(String eventDisplayId);
-	public Set<Event> getAll(String projectDisplayId);
+	public Event get(long userId,String projectDisplayId,String eventDisplayId);
+	public Set<Event> getAll(long userId,String projectDisplayId);
 	public Event create(long userId,String projectDisplayId,EventRequest eventRequest);
 	public void update(long userId,String projectDisplayId,String eventDisplayId,UpdateEventRequest updateEventRequest);
 	public void delete(long userId,String projectDisplayId,String eventDisplayId);

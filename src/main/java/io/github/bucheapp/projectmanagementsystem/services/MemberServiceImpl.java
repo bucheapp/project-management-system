@@ -35,15 +35,26 @@ public class MemberServiceImpl implements MemberService {
 	}
 	
 	@Override
-	public Set<Member> getAll(String projectDisplayId) {
-		Project project = projectRepository.findByDisplayId(projectDisplayId).orElseThrow();
-		return memberRepository.findByProject(project);
+	public Set<Member> getAll(long userId,String projectDisplayId) {
+		Project project = projectRepository
+				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
+				.orElseThrow();
+		
+		User user = userRepository
+				.findById(userId)
+				.orElseThrow();
+
+		memberRepository
+				.findByUserAndProjectAndDeletedAtIsNull(user, project)
+				.orElseThrow();
+		
+		return memberRepository.findByProjectAndDeletedAtIsNull(project);
 	}
 
 	@Override
 	public Member join(long userId,String projectDisplayId) {
 		User user = userRepository.findById(userId).orElseThrow();
-		Project project = projectRepository.findByDisplayId(projectDisplayId).orElseThrow();
+		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId).orElseThrow();
 		Member member = new Member();
 		member.setProject(project);
 		member.setUser(user);

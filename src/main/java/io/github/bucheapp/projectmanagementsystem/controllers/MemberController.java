@@ -30,7 +30,10 @@ public class MemberController {
 	public ResponseEntity<MemberResponses> getAll(
 			@PathVariable String projectDisplayId
 			) {
-		Set<Member> members = memberService.getAll(projectDisplayId);
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		long userId = (Long) authentication.getPrincipal();
+		
+		Set<Member> members = memberService.getAll(userId,projectDisplayId);
 		MemberResponses memberResponses = new MemberResponses(members);
 		
 		return ResponseEntity.ok(memberResponses);

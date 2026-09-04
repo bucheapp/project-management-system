@@ -46,11 +46,11 @@ public class DocumentServiceImpl implements DocumentService {
 	
 	@Override
 	public Set<String> getAll(long userId,String projectDisplayId) {
-		Project project = projectRepository.findByDisplayId(projectDisplayId).orElseThrow();
-		Set<Document> documents = documentRepository.findByProject(project);
+		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId).orElseThrow();
+		Set<Document> documents = documentRepository.findByProjectAndDeletedAtIsNull(project);
 		
 		User user = userRepository.findById(userId).orElseThrow();
-		Member member = memberRepository.findByUserAndProject(user, project).orElseThrow();
+		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project).orElseThrow();
 		
 		ProjectPermission viewDocumentProjectPermission = projectPermissionRepository.findByName("VIEW_DOCUMENT").orElseThrow();
 		
@@ -69,10 +69,10 @@ public class DocumentServiceImpl implements DocumentService {
 
 	@Override
 	public String create(long userId, String projectDisplayId,DocumentRequest documentRequest) {
-		Project project = projectRepository.findByDisplayId(projectDisplayId).orElseThrow();
+		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId).orElseThrow();
 		
 		User user = userRepository.findById(userId).orElseThrow();
-		Member member = memberRepository.findByUserAndProject(user, project).orElseThrow();
+		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project).orElseThrow();
 		
 		ProjectPermission createDocumentProjectPermission = projectPermissionRepository.findByName("CREATE_DOCUMENT").orElseThrow();
 		
@@ -93,10 +93,10 @@ public class DocumentServiceImpl implements DocumentService {
 
 	@Override
 	public void delete(long userId, String projectDisplayId,DeleteDocumentRequest deleteDocumentRequest) {
-		Project project = projectRepository.findByDisplayId(projectDisplayId).orElseThrow();
+		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId).orElseThrow();
 		
 		User user = userRepository.findById(userId).orElseThrow();
-		Member member = memberRepository.findByUserAndProject(user, project).orElseThrow();
+		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project).orElseThrow();
 		
 		ProjectPermission deleteDocumentProjectPermission = projectPermissionRepository.findByName("DELETE_DOCUMENT").orElseThrow();
 		
@@ -104,7 +104,7 @@ public class DocumentServiceImpl implements DocumentService {
 			//403エラーを出す
 		}
 		
-		Document document = documentRepository.findByUrl(deleteDocumentRequest.getDocumentPath()).orElseThrow();
+		Document document = documentRepository.findByUrlAndDeletedAtIsNull(deleteDocumentRequest.getDocumentPath()).orElseThrow();
 		
 		document.setDeletedAt(Instant.now());
 		

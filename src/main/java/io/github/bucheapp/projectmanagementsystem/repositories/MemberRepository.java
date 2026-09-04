@@ -10,7 +10,7 @@ import io.github.bucheapp.projectmanagementsystem.models.Project;
 import io.github.bucheapp.projectmanagementsystem.models.User;
 
 public interface MemberRepository extends JpaRepository<Member,Long> {
-	Optional<Member> findByUserAndProject(User user, Project project);
-	Set<Member> findByProject(Project project);
-	Optional<Member> findByDisplayId(String displayId);
+	Optional<Member> findByUserAndProjectAndDeletedAtIsNull(User user, Project project);
+	Set<Member> findByProjectAndDeletedAtIsNull(Project project);
+	Optional<Member> findByDisplayIdAndDeletedAtIsNull(String displayId);
 }

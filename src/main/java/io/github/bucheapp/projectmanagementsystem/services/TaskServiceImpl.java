@@ -41,21 +41,44 @@ public class TaskServiceImpl implements TaskService {
 		this.projectPermissionRepository = projectPermissionRepository;
 	}
 	
-	public Task get(String taskDisplayId) {
-		return taskRepository.findByDisplayId(taskDisplayId).orElseThrow();
+	public Task get(long userId,String projectDisplayId,String taskDisplayId) {
+		Project project = projectRepository
+				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
+				.orElseThrow();
+		
+		User user = userRepository
+				.findById(userId)
+				.orElseThrow();
+
+		memberRepository
+				.findByUserAndProjectAndDeletedAtIsNull(user, project)
+				.orElseThrow();
+		
+		return taskRepository.findByDisplayIdAndDeletedAtIsNull(taskDisplayId).orElseThrow();
 	}
 	
-	public Set<Task> getAll(String projectDisplayId) {
-		Project project = projectRepository.findByDisplayId(projectDisplayId).orElseThrow();
-		return taskRepository.findByProject(project);
+	public Set<Task> getAll(long userId,String projectDisplayId) {
+		Project project = projectRepository
+				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
+				.orElseThrow();
+		
+		User user = userRepository
+				.findById(userId)
+				.orElseThrow();
+
+		memberRepository
+				.findByUserAndProjectAndDeletedAtIsNull(user, project)
+				.orElseThrow();
+		
+		return taskRepository.findByProjectAndDeletedAtIsNull(project);
 	}
 	
 	public Task create(long userId,String projectDisplayId,TaskRequest taskRequest) {
-		Project project = projectRepository.findByDisplayId(projectDisplayId)
+		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow();
 		
 		User user = userRepository.findById(userId).orElseThrow();
-		Member member = memberRepository.findByUserAndProject(user,project).orElseThrow();
+		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user,project).orElseThrow();
 		
 		ProjectPermission createTaskProjectPermission = projectPermissionRepository.findByName("CREATE_TASK").orElseThrow();
 		
@@ -83,11 +106,11 @@ public class TaskServiceImpl implements TaskService {
 	}
 	
 	public void update(long userId,String projectDisplayId,String taskDisplayId,UpdateTaskRequest updateTaskRequest) {
-		Project project = projectRepository.findByDisplayId(projectDisplayId)
+		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow();
 		
 		User user = userRepository.findById(userId).orElseThrow();
-		Member member = memberRepository.findByUserAndProject(user,project).orElseThrow();
+		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user,project).orElseThrow();
 		
 		ProjectPermission editTaskProjectPermission = projectPermissionRepository.findByName("EDIT_TASK").orElseThrow();
 		
@@ -95,7 +118,7 @@ public class TaskServiceImpl implements TaskService {
 			//TODO : 403エラーを出す
 		}
 		
-		Task task = taskRepository.findByDisplayId(taskDisplayId).orElseThrow();
+		Task task = taskRepository.findByDisplayIdAndDeletedAtIsNull(taskDisplayId).orElseThrow();
 		
 		if (updateTaskRequest.getTitle() != null) {
 			task.setTitle(updateTaskRequest.getTitle());
@@ -133,11 +156,11 @@ public class TaskServiceImpl implements TaskService {
 	}
 	
 	public void delete(long userId,String projectDisplayId,String taskDisplayId) {
-		Project project = projectRepository.findByDisplayId(projectDisplayId)
+		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow();
 		
 		User user = userRepository.findById(userId).orElseThrow();
-		Member member = memberRepository.findByUserAndProject(user,project).orElseThrow();
+		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user,project).orElseThrow();
 		
 		ProjectPermission deleteTaskProjectPermission = projectPermissionRepository.findByName("DELETE_TASK").orElseThrow();
 		
@@ -145,7 +168,7 @@ public class TaskServiceImpl implements TaskService {
 			//TODO : 403エラーを出す
 		}
 		
-		Task task = taskRepository.findByDisplayId(taskDisplayId).orElseThrow();
+		Task task = taskRepository.findByDisplayIdAndDeletedAtIsNull(taskDisplayId).orElseThrow();
 		task.setDeletedAt(Instant.now());
 		
 		taskRepository.save(task);

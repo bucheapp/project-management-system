@@ -31,21 +31,27 @@ public class ProjectController {
 	}
 	
 	@GetMapping
-	public ResponseEntity<ProjectResponses> getAll() {
-		Set<Project> projects =  projectService.getAll();
+	public ResponseEntity<ProjectResponses> getAll(@PathVariable String projectDisplayId) {
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		long userId = (Long) authentication.getPrincipal();
+		
+		Set<Project> projects =  projectService.getAll(userId,projectDisplayId);
 		ProjectResponses projectResponses = new ProjectResponses(projects);
 		return ResponseEntity.ok(projectResponses);
 	}
 	
 	@GetMapping("{projectDisplayId}")
 	public ResponseEntity<ProjectResponse> getProject(@PathVariable String projectDisplayId) {
-		Project project = projectService.get(projectDisplayId);
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		long userId = (Long) authentication.getPrincipal();
+		
+		Project project = projectService.get(userId,projectDisplayId);
 		ProjectResponse projectResponse = new ProjectResponse(project);
 		return ResponseEntity.ok(projectResponse);
 	}
 	
 	@PostMapping
-	public ResponseEntity<ProjectResponse> createProject(ProjectRequest projectRequest) {
+	public ResponseEntity<ProjectResponse> createProject(@RequestBody ProjectRequest projectRequest) {
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 		long userId = (Long) authentication.getPrincipal();
 		

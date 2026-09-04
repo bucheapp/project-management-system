@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateUserRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateUserStateRequest;
 import io.github.bucheapp.projectmanagementsystem.models.User;
+import io.github.bucheapp.projectmanagementsystem.models.UserState;
 import io.github.bucheapp.projectmanagementsystem.repositories.UserRepository;
 
 @Service
@@ -26,7 +27,7 @@ public class UserServiceImpl implements UserService {
 
 	@Override
 	public User get(String userDisplayId) {
-		return userRepository.findByDisplayId(userDisplayId)
+		return userRepository.findByDisplayIdAndUserStateAndDeletedAtIsNull(userDisplayId,UserState.ACTIVE)
 				.orElseThrow();
 	}
 
@@ -47,7 +48,7 @@ public class UserServiceImpl implements UserService {
 	
 	@Override
 	public void update(String userDisplayId, UpdateUserRequest updateUserRequest) {
-		User user = userRepository.findByDisplayId(userDisplayId).orElseThrow();
+		User user = userRepository.findByDisplayIdAndUserStateAndDeletedAtIsNull(userDisplayId,UserState.ACTIVE).orElseThrow();
 		
 		if(updateUserRequest.getName() != null) {
 			user.setName(updateUserRequest.getName());
@@ -77,7 +78,7 @@ public class UserServiceImpl implements UserService {
 	
 	@Override
 	public void delete(String userDisplayId) {
-		User user = userRepository.findByDisplayId(userDisplayId).orElseThrow();
+		User user = userRepository.findByDisplayIdAndUserStateAndDeletedAtIsNull(userDisplayId,UserState.ACTIVE).orElseThrow();
 		user.setDeletedAt(Instant.now());
 		
 		userRepository.save(user);

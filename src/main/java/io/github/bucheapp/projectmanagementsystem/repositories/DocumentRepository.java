@@ -9,6 +9,6 @@ import io.github.bucheapp.projectmanagementsystem.models.Document;
 import io.github.bucheapp.projectmanagementsystem.models.Project;
 
 public interface DocumentRepository extends JpaRepository<Document,Long> {
-	Set<Document> findByProject(Project project);
-	Optional<Document> findByUrl(String url);
+	Set<Document> findByProjectAndDeletedAtIsNull(Project project);
+	Optional<Document> findByUrlAndDeletedAtIsNull(String url);
 }

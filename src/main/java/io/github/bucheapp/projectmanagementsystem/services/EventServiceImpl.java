@@ -42,23 +42,46 @@ public class EventServiceImpl implements EventService {
 	}
 	
 	@Override
-	public Event get(String eventDisplayId) {
-		return eventRepository.findByDisplayId(eventDisplayId).orElseThrow();
+	public Event get(long userId,String projectDisplayId,String eventDisplayId) {
+		Project project = projectRepository
+				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
+				.orElseThrow();
+		
+		User user = userRepository
+				.findById(userId)
+				.orElseThrow();
+
+		memberRepository
+				.findByUserAndProjectAndDeletedAtIsNull(user, project)
+				.orElseThrow();
+		
+		return eventRepository.findByDisplayIdAndDeletedAtIsNull(eventDisplayId).orElseThrow();
 	}
 
 	@Override
-	public Set<Event> getAll(String projectDisplayId) {
-		Project project = projectRepository.findByDisplayId(projectDisplayId).orElseThrow();
-		return eventRepository.findByProject(project);
+	public Set<Event> getAll(long userId,String projectDisplayId) {
+		Project project = projectRepository
+				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
+				.orElseThrow();
+		
+		User user = userRepository
+				.findById(userId)
+				.orElseThrow();
+
+		memberRepository
+				.findByUserAndProjectAndDeletedAtIsNull(user, project)
+				.orElseThrow();
+		
+		return eventRepository.findByProjectAndDeletedAtIsNull(project);
 	}
 
 	@Override
 	public Event create(long userId, String projectDisplayId, EventRequest eventRequest) {
-		Project project = projectRepository.findByDisplayId(projectDisplayId)
+		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow();
 		
 		User user = userRepository.findById(userId).orElseThrow();
-		Member member = memberRepository.findByUserAndProject(user,project).orElseThrow();
+		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user,project).orElseThrow();
 		
 		ProjectPermission createEventProjectPermission = projectPermissionRepository.findByName("CREATE_EVENT").orElseThrow();
 		
@@ -87,13 +110,13 @@ public class EventServiceImpl implements EventService {
 	@Override
 	public void update(long userId, String projectDisplayId, String eventDisplayId,
 			UpdateEventRequest updateEventRequest) {
-		Project project = projectRepository.findByDisplayId(projectDisplayId)
+		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow();
 
 		User user = userRepository.findById(userId)
 				.orElseThrow();
 
-		Member member = memberRepository.findByUserAndProject(user, project)
+		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project)
 				.orElseThrow();
 
 		ProjectPermission editEventProjectPermission = projectPermissionRepository
@@ -104,7 +127,7 @@ public class EventServiceImpl implements EventService {
 			// TODO : 403エラーを出す
 		}
 
-		Event event = eventRepository.findByDisplayId(eventDisplayId).orElseThrow();
+		Event event = eventRepository.findByDisplayIdAndDeletedAtIsNull(eventDisplayId).orElseThrow();
 
 		if (updateEventRequest.getTitle() != null) {
 			event.setTitle(updateEventRequest.getTitle());
@@ -139,13 +162,13 @@ public class EventServiceImpl implements EventService {
 
 	@Override
 	public void delete(long userId, String projectDisplayId, String eventDisplayId) {
-		Project project = projectRepository.findByDisplayId(projectDisplayId)
+		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow();
 
 		User user = userRepository.findById(userId)
 				.orElseThrow();
 
-		Member member = memberRepository.findByUserAndProject(user, project)
+		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project)
 				.orElseThrow();
 
 		ProjectPermission deleteEventProjectPermission = projectPermissionRepository
@@ -156,7 +179,7 @@ public class EventServiceImpl implements EventService {
 			// TODO : 403エラーを出す
 		}
 
-		Event event = eventRepository.findByDisplayId(eventDisplayId).orElseThrow();
+		Event event = eventRepository.findByDisplayIdAndDeletedAtIsNull(eventDisplayId).orElseThrow();
 		
 		event.setDeletedAt(Instant.now());
 		

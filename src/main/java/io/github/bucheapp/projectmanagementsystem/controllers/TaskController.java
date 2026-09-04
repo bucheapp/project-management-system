@@ -33,8 +33,10 @@ public class TaskController {
 	@GetMapping
 	public ResponseEntity<TaskResponses> getAll(
 			@PathVariable String projectDisplayId) {
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		long userId = (Long) authentication.getPrincipal();
 
-		Set<Task> tasks = taskService.getAll(projectDisplayId);
+		Set<Task> tasks = taskService.getAll(userId,projectDisplayId);
 		TaskResponses taskResponses = new TaskResponses(tasks);
 
 		return ResponseEntity.ok(taskResponses);
@@ -42,9 +44,12 @@ public class TaskController {
 
 	@GetMapping("{taskDisplayId}")
 	public ResponseEntity<TaskResponse> getTask(
+			@PathVariable String projectDisplayId,
 			@PathVariable String taskDisplayId) {
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		long userId = (Long) authentication.getPrincipal();
 
-		Task task = taskService.get(taskDisplayId);
+		Task task = taskService.get(userId,projectDisplayId,taskDisplayId);
 		TaskResponse taskResponse = new TaskResponse(task);
 
 		return ResponseEntity.ok(taskResponse);

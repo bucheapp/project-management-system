@@ -1,12 +1,16 @@
 package io.github.bucheapp.projectmanagementsystem.services;
 
 import java.time.Instant;
-import java.util.Set;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import io.github.bucheapp.projectmanagementsystem.dto.request.AnnouncementRequest;
+import io.github.bucheapp.projectmanagementsystem.dto.request.SearchRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateAnnouncementRequest;
 import io.github.bucheapp.projectmanagementsystem.models.Announcement;
 import io.github.bucheapp.projectmanagementsystem.models.Member;
@@ -42,19 +46,53 @@ public class AnnouncementServiceImpl implements AnnouncementService {
 	}
 
 	@Override
-	public Announcement get(String announcementDisplayId) {
+	public Announcement get(long userId,String projectDisplayId,String announcementDisplayId) {
+		Project project = projectRepository
+				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
+				.orElseThrow();
+		
+		User user = userRepository
+				.findById(userId)
+				.orElseThrow();
+
+		memberRepository
+				.findByUserAndProjectAndDeletedAtIsNull(user, project)
+				.orElseThrow();
+		
 		return announcementRepository
-				.findByDisplayId(announcementDisplayId)
+				.findByDisplayIdAndDeletedAtIsNull(announcementDisplayId)
 				.orElseThrow();
 	}
 
 	@Override
-	public Set<Announcement> getAll(String projectDisplayId) {
+	public Page<Announcement> getAll(long userId,String projectDisplayId,SearchRequest searchRequest) {
 		Project project = projectRepository
-				.findByDisplayId(projectDisplayId)
+				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
+				.orElseThrow();
+		
+		User user = userRepository
+				.findById(userId)
 				.orElseThrow();
 
-		return announcementRepository.findByProject(project);
+		memberRepository
+				.findByUserAndProjectAndDeletedAtIsNull(user, project)
+				.orElseThrow();
+		
+		Pageable pageable = PageRequest.of(
+				searchRequest.getPage(),
+				searchRequest.getSize(),
+				Sort.by(
+					searchRequest.getDirection(),
+					searchRequest.getSortBy()
+				)
+			);
+
+		Page<Announcement> page = announcementRepository.findByProjectAndDeletedAtIsNull(
+			project,
+			pageable
+		);
+		
+		return page;
 	}
 
 	@Override
@@ -64,7 +102,7 @@ public class AnnouncementServiceImpl implements AnnouncementService {
 			AnnouncementRequest announcementRequest) {
 
 		Project project = projectRepository
-				.findByDisplayId(projectDisplayId)
+				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow();
 
 		User user = userRepository
@@ -72,7 +110,7 @@ public class AnnouncementServiceImpl implements AnnouncementService {
 				.orElseThrow();
 
 		Member member = memberRepository
-				.findByUserAndProject(user, project)
+				.findByUserAndProjectAndDeletedAtIsNull(user, project)
 				.orElseThrow();
 
 		ProjectPermission createAnnouncementProjectPermission =
@@ -106,7 +144,7 @@ public class AnnouncementServiceImpl implements AnnouncementService {
 			UpdateAnnouncementRequest updateAnnouncementRequest) {
 
 		Project project = projectRepository
-				.findByDisplayId(projectDisplayId)
+				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow();
 
 		User user = userRepository
@@ -114,7 +152,7 @@ public class AnnouncementServiceImpl implements AnnouncementService {
 				.orElseThrow();
 
 		Member member = memberRepository
-				.findByUserAndProject(user, project)
+				.findByUserAndProjectAndDeletedAtIsNull(user, project)
 				.orElseThrow();
 
 		ProjectPermission editAnnouncementProjectPermission =
@@ -128,7 +166,7 @@ public class AnnouncementServiceImpl implements AnnouncementService {
 		}
 
 		Announcement announcement = announcementRepository
-				.findByDisplayId(announcementDisplayId)
+				.findByDisplayIdAndDeletedAtIsNull(announcementDisplayId)
 				.orElseThrow();
 
 		if (updateAnnouncementRequest.getTitle() != null) {
@@ -151,7 +189,7 @@ public class AnnouncementServiceImpl implements AnnouncementService {
 			String announcementDisplayId) {
 
 		Project project = projectRepository
-				.findByDisplayId(projectDisplayId)
+				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow();
 
 		User user = userRepository
@@ -159,7 +197,7 @@ public class AnnouncementServiceImpl implements AnnouncementService {
 				.orElseThrow();
 
 		Member member = memberRepository
-				.findByUserAndProject(user, project)
+				.findByUserAndProjectAndDeletedAtIsNull(user, project)
 				.orElseThrow();
 
 		ProjectPermission deleteAnnouncementProjectPermission =
@@ -173,7 +211,7 @@ public class AnnouncementServiceImpl implements AnnouncementService {
 		}
 
 		Announcement announcement = announcementRepository
-				.findByDisplayId(announcementDisplayId)
+				.findByDisplayIdAndDeletedAtIsNull(announcementDisplayId)
 				.orElseThrow();
 
 		announcement.setDeletedAt(Instant.now());

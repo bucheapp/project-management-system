@@ -32,9 +32,14 @@ public class EventController {
 	
 	@GetMapping("{eventDisplayId}")
 	public ResponseEntity<EventResponse> getEvent(
+			@PathVariable String projectDisplayId,
 			@PathVariable String eventDisplayId) {
+		Authentication authentication =
+				SecurityContextHolder.getContext().getAuthentication();
 
-		Event event = eventService.get(eventDisplayId);
+		long userId = (Long) authentication.getPrincipal();
+
+		Event event = eventService.get(userId,projectDisplayId,eventDisplayId);
 		EventResponse eventResponse = new EventResponse(event);
 
 		return ResponseEntity.ok(eventResponse);
@@ -43,8 +48,12 @@ public class EventController {
 	@GetMapping
 	public ResponseEntity<EventResponses> getAll(
 			@PathVariable String projectDisplayId) {
+		Authentication authentication =
+				SecurityContextHolder.getContext().getAuthentication();
 
-		Set<Event> events = eventService.getAll(projectDisplayId);
+		long userId = (Long) authentication.getPrincipal();
+
+		Set<Event> events = eventService.getAll(userId,projectDisplayId);
 		EventResponses eventResponses = new EventResponses(events);
 
 		return ResponseEntity.ok(eventResponses);

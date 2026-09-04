@@ -1,5 +1,6 @@
 package io.github.bucheapp.projectmanagementsystem.models;
 
+import java.util.HashSet;
 import java.util.Set;
 
 import jakarta.persistence.Column;
@@ -9,7 +10,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToMany;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -23,12 +24,12 @@ public class Role {
 	@Column
 	private long id;
 
-	@NotNull
 	@Column(unique=true)
+	@NotBlank
 	private String name;
 	
 	@ManyToMany(fetch = FetchType.EAGER)
-	private Set<Permission> permissions;
+	private Set<Permission> permissions = new HashSet<>();
 
 	public Role(String name) {
 		this.name = name;

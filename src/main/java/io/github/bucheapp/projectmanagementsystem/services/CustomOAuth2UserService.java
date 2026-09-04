@@ -21,9 +21,9 @@ import io.github.bucheapp.projectmanagementsystem.security.CustomOAuth2User;
 
 @Service
 public class CustomOAuth2UserService extends DefaultOAuth2UserService {
-	private final UserRepository userRepository;
+	final UserRepository userRepository;
 
-	private final RoleRepository roleRepository;
+	final RoleRepository roleRepository;
 
 	public CustomOAuth2UserService(RoleRepository roleRepository, UserRepository userRepository) {
 		this.roleRepository = roleRepository;
@@ -44,7 +44,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 			String email = oAuth2User.getAttribute("email");
 			String avatarUrl = oAuth2User.getAttribute("avatar_url");
 
-			user = userRepository.findByProviderAndProviderId(Provider.GITHUB,providerId)
+			user = userRepository.findByProviderAndUserStateAndProviderIdAndDeletedAtIsNull(Provider.GITHUB,providerId,UserState.ACTIVE)
 					.orElseGet(() -> {
 						User newUser = new User();
 						newUser.setCreateAt(Instant.now());

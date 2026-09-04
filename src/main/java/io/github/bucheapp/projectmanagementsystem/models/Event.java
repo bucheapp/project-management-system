@@ -12,6 +12,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import lombok.Data;
@@ -31,10 +32,11 @@ public class Event {
 	private String displayId;
 
 	@Column
-	@NotNull
+	@NotBlank
 	private String title;
 	
 	@Column
+	@NotBlank
 	private String content;
 	
 	@Column

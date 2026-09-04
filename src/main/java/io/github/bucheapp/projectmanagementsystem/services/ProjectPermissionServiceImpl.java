@@ -43,7 +43,7 @@ public class ProjectPermissionServiceImpl implements ProjectPermissionService {
 
 	@Override
 	public Set<String> getAll(String memberDisplayId, String projectDisplayId) {
-		Member member = memberRepository.findByDisplayId(projectDisplayId).orElseThrow();
+		Member member = memberRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId).orElseThrow();
 		
 		Set<ProjectPermission> projectPermissions = member.getAllProjectPermissions();
 
@@ -57,15 +57,15 @@ public class ProjectPermissionServiceImpl implements ProjectPermissionService {
 	@Override
 	public void grant(long userId, String memberDisplayId, String projectDisplayId,
 			GrantProjectPermissionRequest grantProjectPermissionRequest) {
-		Project project = projectRepository.findByDisplayId(projectDisplayId)
+		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow();
 
 		User operator = userRepository.findById(userId).orElseThrow();
 
-		Member operatorMember = memberRepository.findByUserAndProject(operator, project)
+		Member operatorMember = memberRepository.findByUserAndProjectAndDeletedAtIsNull(operator, project)
 				.orElseThrow();
 
-		Member targetMember = memberRepository.findByDisplayId(projectDisplayId)
+		Member targetMember = memberRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow();
 		
 		if (operator.getId() == targetMember.getUser().getId()) {
@@ -105,15 +105,15 @@ public class ProjectPermissionServiceImpl implements ProjectPermissionService {
 	@Override
 	public void revoke(long userId, String memberDisplayId, String projectDisplayId,
 			RevokeProjectPermissionRequest revokeProjectPermissionRequest) {
-		Project project = projectRepository.findByDisplayId(projectDisplayId)
+		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow();
 
 		User operator = userRepository.findById(userId).orElseThrow();
 
-		Member operatorMember = memberRepository.findByUserAndProject(operator, project)
+		Member operatorMember = memberRepository.findByUserAndProjectAndDeletedAtIsNull(operator, project)
 				.orElseThrow();
 
-		Member targetMember = memberRepository.findByDisplayId(projectDisplayId)
+		Member targetMember = memberRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow();
 		
 		if (operator.getId() == targetMember.getUser().getId()) {

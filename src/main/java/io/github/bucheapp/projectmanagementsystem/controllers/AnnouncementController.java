@@ -1,5 +1,6 @@
 package io.github.bucheapp.projectmanagementsystem.controllers;
 
+import java.util.HashSet;
 import java.util.Set;
 
 import org.springframework.http.ResponseEntity;
@@ -7,6 +8,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.github.bucheapp.projectmanagementsystem.dto.request.AnnouncementRequest;
+import io.github.bucheapp.projectmanagementsystem.dto.request.SearchRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateAnnouncementRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.response.AnnouncementResponse;
 import io.github.bucheapp.projectmanagementsystem.dto.response.AnnouncementResponses;
@@ -32,9 +35,14 @@ public class AnnouncementController {
 	
 	@GetMapping("{announcementDisplayId}")
 	public ResponseEntity<AnnouncementResponse> getAnnouncement(
+			@PathVariable String projectDisplayId,
 			@PathVariable String announcementDisplayId) {
+		Authentication authentication =
+				SecurityContextHolder.getContext().getAuthentication();
 
-		Announcement announcement = announcementService.get(announcementDisplayId);
+		long userId = (Long) authentication.getPrincipal();
+
+		Announcement announcement = announcementService.get(userId,projectDisplayId,announcementDisplayId);
 		AnnouncementResponse announcementResponse = new AnnouncementResponse(announcement);
 
 		return ResponseEntity.ok(announcementResponse);
@@ -42,9 +50,14 @@ public class AnnouncementController {
 	
 	@GetMapping
 	public ResponseEntity<AnnouncementResponses> getAll(
-			@PathVariable String projectDisplayId) {
+			@PathVariable String projectDisplayId,
+			@ModelAttribute SearchRequest searchRequest) {
+		Authentication authentication =
+				SecurityContextHolder.getContext().getAuthentication();
 
-		Set<Announcement> announcements = announcementService.getAll(projectDisplayId);
+		long userId = (Long) authentication.getPrincipal();
+
+		Set<Announcement> announcements = new HashSet<>(announcementService.getAll(userId,projectDisplayId,searchRequest).getContent());
 		AnnouncementResponses announcementResponses = new AnnouncementResponses(announcements);
 
 		return ResponseEntity.ok(announcementResponses);

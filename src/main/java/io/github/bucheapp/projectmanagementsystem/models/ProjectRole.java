@@ -9,7 +9,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToMany;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -23,8 +23,8 @@ public class ProjectRole {
 	@Column
 	private long id;
 
-	@NotNull
 	@Column(unique=true)
+	@NotBlank
 	private String name;
 	
 	@ManyToMany(fetch = FetchType.EAGER)

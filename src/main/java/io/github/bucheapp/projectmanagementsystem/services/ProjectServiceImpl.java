@@ -44,13 +44,37 @@ public class ProjectServiceImpl implements ProjectService {
 	}
 	
 	@Override
-	public Project get(String projectDisplayId) {
-		return projectRepository.findByDisplayId(projectDisplayId)
+	public Project get(long userId,String projectDisplayId) {
+		Project project = projectRepository
+				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
+				.orElseThrow();
+		
+		User user = userRepository
+				.findById(userId)
+				.orElseThrow();
+
+		memberRepository
+				.findByUserAndProjectAndDeletedAtIsNull(user, project)
+				.orElseThrow();
+		
+		return projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow();
 	}
 
 	@Override
-	public Set<Project> getAll() {
+	public Set<Project> getAll(long userId,String projectDisplayId) {
+		Project project = projectRepository
+				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
+				.orElseThrow();
+		
+		User user = userRepository
+				.findById(userId)
+				.orElseThrow();
+
+		memberRepository
+				.findByUserAndProjectAndDeletedAtIsNull(user, project)
+				.orElseThrow();
+		
 		return new HashSet<>(projectRepository.findAll());
 	}
 
@@ -82,11 +106,11 @@ public class ProjectServiceImpl implements ProjectService {
 
 	@Override
 	public void update(long userId,String projectDisplayId, UpdateProjectRequest updateProjectRequest) {
-		Project project = projectRepository.findByDisplayId(projectDisplayId)
+		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow();
 		
 		User user = userRepository.findById(userId).orElseThrow();
-		Member member = memberRepository.findByUserAndProject(user,project).orElseThrow();
+		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user,project).orElseThrow();
 		
 		ProjectPermission editProjectPermission = projectPermissionRepository.findByName("EDIT").orElseThrow();
 		
@@ -119,11 +143,11 @@ public class ProjectServiceImpl implements ProjectService {
 
 	@Override
 	public void delete(long userId,String projectDisplayId) {
-		Project project = projectRepository.findByDisplayId(projectDisplayId)
+		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow();
 		
 		User user = userRepository.findById(userId).orElseThrow();
-		Member member = memberRepository.findByUserAndProject(user,project).orElseThrow();
+		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user,project).orElseThrow();
 		
 		ProjectPermission deleteProjectPermission = projectPermissionRepository.findByName("DELETE").orElseThrow();
 		

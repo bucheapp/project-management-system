@@ -7,9 +7,9 @@ import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateTaskRequest;
 import io.github.bucheapp.projectmanagementsystem.models.Task;
 
 public interface TaskService {
-	public Task get(String taskDisplayId);
+	public Task get(long userId,String projectDisplayId,String taskDisplayId);
 	
-	public Set<Task> getAll(String projectDisplayId);
+	public Set<Task> getAll(long userId,String projectDisplayId);
 	
 	public Task create(long userId,String projectDisplayId,TaskRequest taskRequest);
 	

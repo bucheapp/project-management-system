@@ -7,8 +7,8 @@ import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateProjectReque
 import io.github.bucheapp.projectmanagementsystem.models.Project;
 
 public interface ProjectService {
-	public Project get(String projectDisplayId);
-	public Set<Project> getAll();
+	public Project get(long userId,String projectDisplayId);
+	public Set<Project> getAll(long userId,String projectDisplayId);
 	
 	public Project create(long userId,ProjectRequest projectRequest);
 	

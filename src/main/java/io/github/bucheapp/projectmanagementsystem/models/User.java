@@ -51,10 +51,10 @@ public class User {
 	private String iconUrl;
 
 	@ManyToMany(fetch = FetchType.EAGER)
-	private Set<Role> roles;
+	private Set<Role> roles = new HashSet<>();
 	
 	@ManyToMany(fetch = FetchType.EAGER)
-	private Set<Permission> permissions;
+	private Set<Permission> permissions = new HashSet<>();
 	
 	@Column
 	@NotNull

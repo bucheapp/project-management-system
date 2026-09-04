@@ -41,11 +41,11 @@ public class Member {
 	private Project project;
 	
 	@ManyToMany(fetch = FetchType.EAGER)
-	Set<ProjectRole> projectRoles;
+	Set<ProjectRole> projectRoles = new HashSet<>();
 	
 	
 	@ManyToMany(fetch = FetchType.EAGER)
-	Set<ProjectPermission> projectPermissions;
+	Set<ProjectPermission> projectPermissions = new HashSet<>();
 	
 	@Column
 	@NotNull

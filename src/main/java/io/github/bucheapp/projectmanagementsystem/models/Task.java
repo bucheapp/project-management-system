@@ -1,6 +1,7 @@
 package io.github.bucheapp.projectmanagementsystem.models;
 
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.Set;
 
 import jakarta.persistence.Column;
@@ -13,6 +14,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import lombok.Data;
@@ -32,7 +34,7 @@ public class Task {
 	private String displayId;
 
 	@Column
-	@NotNull
+	@NotBlank
 	private String title;
 	
 	@Column
@@ -44,7 +46,7 @@ public class Task {
 	
 	@Column
 	@NotNull
-	private Set<Member> assigneeMembers;
+	private Set<Member> assigneeMembers = new HashSet<>();
 	
 	@Column
 	@NotNull
