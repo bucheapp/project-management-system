@@ -5,13 +5,11 @@ import java.time.Instant;
 import io.github.bucheapp.projectmanagementsystem.models.EventPriority;
 import io.github.bucheapp.projectmanagementsystem.models.EventProgress;
 import io.github.bucheapp.projectmanagementsystem.models.EventType;
-import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
 public class EventRequest {
 	private String title;
 	private String description;
