@@ -1,0 +1,113 @@
+package io.github.bucheapp.projectmanagementsystem.services;
+
+import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
+
+import org.springframework.stereotype.Service;
+
+import io.github.bucheapp.projectmanagementsystem.dto.request.DeleteDocumentRequest;
+import io.github.bucheapp.projectmanagementsystem.dto.request.DocumentRequest;
+import io.github.bucheapp.projectmanagementsystem.models.Document;
+import io.github.bucheapp.projectmanagementsystem.models.Member;
+import io.github.bucheapp.projectmanagementsystem.models.Project;
+import io.github.bucheapp.projectmanagementsystem.models.ProjectPermission;
+import io.github.bucheapp.projectmanagementsystem.models.User;
+import io.github.bucheapp.projectmanagementsystem.repositories.DocumentRepository;
+import io.github.bucheapp.projectmanagementsystem.repositories.MemberRepository;
+import io.github.bucheapp.projectmanagementsystem.repositories.ProjectPermissionRepository;
+import io.github.bucheapp.projectmanagementsystem.repositories.ProjectRepository;
+import io.github.bucheapp.projectmanagementsystem.repositories.UserRepository;
+
+@Service
+public class DocumentServiceImpl implements DocumentService {
+	final ProjectRepository projectRepository;
+	final DocumentRepository documentRepository;
+	final UserRepository userRepository;
+	final MemberRepository memberRepository;
+	final ProjectPermissionRepository projectPermissionRepository;
+	final FileService fileService;
+	
+	public DocumentServiceImpl(
+			ProjectRepository projectRepository,
+			DocumentRepository documentRepository,
+			UserRepository userRepository,
+			MemberRepository memberRepository,
+			ProjectPermissionRepository projectPermissionRepository,
+			FileService fileService
+			) {
+		this.projectRepository = projectRepository;
+		this.documentRepository = documentRepository;
+		this.userRepository = userRepository;
+		this.memberRepository = memberRepository;
+		this.projectPermissionRepository = projectPermissionRepository;
+		this.fileService = fileService;
+	}
+	
+	@Override
+	public Set<String> getAll(long userId,String projectDisplayId) {
+		Project project = projectRepository.findByDisplayId(projectDisplayId).orElseThrow();
+		Set<Document> documents = documentRepository.findByProject(project);
+		
+		User user = userRepository.findById(userId).orElseThrow();
+		Member member = memberRepository.findByUserAndProject(user, project).orElseThrow();
+		
+		ProjectPermission viewDocumentProjectPermission = projectPermissionRepository.findByName("VIEW_DOCUMENT").orElseThrow();
+		
+		if(!member.getAllProjectPermissions().contains(viewDocumentProjectPermission)) {
+			//403エラーを出す
+		}
+		
+		Set<String> paths = new HashSet<>();
+		
+		for(Document document : documents) {
+			paths.add(document.getUrl());
+		}
+		
+		return paths;
+	}
+
+	@Override
+	public String create(long userId, String projectDisplayId,DocumentRequest documentRequest) {
+		Project project = projectRepository.findByDisplayId(projectDisplayId).orElseThrow();
+		
+		User user = userRepository.findById(userId).orElseThrow();
+		Member member = memberRepository.findByUserAndProject(user, project).orElseThrow();
+		
+		ProjectPermission createDocumentProjectPermission = projectPermissionRepository.findByName("CREATE_DOCUMENT").orElseThrow();
+		
+		if(!member.getAllProjectPermissions().contains(createDocumentProjectPermission)) {
+			//403エラーを出す
+		}
+		
+		String url = fileService.uploadDocument(documentRequest.getDocumentFile());
+		Document document = new Document();
+		document.setCreatedAt(Instant.now());
+		document.setProject(project);
+		document.setUrl(url);
+		
+		documentRepository.save(document);
+		
+		return url;
+	}
+
+	@Override
+	public void delete(long userId, String projectDisplayId,DeleteDocumentRequest deleteDocumentRequest) {
+		Project project = projectRepository.findByDisplayId(projectDisplayId).orElseThrow();
+		
+		User user = userRepository.findById(userId).orElseThrow();
+		Member member = memberRepository.findByUserAndProject(user, project).orElseThrow();
+		
+		ProjectPermission deleteDocumentProjectPermission = projectPermissionRepository.findByName("DELETE_DOCUMENT").orElseThrow();
+		
+		if(!member.getAllProjectPermissions().contains(deleteDocumentProjectPermission)) {
+			//403エラーを出す
+		}
+		
+		Document document = documentRepository.findByUrl(deleteDocumentRequest.getDocumentPath()).orElseThrow();
+		
+		document.setDeletedAt(Instant.now());
+		
+		documentRepository.save(document);
+	}
+}

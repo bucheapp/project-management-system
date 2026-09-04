@@ -1,0 +1,165 @@
+package io.github.bucheapp.projectmanagementsystem.services;
+
+import java.time.Instant;
+import java.util.Set;
+import java.util.UUID;
+
+import org.springframework.stereotype.Service;
+
+import io.github.bucheapp.projectmanagementsystem.dto.request.EventRequest;
+import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateEventRequest;
+import io.github.bucheapp.projectmanagementsystem.models.Event;
+import io.github.bucheapp.projectmanagementsystem.models.Member;
+import io.github.bucheapp.projectmanagementsystem.models.Project;
+import io.github.bucheapp.projectmanagementsystem.models.ProjectPermission;
+import io.github.bucheapp.projectmanagementsystem.models.User;
+import io.github.bucheapp.projectmanagementsystem.repositories.EventRepository;
+import io.github.bucheapp.projectmanagementsystem.repositories.MemberRepository;
+import io.github.bucheapp.projectmanagementsystem.repositories.ProjectPermissionRepository;
+import io.github.bucheapp.projectmanagementsystem.repositories.ProjectRepository;
+import io.github.bucheapp.projectmanagementsystem.repositories.UserRepository;
+
+@Service
+public class EventServiceImpl implements EventService {
+	final EventRepository eventRepository;
+	final ProjectRepository projectRepository;
+	final UserRepository userRepository;
+	final MemberRepository memberRepository;
+	final ProjectPermissionRepository projectPermissionRepository;
+	
+	public EventServiceImpl(
+			EventRepository eventRepository,
+			ProjectRepository projectRepository,
+			UserRepository userRepository,
+			MemberRepository memberRepository,
+			ProjectPermissionRepository projectPermissionRepository
+			) {
+		this.eventRepository = eventRepository;
+		this.projectRepository = projectRepository;
+		this.userRepository = userRepository;
+		this.memberRepository = memberRepository;
+		this.projectPermissionRepository = projectPermissionRepository;
+	}
+	
+	@Override
+	public Event get(String eventDisplayId) {
+		return eventRepository.findByDisplayId(eventDisplayId).orElseThrow();
+	}
+
+	@Override
+	public Set<Event> getAll(String projectDisplayId) {
+		Project project = projectRepository.findByDisplayId(projectDisplayId).orElseThrow();
+		return eventRepository.findByProject(project);
+	}
+
+	@Override
+	public Event create(long userId, String projectDisplayId, EventRequest eventRequest) {
+		Project project = projectRepository.findByDisplayId(projectDisplayId)
+				.orElseThrow();
+		
+		User user = userRepository.findById(userId).orElseThrow();
+		Member member = memberRepository.findByUserAndProject(user,project).orElseThrow();
+		
+		ProjectPermission createEventProjectPermission = projectPermissionRepository.findByName("CREATE_EVENT").orElseThrow();
+		
+		if(!member.getAllProjectPermissions().contains(createEventProjectPermission)) {
+			//TODO : 403エラーを出す
+		}
+		
+		Event event = new Event();
+		event.setDisplayId(UUID.randomUUID().toString());
+		event.setTitle(eventRequest.getTitle());
+		event.setDescription(eventRequest.getDescription());
+		event.setCreator(member);
+		event.setProgress(eventRequest.getProgress());
+		event.setType(eventRequest.getType());
+		event.setPriority(eventRequest.getPriority());
+		event.setStartDate(eventRequest.getStartDate());
+		event.setEndDate(eventRequest.getEndDate());
+		event.setProject(project);
+		event.setCreatedAt(Instant.now());
+		
+		eventRepository.save(event);
+		
+		return event;
+	}
+
+	@Override
+	public void update(long userId, String projectDisplayId, String eventDisplayId,
+			UpdateEventRequest updateEventRequest) {
+		Project project = projectRepository.findByDisplayId(projectDisplayId)
+				.orElseThrow();
+
+		User user = userRepository.findById(userId)
+				.orElseThrow();
+
+		Member member = memberRepository.findByUserAndProject(user, project)
+				.orElseThrow();
+
+		ProjectPermission editEventProjectPermission = projectPermissionRepository
+				.findByName("EDIT_EVENT")
+				.orElseThrow();
+
+		if (!member.getAllProjectPermissions().contains(editEventProjectPermission)) {
+			// TODO : 403エラーを出す
+		}
+
+		Event event = eventRepository.findByDisplayId(eventDisplayId).orElseThrow();
+
+		if (updateEventRequest.getTitle() != null) {
+			event.setTitle(updateEventRequest.getTitle());
+		}
+
+		if (updateEventRequest.getDescription() != null) {
+			event.setDescription(updateEventRequest.getDescription());
+		}
+
+		if (updateEventRequest.getProgress() != null) {
+			event.setProgress(updateEventRequest.getProgress());
+		}
+
+		if (updateEventRequest.getType() != null) {
+			event.setType(updateEventRequest.getType());
+		}
+
+		if (updateEventRequest.getPriority() != null) {
+			event.setPriority(updateEventRequest.getPriority());
+		}
+
+		if (updateEventRequest.getStartDate() != null) {
+			event.setStartDate(updateEventRequest.getStartDate());
+		}
+
+		if (updateEventRequest.getEndDate() != null) {
+			event.setEndDate(updateEventRequest.getEndDate());
+		}
+		
+		eventRepository.save(event);
+	}
+
+	@Override
+	public void delete(long userId, String projectDisplayId, String eventDisplayId) {
+		Project project = projectRepository.findByDisplayId(projectDisplayId)
+				.orElseThrow();
+
+		User user = userRepository.findById(userId)
+				.orElseThrow();
+
+		Member member = memberRepository.findByUserAndProject(user, project)
+				.orElseThrow();
+
+		ProjectPermission deleteEventProjectPermission = projectPermissionRepository
+				.findByName("DELETE_EVENT")
+				.orElseThrow();
+
+		if (!member.getAllProjectPermissions().contains(deleteEventProjectPermission)) {
+			// TODO : 403エラーを出す
+		}
+
+		Event event = eventRepository.findByDisplayId(eventDisplayId).orElseThrow();
+		
+		event.setDeletedAt(Instant.now());
+		
+		eventRepository.save(event);
+	}
+}

@@ -7,11 +7,14 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import io.github.bucheapp.projectmanagementsystem.dto.request.DeleteDocumentRequest;
+import io.github.bucheapp.projectmanagementsystem.dto.request.DocumentRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.response.DocumentResponse;
 import io.github.bucheapp.projectmanagementsystem.dto.response.DocumentResponses;
 import io.github.bucheapp.projectmanagementsystem.services.DocumentService;
@@ -31,7 +34,10 @@ public class DocumentController {
 	public ResponseEntity<DocumentResponses> getAll(
 			@PathVariable String projectDisplayId
 			) {
-		Set<String> documentPaths = documentService.getAll(projectDisplayId);
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		long userId = (Long) authentication.getPrincipal();
+		
+		Set<String> documentPaths = documentService.getAll(userId,projectDisplayId);
 		DocumentResponses documentResponses = new DocumentResponses(documentPaths);
 		
 		return ResponseEntity.ok(documentResponses);
@@ -39,26 +45,27 @@ public class DocumentController {
 	
 	@PostMapping
 	public ResponseEntity<DocumentResponse> createDocument(
-			@PathVariable String projectDisplayId
+			@PathVariable String projectDisplayId,
+			@ModelAttribute DocumentRequest documentRequest
 			) {
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 		long userId = (Long) authentication.getPrincipal();
 		
-		String documentPath = documentService.create(userId, projectDisplayId);
+		String documentPath = documentService.create(userId, projectDisplayId,documentRequest);
 		
 		DocumentResponse documentResponse = new DocumentResponse(documentPath);
-		
 		
 		return ResponseEntity.ok(documentResponse);
 	}
 	
 	@DeleteMapping
 	public void deleteDocument(
-			@PathVariable String projectDisplayId
+			@PathVariable String projectDisplayId,
+			@ModelAttribute DeleteDocumentRequest deleteDocumentRequest
 			) {
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 		long userId = (Long) authentication.getPrincipal();
 		
-		documentService.delete(userId, projectDisplayId);
+		documentService.delete(userId, projectDisplayId,deleteDocumentRequest);
 	}
 }

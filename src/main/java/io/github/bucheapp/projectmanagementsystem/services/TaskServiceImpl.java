@@ -68,7 +68,8 @@ public class TaskServiceImpl implements TaskService {
 		task.setDescription(taskRequest.getDescription());
 		task.setCreator(member);
 		task.setAssigneeMembers(taskRequest.getAssigneeMembers());
-		task.setState(taskRequest.getState());
+		task.setType(taskRequest.getType());
+		task.setProgress(taskRequest.getProgress());
 		task.setPriority(taskRequest.getPriority());
 		task.setStartDate(taskRequest.getStartDate());
 		task.setEndDate(taskRequest.getEndDate());
@@ -108,8 +109,12 @@ public class TaskServiceImpl implements TaskService {
 			task.setAssigneeMembers(updateTaskRequest.getAssigneeMembers());
 		}
 		
-		if (updateTaskRequest.getState() != null) {
-			task.setState(updateTaskRequest.getState());
+		if (updateTaskRequest.getType() != null) {
+			task.setType(updateTaskRequest.getType());
+		}
+		
+		if (updateTaskRequest.getProgress() != null) {
+			task.setProgress(updateTaskRequest.getProgress());
 		}
 		
 		if (updateTaskRequest.getPriority() != null) {

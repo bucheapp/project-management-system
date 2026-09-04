@@ -5,7 +5,8 @@ import java.util.Set;
 
 import io.github.bucheapp.projectmanagementsystem.models.Member;
 import io.github.bucheapp.projectmanagementsystem.models.TaskPriority;
-import io.github.bucheapp.projectmanagementsystem.models.TaskState;
+import io.github.bucheapp.projectmanagementsystem.models.TaskProgress;
+import io.github.bucheapp.projectmanagementsystem.models.TaskType;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -17,7 +18,8 @@ public class TaskRequest {
 	String title;
 	String description;
 	Set<Member> assigneeMembers;
-	TaskState state;
+	TaskProgress progress;
+	TaskType type;
 	TaskPriority priority;
 	Instant startDate;
 	Instant endDate;
