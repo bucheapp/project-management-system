@@ -13,5 +13,5 @@ public interface UserRepository extends JpaRepository<User,Long> {
 	Set<User> findByNameAndStateAndDeletedAtIsNull(String name,UserState state);
 	Optional<User> findByDisplayIdAndStateAndDeletedAtIsNull(String displayId,UserState state);
 	Optional<User> findByDisplayId(String displayId);
-	Optional<User> findByProviderAndStateAndProviderIdAndDeletedAtIsNull(Provider provider, String providerId,UserState state);
+	Optional<User> findByProviderAndProviderIdAndStateAndDeletedAtIsNull(Provider provider, String providerId,UserState state);
 }

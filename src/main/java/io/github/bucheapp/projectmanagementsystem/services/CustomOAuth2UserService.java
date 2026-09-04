@@ -11,6 +11,7 @@ import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 
+import io.github.bucheapp.projectmanagementsystem.data.InitData;
 import io.github.bucheapp.projectmanagementsystem.models.Provider;
 import io.github.bucheapp.projectmanagementsystem.models.Role;
 import io.github.bucheapp.projectmanagementsystem.models.User;
@@ -24,10 +25,13 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 	final UserRepository userRepository;
 
 	final RoleRepository roleRepository;
+	
+	final FileService fileService;
 
-	public CustomOAuth2UserService(RoleRepository roleRepository, UserRepository userRepository) {
+	public CustomOAuth2UserService(RoleRepository roleRepository, UserRepository userRepository,FileService fileService) {
 		this.roleRepository = roleRepository;
 		this.userRepository = userRepository;
+		this.fileService = fileService;
 	}
 
 	@Override
@@ -39,12 +43,13 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 		User user = null;
 
 		if ("github".equals(provider)) {
-			String providerId = String.valueOf(oAuth2User.getAttribute("id"));
+			Object id = oAuth2User.getAttribute("id");
+			String providerId = id != null ? id.toString() : null;
 			String name = oAuth2User.getAttribute("name");
 			String email = oAuth2User.getAttribute("email");
 			String avatarUrl = oAuth2User.getAttribute("avatar_url");
 
-			user = userRepository.findByProviderAndStateAndProviderIdAndDeletedAtIsNull(Provider.GITHUB,providerId,UserState.ACTIVE)
+			user = userRepository.findByProviderAndProviderIdAndStateAndDeletedAtIsNull(Provider.GITHUB,providerId,UserState.ACTIVE)
 					.orElseGet(() -> {
 						User newUser = new User();
 						newUser.setCreateAt(Instant.now());
@@ -55,6 +60,21 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
 						// TODO: displayIdを生成するサービスを作成
 						newUser.setDisplayId(UUID.randomUUID().toString());
+						
+						InitData initData = fileService.loadInitData();
+						
+						if(initData == null || (initData != null && !initData.isInitialization())) {
+							if(initData == null) {
+								initData = new InitData();
+							}
+							
+							Role superAdminRole = roleRepository.findByName("SUPER_ADMIN").orElseThrow();
+							
+							newUser.getRoles().add(superAdminRole);
+							
+							initData.setInitialization(true);
+							fileService.saveInitData(initData);
+						}
 
 						Role userRole = roleRepository.findByName("ROLE_USER")
 						.orElseThrow();

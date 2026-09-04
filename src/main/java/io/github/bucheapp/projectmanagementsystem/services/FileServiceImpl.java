@@ -1,5 +1,6 @@
 package io.github.bucheapp.projectmanagementsystem.services;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -9,6 +10,9 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+
+import io.github.bucheapp.projectmanagementsystem.data.InitData;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
 public class FileServiceImpl implements FileService {
@@ -34,5 +38,25 @@ public class FileServiceImpl implements FileService {
 		} catch (IOException e) {
 			throw new RuntimeException("", e);
 		}
+	}
+	
+	@Override
+	public InitData loadInitData() {
+		ObjectMapper objectMapper = new ObjectMapper();
+		File file = new File("data/init_data.json");
+		
+		InitData initData = null;
+		
+		if (file.exists()) {
+			initData = objectMapper.readValue(file, InitData.class);
+		}
+		
+		return initData;
+	}
+	
+	@Override
+	public void saveInitData(InitData initData) {
+		ObjectMapper objectMapper = new ObjectMapper();
+		objectMapper.writeValue(new File("data/init_data.json"), initData);
 	}
 }

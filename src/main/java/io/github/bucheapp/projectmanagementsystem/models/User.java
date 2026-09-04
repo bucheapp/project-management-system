@@ -65,6 +65,9 @@ public class User {
 	@Column
 	@NotNull
 	private String providerId;
+	
+	@Column
+	private String password;
 
 	@Column
 	@NotNull
