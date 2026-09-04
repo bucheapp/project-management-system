@@ -40,6 +40,10 @@ public class Announcement {
 	
 	@Column
 	@NotNull
+	private Member creator;
+	
+	@Column
+	@NotNull
 	private Instant createdAt;
 	
 	@Column

@@ -22,9 +22,13 @@ public class Document {
 	@Column
 	private long id;
 	
-	@Column
+	@Column(unique=true)
 	@NotNull
 	private String url;
+	
+	@Column
+	@NotNull
+	private Member creator;
 	
 	@ManyToOne
 	@NotNull
