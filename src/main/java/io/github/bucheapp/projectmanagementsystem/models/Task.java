@@ -45,7 +45,12 @@ public class Task {
 	@Column
 	@NotNull
 	@Enumerated(EnumType.STRING)
-	private TaskState state;
+	private TaskProgress progress;
+	
+	@Column
+	@NotNull
+	@Enumerated(EnumType.STRING)
+	private TaskType type;
 	
 	@Column
 	@NotNull
