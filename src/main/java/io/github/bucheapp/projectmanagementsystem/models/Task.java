@@ -36,7 +36,7 @@ public class Task {
 	private String title;
 	
 	@Column
-	private String description;
+	private String content;
 	
 	@Column
 	@NotNull

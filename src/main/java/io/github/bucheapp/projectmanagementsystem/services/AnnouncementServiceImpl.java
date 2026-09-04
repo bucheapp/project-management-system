@@ -89,7 +89,7 @@ public class AnnouncementServiceImpl implements AnnouncementService {
 
 		announcement.setDisplayId(UUID.randomUUID().toString());
 		announcement.setTitle(announcementRequest.getTitle());
-		announcement.setDescription(announcementRequest.getDescription());
+		announcement.setContent(announcementRequest.getContent());
 		announcement.setProject(project);
 		announcement.setCreatedAt(Instant.now());
 
@@ -135,8 +135,8 @@ public class AnnouncementServiceImpl implements AnnouncementService {
 			announcement.setTitle(updateAnnouncementRequest.getTitle());
 		}
 
-		if (updateAnnouncementRequest.getDescription() != null) {
-			announcement.setDescription(updateAnnouncementRequest.getDescription());
+		if (updateAnnouncementRequest.getContent() != null) {
+			announcement.setContent(updateAnnouncementRequest.getContent());
 		}
 
 		announcement.setUpdatedAt(Instant.now());

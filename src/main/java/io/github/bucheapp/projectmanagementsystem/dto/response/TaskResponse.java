@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 public class TaskResponse {
 	String displayId;
 	String title;
-	String description;
+	String content;
 	MemberResponse creator;
 	MemberResponses assigneeMembers;
 	TaskType type;
@@ -29,7 +29,7 @@ public class TaskResponse {
 	public TaskResponse(Task task) {
 		this.displayId = task.getDisplayId();
 		this.title = task.getTitle();
-		this.description = task.getDescription();
+		this.content = task.getContent();
 		this.creator = new MemberResponse(task.getCreator());
 		this.assigneeMembers = new MemberResponses(task.getAssigneeMembers());
 		this.type = task.getType();

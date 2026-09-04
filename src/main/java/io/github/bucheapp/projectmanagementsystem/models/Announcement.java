@@ -32,7 +32,7 @@ public class Announcement {
 	
 	@Column
 	@NotNull
-	private String description;
+	private String content;
 	
 	@ManyToOne
 	@NotNull

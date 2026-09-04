@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 public class AnnouncementResponse {
 	private String displayId;
 	private String title;
-	private String description;
+	private String content;
 	private ProjectResponse project;
 	private MemberResponse creator;
 	private Instant createdAt;
@@ -21,7 +21,7 @@ public class AnnouncementResponse {
 	public AnnouncementResponse(Announcement announcement) {
 		this.displayId = announcement.getDisplayId();
 		this.title = announcement.getTitle();
-		this.description = announcement.getDescription();
+		this.content = announcement.getContent();
 		this.project = new ProjectResponse(announcement.getProject());
 		this.creator = new MemberResponse(announcement.getCreator());
 		this.createdAt = announcement.getCreatedAt();

@@ -69,7 +69,7 @@ public class EventServiceImpl implements EventService {
 		Event event = new Event();
 		event.setDisplayId(UUID.randomUUID().toString());
 		event.setTitle(eventRequest.getTitle());
-		event.setDescription(eventRequest.getDescription());
+		event.setContent(eventRequest.getContent());
 		event.setCreator(member);
 		event.setProgress(eventRequest.getProgress());
 		event.setType(eventRequest.getType());
@@ -110,8 +110,8 @@ public class EventServiceImpl implements EventService {
 			event.setTitle(updateEventRequest.getTitle());
 		}
 
-		if (updateEventRequest.getDescription() != null) {
-			event.setDescription(updateEventRequest.getDescription());
+		if (updateEventRequest.getContent() != null) {
+			event.setContent(updateEventRequest.getContent());
 		}
 
 		if (updateEventRequest.getProgress() != null) {

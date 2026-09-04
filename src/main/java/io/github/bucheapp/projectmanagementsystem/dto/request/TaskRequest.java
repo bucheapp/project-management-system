@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class TaskRequest {
 	String title;
-	String description;
+	String content;
 	Set<Member> assigneeMembers;
 	TaskProgress progress;
 	TaskType type;

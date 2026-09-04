@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 public class EventResponse {
 	private String displayId;
 	private String title;
-	private String description;
+	private String content;
 	private MemberResponse creator;
 	private EventProgress progress;
 	private EventType type;
@@ -29,7 +29,7 @@ public class EventResponse {
 	public EventResponse(Event event) {
 		this.displayId = event.getDisplayId();
 		this.title = event.getTitle();
-		this.description = event.getDescription();
+		this.content = event.getContent();
 		this.creator = new MemberResponse(event.getCreator());
 		this.progress = event.getProgress();
 		this.type = event.getType();

@@ -65,7 +65,7 @@ public class TaskServiceImpl implements TaskService {
 		
 		Task task = new Task();
 		task.setTitle(taskRequest.getTitle());
-		task.setDescription(taskRequest.getDescription());
+		task.setContent(taskRequest.getContent());
 		task.setCreator(member);
 		task.setAssigneeMembers(taskRequest.getAssigneeMembers());
 		task.setType(taskRequest.getType());
@@ -101,8 +101,8 @@ public class TaskServiceImpl implements TaskService {
 			task.setTitle(updateTaskRequest.getTitle());
 		}
 		
-		if (updateTaskRequest.getDescription() != null) {
-			task.setDescription(updateTaskRequest.getDescription());
+		if (updateTaskRequest.getContent() != null) {
+			task.setContent(updateTaskRequest.getContent());
 		}
 		
 		if (updateTaskRequest.getAssigneeMembers() != null) {

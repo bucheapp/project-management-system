@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class EventRequest {
 	private String title;
-	private String description;
+	private String content;
 	private EventProgress progress;
 	private EventType type;
 	private EventPriority priority;

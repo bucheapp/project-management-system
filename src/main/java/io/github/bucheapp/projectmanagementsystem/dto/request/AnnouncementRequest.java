@@ -7,5 +7,5 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class AnnouncementRequest {
 	private String title;
-	private String description;
+	private String content;
 }
