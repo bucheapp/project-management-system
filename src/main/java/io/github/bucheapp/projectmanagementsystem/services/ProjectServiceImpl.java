@@ -211,6 +211,8 @@ public class ProjectServiceImpl implements ProjectService {
 				);
 		}
 		
-		projectRepository.delete(project);
+		project.setDeletedAt(Instant.now());
+		
+		projectRepository.save(project);
 	}
 }

@@ -5,6 +5,7 @@ import UserProfileEdit from "./user/UserProfileEdit"
 import ProjectNew from "./project/ProjectNew"
 import UserProjects from "./user/UserProjects"
 import ProjectEdit from "./project/ProjectEdit"
+import ProjectDelete from "./project/ProjectDelete"
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
         <Route path="/users/:displayId/profile" element={<UserProfile />} />
         <Route path="/projects/new" element={<ProjectNew />} />
         <Route path="/projects/:projectDisplayId/edit" element={<ProjectEdit />} />
+        <Route path="/projects/:projectDisplayId/delete" element={<ProjectDelete />} />
       </Routes>
     </BrowserRouter>
     </>
