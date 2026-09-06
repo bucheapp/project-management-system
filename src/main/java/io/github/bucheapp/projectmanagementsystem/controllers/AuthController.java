@@ -46,7 +46,6 @@ public class AuthController {
 
 	@GetMapping("status")
 	public ResponseEntity<LoginStatusResponse> isLogin(@CookieValue(required = false) String refreshToken) {
-
 		if (refreshToken == null) {
 			return ResponseEntity.ok(new LoginStatusResponse(false));
 		}

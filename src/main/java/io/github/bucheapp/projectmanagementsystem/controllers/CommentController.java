@@ -67,7 +67,7 @@ public class CommentController {
 	@PostMapping
 	public ResponseEntity<CommentResponse> createComment(
 			@PathVariable String projectDisplayId,
-			@RequestBody CommentRequest commentRequest) {
+			@ModelAttribute CommentRequest commentRequest) {
 
 		Authentication authentication =
 				SecurityContextHolder.getContext().getAuthentication();

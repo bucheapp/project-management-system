@@ -104,22 +104,32 @@ public class ProjectServiceImpl implements ProjectService {
 				() -> new ApiException(HttpStatus.NOT_FOUND,"PROJECT_ROLE_NOT_FOUND","Project role not found")
 				);
 		
-		Member creator = new Member();
-		creator.setUser(user);
-		creator.setState(MemberState.JOINING);
-		creator.getProjectRoles().add(superAdminProjectRole);
-		
 		Project project = new Project();
 		project.setTitle(projectRequest.getTitle());
-		project.setCreator(creator);
-		project.setOwner(creator);
 		project.setDescription(projectRequest.getDescription());
-		project.setStartDate(projectRequest.getStartDate());
+		if(projectRequest.getStartDate() == null) {
+			project.setStartDate(Instant.now());
+		} else {
+			project.setStartDate(projectRequest.getStartDate());
+		}
 		project.setEndDate(projectRequest.getEndDate());
 		project.setCreatedAt(Instant.now());
 		project.setDisplayId(UUID.randomUUID().toString());
 		
+		project = projectRepository.save(project);
+		
+		Member creator = new Member();
+		creator.setUser(user);
+		creator.setState(MemberState.JOINING);
+		creator.setCreateAt(Instant.now());
+		creator.setDisplayId(UUID.randomUUID().toString());
+		creator.getProjectRoles().add(superAdminProjectRole);
 		creator.setProject(project);
+		
+		creator = memberRepository.save(creator);
+		
+		project.setCreator(creator);
+		project.setOwner(creator);
 		
 		return projectRepository.save(project);
 	}

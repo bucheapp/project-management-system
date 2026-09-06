@@ -13,10 +13,12 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @Entity
 @Table(name = "projects")
@@ -38,11 +40,11 @@ public class Project {
 	private String description;
 	
 	@ManyToOne
-	@JoinColumn(name = "creator_id", nullable = false)
+	@JoinColumn(name = "creator_id")
 	private Member creator;
 	
 	@ManyToOne
-	@JoinColumn(name = "owner_id", nullable = false)
+	@JoinColumn(name = "owner_id")
 	private Member owner;
 	
 	@Column
@@ -55,6 +57,9 @@ public class Project {
 	@Column
 	@NotNull
 	private Instant createdAt;
+	
+	@Column
+	private Instant archivedAt;
 
 	@Column
 	private Instant updatedAt;

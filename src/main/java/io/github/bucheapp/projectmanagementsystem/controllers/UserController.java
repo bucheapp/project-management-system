@@ -1,5 +1,8 @@
 package io.github.bucheapp.projectmanagementsystem.controllers;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -14,10 +17,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import io.github.bucheapp.projectmanagementsystem.dto.request.SearchRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateUserRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateUserStateRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.UserRequest;
+import io.github.bucheapp.projectmanagementsystem.dto.response.ProjectResponses;
 import io.github.bucheapp.projectmanagementsystem.dto.response.UserResponse;
+import io.github.bucheapp.projectmanagementsystem.models.Project;
 import io.github.bucheapp.projectmanagementsystem.models.User;
 import io.github.bucheapp.projectmanagementsystem.services.UserService;
 
@@ -49,9 +55,22 @@ public class UserController {
 		return ResponseEntity.ok(userResponse);
 	}
 	
+	@GetMapping("me/projects")
+	public ResponseEntity<ProjectResponses> getAllProjects(
+			@ModelAttribute SearchRequest searchRequest
+			) {
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		long userId = (Long) authentication.getPrincipal();
+		
+		Set<Project> projects = new HashSet<>(userService.getAllProjects(userId, searchRequest).toSet());
+		ProjectResponses projectResponses = new ProjectResponses(projects);
+		
+		return ResponseEntity.ok(projectResponses);
+	}
+	
 	@PostMapping
 	public ResponseEntity<UserResponse> createUser(
-			@RequestBody UserRequest userRequest
+			@ModelAttribute UserRequest userRequest
 			) {
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 		long userId = (Long) authentication.getPrincipal();

@@ -86,6 +86,9 @@ public class Task {
 	@Column
 	@NotNull
 	private Instant createdAt;
+	
+	@Column
+	private Instant archivedAt;
 
 	@Column
 	private Instant updatedAt;

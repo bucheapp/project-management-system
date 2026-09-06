@@ -17,6 +17,7 @@ import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -29,6 +30,9 @@ import tools.jackson.databind.ObjectMapper;
 @Slf4j
 @Service
 public class FileServiceImpl implements FileService {
+	@Value("${app.backend.origin}")
+	private String backendOrigin;
+	
 	@Override
 	public String uploadDocument(MultipartFile documentFile) {
 		try {
@@ -163,8 +167,11 @@ public class FileServiceImpl implements FileService {
 			String extension = "png".equals(formatName) ? ".png" : ".jpg";
 			String fileName = UUID.randomUUID() + extension;
 
-			Path uploadDir = Paths.get("icons");
-			Files.createDirectories(uploadDir);
+			Path uploadDir = Paths.get("resource/public/icons");
+
+			if (Files.notExists(uploadDir)) {
+				Files.createDirectories(uploadDir);
+			}
 
 			Path filePath = uploadDir.resolve(fileName);
 
@@ -172,7 +179,7 @@ public class FileServiceImpl implements FileService {
 				ImageIO.write(resizedImage, "png".equals(formatName) ? "png" : "jpg", outputStream);
 			}
 
-			return fileName;
+			return backendOrigin + "/resource/public/icons/" + fileName;
 		} catch (IOException e) {
 			log.error("Failed to upload image.", e);
 

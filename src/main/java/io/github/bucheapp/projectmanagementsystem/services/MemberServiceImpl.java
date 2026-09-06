@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import io.github.bucheapp.projectmanagementsystem.exception.ApiException;
 import io.github.bucheapp.projectmanagementsystem.models.Member;
+import io.github.bucheapp.projectmanagementsystem.models.MemberState;
 import io.github.bucheapp.projectmanagementsystem.models.Project;
 import io.github.bucheapp.projectmanagementsystem.models.ProjectRole;
 import io.github.bucheapp.projectmanagementsystem.models.User;
@@ -63,6 +64,7 @@ public class MemberServiceImpl implements MemberService {
 		member.setProject(project);
 		member.setUser(user);
 		member.setCreateAt(Instant.now());
+		member.setState(MemberState.JOINING);
 		member.setDisplayId(UUID.randomUUID().toString());
 		
 		ProjectRole userProjectRole = projectRoleRepository.findByName("USER")

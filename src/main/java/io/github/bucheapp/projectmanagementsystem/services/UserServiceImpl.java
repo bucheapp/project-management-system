@@ -6,16 +6,23 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import io.github.bucheapp.projectmanagementsystem.dto.request.SearchRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateUserRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateUserStateRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.UserRequest;
 import io.github.bucheapp.projectmanagementsystem.exception.ApiException;
+import io.github.bucheapp.projectmanagementsystem.models.Project;
 import io.github.bucheapp.projectmanagementsystem.models.User;
 import io.github.bucheapp.projectmanagementsystem.models.UserState;
+import io.github.bucheapp.projectmanagementsystem.repositories.ProjectRepository;
 import io.github.bucheapp.projectmanagementsystem.repositories.UserRepository;
 
 @Service
@@ -24,17 +31,20 @@ public class UserServiceImpl implements UserService {
 	final PasswordEncoder passwordEncoder;
 	final DisplayNameService displayNameService;
 	final FileService fileService;
+	final ProjectRepository projectRepository;
 
 	public UserServiceImpl(
 			UserRepository userRepository,
 			PasswordEncoder passwordEncoder,
 			DisplayNameService displayNameService,
-			FileService fileService
+			FileService fileService,
+			ProjectRepository projectRepository
 			) {
 		this.userRepository = userRepository;
 		this.passwordEncoder = passwordEncoder;
 		this.displayNameService = displayNameService;
 		this.fileService = fileService;
+		this.projectRepository = projectRepository;
 	}
 	
 	@Override
@@ -50,6 +60,32 @@ public class UserServiceImpl implements UserService {
 				.orElseThrow(
 						() -> new ApiException(HttpStatus.NOT_FOUND,"USER_NOT_FOUND","User not found")
 						);
+	}
+	
+	@Override
+	public Page<Project> getAllProjects(
+			long userId,
+			SearchRequest searchRequest
+			) {
+		String sortBy = searchRequest.getSortBy();
+
+		if (sortBy == null || sortBy.isBlank()) {
+			sortBy = "createdAt";
+		}
+		
+		Pageable pageable = PageRequest.of(
+				searchRequest.getPage(),
+				searchRequest.getSize(),
+				Sort.by(
+					searchRequest.getDirection(),
+					"project." + sortBy
+				)
+			);
+
+		return projectRepository.findProjectsByUserId(
+			userId,
+			pageable
+		);
 	}
 	
 	public User create(long userId,UserRequest userRequest) {
