@@ -6,15 +6,21 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.github.bucheapp.projectmanagementsystem.dto.request.AuthRequest;
+import io.github.bucheapp.projectmanagementsystem.dto.response.LoginStatusResponse;
+import io.github.bucheapp.projectmanagementsystem.exception.ApiException;
 import io.github.bucheapp.projectmanagementsystem.models.RefreshToken;
 import io.github.bucheapp.projectmanagementsystem.models.User;
 import io.github.bucheapp.projectmanagementsystem.repositories.RefreshTokenRepository;
@@ -37,6 +43,33 @@ public class AuthController {
 		this.jwtService = jwtService;
 		this.refreshTokenRepository = refreshTokenRepository;
 	}
+
+	@GetMapping("status")
+	public ResponseEntity<LoginStatusResponse> isLogin(@CookieValue(required = false) String refreshToken) {
+
+		if (refreshToken == null) {
+			return ResponseEntity.ok(new LoginStatusResponse(false));
+		}
+
+		RefreshToken refreshTokenEntity = refreshTokenRepository
+				.findByToken(refreshToken)
+				.orElseThrow(() -> new ApiException(
+						HttpStatus.UNAUTHORIZED,
+						"REFRESH_TOKEN_NOT_FOUND",
+						"Refresh token not found"
+				));
+
+		if (refreshTokenEntity.isRevoked()) {
+			return ResponseEntity.ok(new LoginStatusResponse(false));
+		}
+
+		if (refreshTokenEntity.getExpiryDate().isBefore(Instant.now())) {
+			return ResponseEntity.ok(new LoginStatusResponse(false));
+		}
+
+		return ResponseEntity.ok(new LoginStatusResponse(true));
+	}
+
 	
 	@PostMapping("login")
 	public void login(

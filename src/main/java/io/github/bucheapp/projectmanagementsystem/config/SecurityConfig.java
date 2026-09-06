@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -15,6 +16,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -50,9 +52,10 @@ public class SecurityConfig {
 			)
 			.authorizeHttpRequests(auth -> auth
 				.requestMatchers(
-						"/swagger-ui/**",
-						"/api/auth/**",
-						"/v3/api-docs/**").permitAll()
+					"/swagger-ui/**",
+					"/api/auth/**",
+					"/v3/api-docs/**"
+				).permitAll()
 				.anyRequest().authenticated()
 			)
 			.oauth2Login(oauth -> oauth
@@ -68,7 +71,11 @@ public class SecurityConfig {
 				UsernamePasswordAuthenticationFilter.class
 			)
 			.exceptionHandling(exception -> exception
-					.accessDeniedHandler(customAccessDeniedHandler)
+				.defaultAuthenticationEntryPointFor(
+					new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+					request -> request.getRequestURI().startsWith("/api/")
+				)
+				.accessDeniedHandler(customAccessDeniedHandler)
 			)
 			.build();
 	}

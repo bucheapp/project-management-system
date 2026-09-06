@@ -23,14 +23,18 @@ public class UserServiceImpl implements UserService {
 	final UserRepository userRepository;
 	final PasswordEncoder passwordEncoder;
 	final DisplayNameService displayNameService;
+	final FileService fileService;
 
 	public UserServiceImpl(
 			UserRepository userRepository,
 			PasswordEncoder passwordEncoder,
-			DisplayNameService displayNameService) {
+			DisplayNameService displayNameService,
+			FileService fileService
+			) {
 		this.userRepository = userRepository;
 		this.passwordEncoder = passwordEncoder;
 		this.displayNameService = displayNameService;
+		this.fileService = fileService;
 	}
 	
 	@Override
@@ -98,12 +102,13 @@ public class UserServiceImpl implements UserService {
 			user.setName(updateUserRequest.getName());
 		}
 		
-		if(updateUserRequest.getEmail() != null) {
-			user.setEmail(updateUserRequest.getEmail());
+		if(updateUserRequest.getDisplayName() != null) {
+			user.setDisplayName(updateUserRequest.getDisplayName());
 		}
 		
 		if(updateUserRequest.getIconFile() != null) {
-			//TODO : アイコン更新処理
+			String ionUrl = fileService.createIcon(updateUserRequest.getIconFile());
+			user.setIconUrl(ionUrl);
 		}
 		
 		userRepository.save(user);
@@ -120,8 +125,8 @@ public class UserServiceImpl implements UserService {
 		}
 		
 		
-		if(updateUserRequest.getEmail() != null) {
-			user.setEmail(updateUserRequest.getEmail());
+		if(updateUserRequest.getDisplayName() != null) {
+			user.setEmail(updateUserRequest.getDisplayName());
 		}
 		
 		if(updateUserRequest.getIconFile() != null) {

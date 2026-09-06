@@ -188,11 +188,11 @@ public class ProjectServiceImpl implements ProjectService {
 				);
 		
 		if(!member.getAllProjectPermissions().contains(deleteProjectPermission)) {
-			//403エラー
-		}
-		
-		if(user.getId() == project.getId()) {
-			return;
+			throw new ApiException(
+					HttpStatus.FORBIDDEN,
+					"PROJECT_PERMISSION_DENIED",
+					"You do not have permission to perform this action on this project."
+				);
 		}
 		
 		projectRepository.delete(project);

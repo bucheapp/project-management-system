@@ -9,6 +9,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class UpdateUserRequest {
 	private String name;
-	private String email;
+	private String displayName;
 	private MultipartFile iconFile;
 }
