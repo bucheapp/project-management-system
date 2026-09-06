@@ -12,4 +12,5 @@ public class UpdateProjectRequest {
 	String description;
 	Instant startDate;
 	Instant endDate;
+	boolean isArchive;
 }

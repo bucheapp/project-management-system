@@ -95,6 +95,14 @@ public class TaskServiceImpl implements TaskService {
 						() -> new ApiException(HttpStatus.NOT_FOUND,"`RROJECT_NOT_FOUND","Project not found")
 						);
 		
+		if(project.getArchivedAt() != null) {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					"PROJECT_ARCHIVED",
+					"Project is archived"
+			);
+		}
+		
 		User user = userRepository.findById(userId).orElseThrow(
 				() -> new ApiException(HttpStatus.NOT_FOUND,"USER_NOT_FOUND","User not found")
 				);
@@ -138,6 +146,14 @@ public class TaskServiceImpl implements TaskService {
 				.orElseThrow(
 						() -> new ApiException(HttpStatus.NOT_FOUND,"PROJECT_NOT_FOUND","Project not found")
 						);
+		
+		if(project.getArchivedAt() != null) {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					"PROJECT_ARCHIVED",
+					"Project is archived"
+			);
+		}
 		
 		User user = userRepository.findById(userId).orElseThrow(
 				() -> new ApiException(HttpStatus.NOT_FOUND,"USER_NOT_FOUND","User not found")
@@ -202,6 +218,14 @@ public class TaskServiceImpl implements TaskService {
 				.orElseThrow(
 						() -> new ApiException(HttpStatus.NOT_FOUND,"PROJECT_NOT_FOUND","Project not found")
 						);
+		
+		if(project.getArchivedAt() != null) {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					"PROJECT_ARCHIVED",
+					"Project is archived"
+			);
+		}
 		
 		User user = userRepository.findById(userId).orElseThrow(
 				() -> new ApiException(HttpStatus.NOT_FOUND,"USER_NOT_FOUND","User not found")

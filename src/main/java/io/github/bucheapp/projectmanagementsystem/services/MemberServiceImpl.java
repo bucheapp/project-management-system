@@ -60,6 +60,15 @@ public class MemberServiceImpl implements MemberService {
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found"));
 		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_NOT_FOUND", "Project not found"));
+		
+		if(project.getArchivedAt() != null) {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					"PROJECT_ARCHIVED",
+					"Project is archived"
+			);
+		}
+		
 		Member member = new Member();
 		member.setProject(project);
 		member.setUser(user);

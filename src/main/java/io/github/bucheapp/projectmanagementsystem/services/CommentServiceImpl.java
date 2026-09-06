@@ -261,6 +261,14 @@ public class CommentServiceImpl implements CommentService {
 		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_NOT_FOUND", "Project not found"));
 		
+		if(project.getArchivedAt() != null) {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					"PROJECT_ARCHIVED",
+					"Project is archived"
+			);
+		}
+		
 		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found"));
 		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user,project)
@@ -357,6 +365,14 @@ public class CommentServiceImpl implements CommentService {
 			UpdateCommentRequest updateCommentRequest) {
 		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_NOT_FOUND", "Project not found"));
+		
+		if(project.getArchivedAt() != null) {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					"PROJECT_ARCHIVED",
+					"Project is archived"
+			);
+		}
 
 		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found"));
@@ -449,6 +465,14 @@ public class CommentServiceImpl implements CommentService {
 	public void delete(long userId, String projectDisplayId, String commentDisplayId) {
 		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_NOT_FOUND", "Project not found"));
+		
+		if(project.getArchivedAt() != null) {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					"PROJECT_ARCHIVED",
+					"Project is archived"
+			);
+		}
 
 		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found"));

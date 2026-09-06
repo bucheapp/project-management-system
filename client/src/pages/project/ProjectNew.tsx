@@ -9,6 +9,7 @@ import { fetchWithAuth } from "../../utils/fetchWithAuth";
 import { getErrorMessage } from "../../utils/errorMessage";
 
 import styles from "./ProjectNew.module.css";
+import { useProject } from "../../contexts/ProjectContext";
 
 type ProjectRequest = {
     title: string;
@@ -25,8 +26,23 @@ type UserResponse = {
   createAt: string;
 };
 
+type MemberResponse = {
+    user: UserResponse;
+    projectPermissions: Set<string>;
+};
+
 type ProjectResponse = {
     displayId: string;
+    title: string;
+    description: string;
+    creator: MemberResponse;
+    owner: MemberResponse;
+    startDate: string;
+    endDate: string;
+    createdAt: string;
+    archivedAt: string | null;
+    updatedAt: string;
+    deletedAt: string | null;
 };
 
 type ErrorResponse = {
@@ -39,6 +55,7 @@ const ProjectNew = () => {
 
     const { user,setUser } = useUser();
     const { accessToken, setAccessToken } = useAccessToken();
+    const { setProject } = useProject();
 
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
@@ -148,6 +165,8 @@ const ProjectNew = () => {
 
             const projectResponse: ProjectResponse =
                 await response.json();
+
+            setProject(projectResponse);
 
             navigate(
                 `/projects/${projectResponse.displayId}`

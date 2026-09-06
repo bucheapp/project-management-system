@@ -176,6 +176,12 @@ public class ProjectServiceImpl implements ProjectService {
 			project.setEndDate(updateProjectRequest.getEndDate());
 		}
 		
+		if(updateProjectRequest.isArchive()) {
+			project.setArchivedAt(Instant.now());
+		} else {
+			project.setArchivedAt(null);
+		}
+		
 		projectRepository.save(project);
 	}
 
