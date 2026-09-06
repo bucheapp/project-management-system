@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class UserRequest {
 	private String name;
-	private String displayId;
-	private String iconUrl;
+	private String displayName;
+	private String email;
+	private String password;
 }

@@ -4,10 +4,12 @@ import java.time.Instant;
 import java.util.Set;
 import java.util.UUID;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import io.github.bucheapp.projectmanagementsystem.dto.request.TaskRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateTaskRequest;
+import io.github.bucheapp.projectmanagementsystem.exception.ApiException;
 import io.github.bucheapp.projectmanagementsystem.models.Member;
 import io.github.bucheapp.projectmanagementsystem.models.Project;
 import io.github.bucheapp.projectmanagementsystem.models.ProjectPermission;
@@ -44,46 +46,72 @@ public class TaskServiceImpl implements TaskService {
 	public Task get(long userId,String projectDisplayId,String taskDisplayId) {
 		Project project = projectRepository
 				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
-				.orElseThrow();
+				.orElseThrow(
+						() -> new ApiException(HttpStatus.NOT_FOUND,"TASK_NOT_FOUND","Task not found")
+						);
 		
 		User user = userRepository
 				.findById(userId)
-				.orElseThrow();
+				.orElseThrow(
+						() -> new ApiException(HttpStatus.NOT_FOUND,"USER_NOT_FOUND","User not found")
+						);
 
 		memberRepository
 				.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow();
+				.orElseThrow(
+						() -> new ApiException(HttpStatus.NOT_FOUND,"MEMBER_NOT_FOUND","Member not found")
+						);
 		
-		return taskRepository.findByDisplayIdAndDeletedAtIsNull(taskDisplayId).orElseThrow();
+		return taskRepository.findByDisplayIdAndDeletedAtIsNull(taskDisplayId).orElseThrow(
+				() -> new ApiException(HttpStatus.NOT_FOUND,"TASK_NOT_FOUND","Task not found")
+				);
 	}
 	
 	public Set<Task> getAll(long userId,String projectDisplayId) {
 		Project project = projectRepository
 				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
-				.orElseThrow();
+				.orElseThrow(
+						() -> new ApiException(HttpStatus.NOT_FOUND,"PROJECT_NOT_FOUND","Project not found")
+						);
 		
 		User user = userRepository
 				.findById(userId)
-				.orElseThrow();
+				.orElseThrow(
+						() -> new ApiException(HttpStatus.NOT_FOUND,"USER_NOT_FOUND","User not found")
+						);
 
 		memberRepository
 				.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow();
+				.orElseThrow(
+						() -> new ApiException(HttpStatus.NOT_FOUND,"MEMBER_NOT_FOUND","Member not found")
+						);
 		
 		return taskRepository.findByProjectAndDeletedAtIsNull(project);
 	}
 	
 	public Task create(long userId,String projectDisplayId,TaskRequest taskRequest) {
 		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
-				.orElseThrow();
+				.orElseThrow(
+						() -> new ApiException(HttpStatus.NOT_FOUND,"`RROJECT_NOT_FOUND","Project not found")
+						);
 		
-		User user = userRepository.findById(userId).orElseThrow();
-		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user,project).orElseThrow();
+		User user = userRepository.findById(userId).orElseThrow(
+				() -> new ApiException(HttpStatus.NOT_FOUND,"USER_NOT_FOUND","User not found")
+				);
+		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user,project).orElseThrow(
+				() -> new ApiException(HttpStatus.NOT_FOUND,"MEMBER_NOT_FOUND","Member not found")
+				);
 		
-		ProjectPermission createTaskProjectPermission = projectPermissionRepository.findByName("CREATE_TASK").orElseThrow();
+		ProjectPermission createTaskProjectPermission = projectPermissionRepository.findByName("CREATE_TASK").orElseThrow(
+				() -> new ApiException(HttpStatus.NOT_FOUND,"PROJECT_PERMISSION_NOT_FOUND","Project permission not found")
+				);
 		
 		if(!member.getAllProjectPermissions().contains(createTaskProjectPermission)) {
-			//TODO : 403エラーを出す
+			throw new ApiException(
+					HttpStatus.FORBIDDEN,
+					"PROJECT_PERMISSION_DENIED",
+					"You do not have permission to perform this action on this project."
+				);
 		}
 		
 		Task task = new Task();
@@ -107,18 +135,32 @@ public class TaskServiceImpl implements TaskService {
 	
 	public void update(long userId,String projectDisplayId,String taskDisplayId,UpdateTaskRequest updateTaskRequest) {
 		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
-				.orElseThrow();
+				.orElseThrow(
+						() -> new ApiException(HttpStatus.NOT_FOUND,"PROJECT_NOT_FOUND","Project not found")
+						);
 		
-		User user = userRepository.findById(userId).orElseThrow();
-		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user,project).orElseThrow();
+		User user = userRepository.findById(userId).orElseThrow(
+				() -> new ApiException(HttpStatus.NOT_FOUND,"USER_NOT_FOUND","User not found")
+				);
+		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user,project).orElseThrow(
+				() -> new ApiException(HttpStatus.NOT_FOUND,"MEMBER_NOT_FOUND","Member not found")
+				);
 		
-		ProjectPermission editTaskProjectPermission = projectPermissionRepository.findByName("EDIT_TASK").orElseThrow();
+		ProjectPermission editTaskProjectPermission = projectPermissionRepository.findByName("EDIT_TASK").orElseThrow(
+				() -> new ApiException(HttpStatus.NOT_FOUND,"PROJECT_PERMISSION_NOT_FOUND","Project permission not found")
+				);
 		
 		if(!member.getAllProjectPermissions().contains(editTaskProjectPermission)) {
-			//TODO : 403エラーを出す
+			throw new ApiException(
+					HttpStatus.FORBIDDEN,
+					"PROJECT_PERMISSION_DENIED",
+					"You do not have permission to perform this action on this project."
+				);
 		}
 		
-		Task task = taskRepository.findByDisplayIdAndDeletedAtIsNull(taskDisplayId).orElseThrow();
+		Task task = taskRepository.findByDisplayIdAndDeletedAtIsNull(taskDisplayId).orElseThrow(
+				() -> new ApiException(HttpStatus.NOT_FOUND,"TASK_NOT_FOUND","Task not found")
+				);
 		
 		if (updateTaskRequest.getTitle() != null) {
 			task.setTitle(updateTaskRequest.getTitle());
@@ -157,18 +199,32 @@ public class TaskServiceImpl implements TaskService {
 	
 	public void delete(long userId,String projectDisplayId,String taskDisplayId) {
 		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
-				.orElseThrow();
+				.orElseThrow(
+						() -> new ApiException(HttpStatus.NOT_FOUND,"PROJECT_NOT_FOUND","Project not found")
+						);
 		
-		User user = userRepository.findById(userId).orElseThrow();
-		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user,project).orElseThrow();
+		User user = userRepository.findById(userId).orElseThrow(
+				() -> new ApiException(HttpStatus.NOT_FOUND,"USER_NOT_FOUND","User not found")
+				);
+		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user,project).orElseThrow(
+				() -> new ApiException(HttpStatus.NOT_FOUND,"MEMBER_NOT_FOUND","Member not found")
+				);
 		
-		ProjectPermission deleteTaskProjectPermission = projectPermissionRepository.findByName("DELETE_TASK").orElseThrow();
+		ProjectPermission deleteTaskProjectPermission = projectPermissionRepository.findByName("DELETE_TASK").orElseThrow(
+				() -> new ApiException(HttpStatus.NOT_FOUND,"PROJECT_PERMISSION_NOT_FOUND","Projct permission not found")
+				);
 		
 		if(!member.getAllProjectPermissions().contains(deleteTaskProjectPermission)) {
-			//TODO : 403エラーを出す
+			throw new ApiException(
+					HttpStatus.FORBIDDEN,
+					"PROJECT_PERMISSION_DENIED",
+					"You do not have permission to perform this action on this project."
+				);
 		}
 		
-		Task task = taskRepository.findByDisplayIdAndDeletedAtIsNull(taskDisplayId).orElseThrow();
+		Task task = taskRepository.findByDisplayIdAndDeletedAtIsNull(taskDisplayId).orElseThrow(
+				() -> new ApiException(HttpStatus.NOT_FOUND,"TASK_NOT_FOUND","Task not found")
+				);
 		task.setDeletedAt(Instant.now());
 		
 		taskRepository.save(task);

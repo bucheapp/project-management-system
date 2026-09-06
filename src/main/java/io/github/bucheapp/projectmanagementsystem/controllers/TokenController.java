@@ -11,11 +11,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.github.bucheapp.projectmanagementsystem.dto.response.AccessTokenResponse;
+import io.github.bucheapp.projectmanagementsystem.exception.ApiException;
 import io.github.bucheapp.projectmanagementsystem.models.RefreshToken;
 import io.github.bucheapp.projectmanagementsystem.models.User;
 import io.github.bucheapp.projectmanagementsystem.repositories.RefreshTokenRepository;
 import io.github.bucheapp.projectmanagementsystem.services.JwtService;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/auth")
 public class TokenController {
@@ -36,10 +39,16 @@ public class TokenController {
 		
 		RefreshToken refreshToken = refreshTokenRepository
 									.findByToken(refreshTokenText)
-									.orElseThrow();
+									.orElseThrow(
+											() -> new ApiException(HttpStatus.NOT_FOUND, "REFRESHTOKEN_NOT_FOUND", "RefreshToken not found")
+											);
 		
 		if (refreshToken.getExpiryDate().isBefore(Instant.now())) {
-			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+			throw new ApiException(
+					HttpStatus.UNAUTHORIZED,
+					"REFRESH_TOKEN_EXPIRED",
+					"Refresh token has expired."
+				);
 		}
 		
 		User user = refreshToken.getUser();
@@ -48,15 +57,20 @@ public class TokenController {
 		
 		try {
 			accessToken = jwtService.generateAccessToken(
-					user.getId(),
-					user.getDisplayId(),
-					user.getAllPermissions().stream()
+				user.getId(),
+				user.getDisplayId(),
+				user.getAllPermissions().stream()
 					.map(permission -> permission.getName())
 					.toList()
-					);
+			);
 		} catch (IOException e) {
-			e.printStackTrace();
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+			log.error("Failed to generate access token.", e);
+
+			throw new ApiException(
+				HttpStatus.INTERNAL_SERVER_ERROR,
+				"ACCESS_TOKEN_GENERATION_FAILED",
+				"Failed to generate access token."
+			);
 		}
 		
 		AccessTokenResponse accessTokenResponse = new AccessTokenResponse();

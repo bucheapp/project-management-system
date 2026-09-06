@@ -32,8 +32,7 @@ public class CustomUserDetails implements UserDetails {
 
 	@Override
 	public String getPassword() {
-		// OAuthを使用するため、パスワードは使用しない。
-		return "";
+		return user.getPassword();
 	}
 
 	@Override

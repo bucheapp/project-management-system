@@ -28,7 +28,7 @@ public class CustomOAuth2User implements OAuth2User {
 	public Map<String, Object> getAttributes() {
 		return attributes;
 	}
-    
+	
 	@Override
 	public Collection<? extends GrantedAuthority> getAuthorities() {
 		List<GrantedAuthority> authorities = new ArrayList<>();

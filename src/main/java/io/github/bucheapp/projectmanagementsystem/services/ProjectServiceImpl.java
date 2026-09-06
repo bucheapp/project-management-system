@@ -5,10 +5,12 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import io.github.bucheapp.projectmanagementsystem.dto.request.ProjectRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateProjectRequest;
+import io.github.bucheapp.projectmanagementsystem.exception.ApiException;
 import io.github.bucheapp.projectmanagementsystem.models.Member;
 import io.github.bucheapp.projectmanagementsystem.models.MemberState;
 import io.github.bucheapp.projectmanagementsystem.models.Project;
@@ -47,42 +49,60 @@ public class ProjectServiceImpl implements ProjectService {
 	public Project get(long userId,String projectDisplayId) {
 		Project project = projectRepository
 				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
-				.orElseThrow();
+				.orElseThrow(
+						() -> new ApiException(HttpStatus.NOT_FOUND,"PROJECT_NOT_FOUND","Project not found")
+						);
 		
 		User user = userRepository
 				.findById(userId)
-				.orElseThrow();
+				.orElseThrow(
+						() -> new ApiException(HttpStatus.NOT_FOUND,"USER_NOT_FOUND","User not found")
+						);
 
 		memberRepository
 				.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow();
+				.orElseThrow(
+						() -> new ApiException(HttpStatus.NOT_FOUND,"Member_NOT_FOUND","Member not found")
+						);
 		
 		return projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
-				.orElseThrow();
+				.orElseThrow(
+						() -> new ApiException(HttpStatus.NOT_FOUND,"PROJECT_NOT_FOUND","Project not found")
+						);
 	}
 
 	@Override
 	public Set<Project> getAll(long userId,String projectDisplayId) {
 		Project project = projectRepository
 				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
-				.orElseThrow();
+				.orElseThrow(
+						() -> new ApiException(HttpStatus.NOT_FOUND,"PROJECT_NOT_FOUND","Project not found")
+						);
 		
 		User user = userRepository
 				.findById(userId)
-				.orElseThrow();
+				.orElseThrow(
+						() -> new ApiException(HttpStatus.NOT_FOUND,"USER_NOT_FOUND","User not found")
+						);
 
 		memberRepository
 				.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow();
+				.orElseThrow(
+						() -> new ApiException(HttpStatus.NOT_FOUND,"MEMBER_NOT_FOUND","Member not found")
+						);
 		
 		return new HashSet<>(projectRepository.findAll());
 	}
 
 	@Override
 	public Project create(long userId,ProjectRequest projectRequest) {
-		User user = userRepository.findById(userId).orElseThrow();
+		User user = userRepository.findById(userId).orElseThrow(
+				() -> new ApiException(HttpStatus.NOT_FOUND,"USER_NOT_FOUND","User not found")
+				);
 		
-		ProjectRole superAdminProjectRole = projectRoleRepository.findByName("SUPER_ADMIN").orElseThrow();
+		ProjectRole superAdminProjectRole = projectRoleRepository.findByName("SUPER_ADMIN").orElseThrow(
+				() -> new ApiException(HttpStatus.NOT_FOUND,"PROJECT_ROLE_NOT_FOUND","Project role not found")
+				);
 		
 		Member creator = new Member();
 		creator.setUser(user);
@@ -107,19 +127,27 @@ public class ProjectServiceImpl implements ProjectService {
 	@Override
 	public void update(long userId,String projectDisplayId, UpdateProjectRequest updateProjectRequest) {
 		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
-				.orElseThrow();
+				.orElseThrow(
+						() -> new ApiException(HttpStatus.NOT_FOUND,"PROJECT_NOT_FOUND","Project not found")
+						);
 		
-		User user = userRepository.findById(userId).orElseThrow();
-		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user,project).orElseThrow();
+		User user = userRepository.findById(userId).orElseThrow(
+				() -> new ApiException(HttpStatus.NOT_FOUND,"USER_NOT_FOUND","User not found")
+				);
+		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user,project).orElseThrow(
+				() -> new ApiException(HttpStatus.NOT_FOUND,"MEMBER_NOT_FOUND","Member not found")
+				);
 		
-		ProjectPermission editProjectPermission = projectPermissionRepository.findByName("EDIT").orElseThrow();
+		ProjectPermission editProjectPermission = projectPermissionRepository.findByName("EDIT").orElseThrow(
+				() -> new ApiException(HttpStatus.NOT_FOUND,"PROJECT_PERMISSION_NOT_FOUND","Project permission not found")
+				);
 		
 		if(!member.getAllProjectPermissions().contains(editProjectPermission)) {
-			//TODO : 403エラーを出す
-		}
-		
-		if(user.getId() == project.getId()) {
-			return;
+			throw new ApiException(
+					HttpStatus.FORBIDDEN,
+					"PROJECT_PERMISSION_DENIED",
+					"You do not have permission to perform this action on this project."
+				);
 		}
 		
 		if(updateProjectRequest.getTitle() != null) {
@@ -144,12 +172,20 @@ public class ProjectServiceImpl implements ProjectService {
 	@Override
 	public void delete(long userId,String projectDisplayId) {
 		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
-				.orElseThrow();
+				.orElseThrow(
+						() -> new ApiException(HttpStatus.NOT_FOUND,"PROJECT_NOT_FOUND","Project not found")
+						);
 		
-		User user = userRepository.findById(userId).orElseThrow();
-		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user,project).orElseThrow();
+		User user = userRepository.findById(userId).orElseThrow(
+				() -> new ApiException(HttpStatus.NOT_FOUND,"USER_NOT_FOUND","User not found")
+				);
+		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user,project).orElseThrow(
+				() -> new ApiException(HttpStatus.NOT_FOUND,"MEMBER_NOT_FOUND","Member not found")
+				);
 		
-		ProjectPermission deleteProjectPermission = projectPermissionRepository.findByName("DELETE").orElseThrow();
+		ProjectPermission deleteProjectPermission = projectPermissionRepository.findByName("DELETE").orElseThrow(
+				() -> new ApiException(HttpStatus.NOT_FOUND,"PROJECT_PERMISSION_NOT_FOUND","Project permission not found")
+				);
 		
 		if(!member.getAllProjectPermissions().contains(deleteProjectPermission)) {
 			//403エラー

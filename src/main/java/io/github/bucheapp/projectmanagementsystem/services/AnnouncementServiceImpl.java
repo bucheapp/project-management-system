@@ -7,11 +7,13 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import io.github.bucheapp.projectmanagementsystem.dto.request.AnnouncementRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.SearchRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateAnnouncementRequest;
+import io.github.bucheapp.projectmanagementsystem.exception.ApiException;
 import io.github.bucheapp.projectmanagementsystem.models.Announcement;
 import io.github.bucheapp.projectmanagementsystem.models.Member;
 import io.github.bucheapp.projectmanagementsystem.models.Project;
@@ -49,34 +51,34 @@ public class AnnouncementServiceImpl implements AnnouncementService {
 	public Announcement get(long userId,String projectDisplayId,String announcementDisplayId) {
 		Project project = projectRepository
 				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
-				.orElseThrow();
+				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_NOT_FOUND", "Project not found"));
 		
 		User user = userRepository
 				.findById(userId)
-				.orElseThrow();
+				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found"));
 
 		memberRepository
 				.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow();
+				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "MEMBER_NOT_FOUND", "Member not found"));
 		
 		return announcementRepository
 				.findByDisplayIdAndDeletedAtIsNull(announcementDisplayId)
-				.orElseThrow();
+				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "ANNOUNCEMENT_NOT_FOUND", "Announcement not found"));
 	}
 
 	@Override
 	public Page<Announcement> getAll(long userId,String projectDisplayId,SearchRequest searchRequest) {
 		Project project = projectRepository
 				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
-				.orElseThrow();
+				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_NOT_FOUND", "Project not found"));
 		
 		User user = userRepository
 				.findById(userId)
-				.orElseThrow();
+				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found"));
 
 		memberRepository
 				.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow();
+				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "MEMBER_NOT_FOUND", "Member not found"));
 		
 		Pageable pageable = PageRequest.of(
 				searchRequest.getPage(),
@@ -103,24 +105,28 @@ public class AnnouncementServiceImpl implements AnnouncementService {
 
 		Project project = projectRepository
 				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
-				.orElseThrow();
+				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_NOT_FOUND", "Project not found"));
 
 		User user = userRepository
 				.findById(userId)
-				.orElseThrow();
+				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found"));
 
 		Member member = memberRepository
 				.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow();
+				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "MEMBER_NOT_FOUND", "Member not found"));
 
 		ProjectPermission createAnnouncementProjectPermission =
 				projectPermissionRepository
 						.findByName("CREATE_ANNOUNCEMENT")
-						.orElseThrow();
+						.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
 
 		if (!member.getAllProjectPermissions()
 				.contains(createAnnouncementProjectPermission)) {
-			// TODO : 403エラーを出す
+			throw new ApiException(
+					HttpStatus.FORBIDDEN,
+					"PROJECT_PERMISSION_DENIED",
+					"You do not have permission to perform this action on this project."
+				);
 		}
 
 		Announcement announcement = new Announcement();
@@ -145,29 +151,33 @@ public class AnnouncementServiceImpl implements AnnouncementService {
 
 		Project project = projectRepository
 				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
-				.orElseThrow();
+				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_NOT_FOUND", "Project not found"));
 
 		User user = userRepository
 				.findById(userId)
-				.orElseThrow();
+				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found"));
 
 		Member member = memberRepository
 				.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow();
+				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "MEMBER_NOT_FOUND", "Member not found"));
 
 		ProjectPermission editAnnouncementProjectPermission =
 				projectPermissionRepository
 						.findByName("EDIT_ANNOUNCEMENT")
-						.orElseThrow();
+						.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
 
 		if (!member.getAllProjectPermissions()
 				.contains(editAnnouncementProjectPermission)) {
-			// TODO : 403エラーを出す
+			throw new ApiException(
+					HttpStatus.FORBIDDEN,
+					"PROJECT_PERMISSION_DENIED",
+					"You do not have permission to perform this action on this project."
+				);
 		}
 
 		Announcement announcement = announcementRepository
 				.findByDisplayIdAndDeletedAtIsNull(announcementDisplayId)
-				.orElseThrow();
+				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "ANNOUNCEMENT_NOT_FOUND", "Announcement not found"));
 
 		if (updateAnnouncementRequest.getTitle() != null) {
 			announcement.setTitle(updateAnnouncementRequest.getTitle());
@@ -190,29 +200,33 @@ public class AnnouncementServiceImpl implements AnnouncementService {
 
 		Project project = projectRepository
 				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
-				.orElseThrow();
+				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_NOT_FOUND", "Project not found"));
 
 		User user = userRepository
 				.findById(userId)
-				.orElseThrow();
+				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found"));
 
 		Member member = memberRepository
 				.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow();
+				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "MEMBER_NOT_FOUND", "Member not found"));
 
 		ProjectPermission deleteAnnouncementProjectPermission =
 				projectPermissionRepository
 						.findByName("DELETE_ANNOUNCEMENT")
-						.orElseThrow();
+						.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
 
 		if (!member.getAllProjectPermissions()
 				.contains(deleteAnnouncementProjectPermission)) {
-			// TODO : 403エラーを出す
+			throw new ApiException(
+					HttpStatus.FORBIDDEN,
+					"PROJECT_PERMISSION_DENIED",
+					"You do not have permission to perform this action on this project."
+				);
 		}
 
 		Announcement announcement = announcementRepository
 				.findByDisplayIdAndDeletedAtIsNull(announcementDisplayId)
-				.orElseThrow();
+				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "ANNOUNCEMENT_NOT_FOUND", "Announcement not found"));
 
 		announcement.setDeletedAt(Instant.now());
 

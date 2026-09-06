@@ -39,6 +39,9 @@ public class DataInitializer implements CommandLineRunner {
 	public void run(String... args) throws Exception {
 
 		// Permission
+		
+		Permission createUserPermission =
+				createPermissionIfNotExists("CREATE_USER");
 
 		Permission updateUserPermission =
 				createPermissionIfNotExists("UPDATE_USER");
@@ -60,7 +63,8 @@ public class DataInitializer implements CommandLineRunner {
 
 		Role superAdminRole =
 				createRoleIfNotExists("SUPER_ADMIN");
-
+		
+		superAdminRole.getPermissions().add(createUserPermission);
 		superAdminRole.getPermissions().add(updateUserPermission);
 		superAdminRole.getPermissions().add(deleteUserPermission);
 		superAdminRole.getPermissions().add(updateUserStatePermission);
@@ -70,16 +74,15 @@ public class DataInitializer implements CommandLineRunner {
 
 		Role adminRole =
 				createRoleIfNotExists("ADMIN");
-
+		
+		adminRole.getPermissions().add(createUserPermission);
 		adminRole.getPermissions().add(deleteUserPermission);
 		adminRole.getPermissions().add(updateUserStatePermission);
 		adminRole.getPermissions().add(grantPermission);
 		adminRole.getPermissions().add(revokePermission);
 
-
 		Role userRole =
 				createRoleIfNotExists("USER");
-
 
 		roleRepository.save(superAdminRole);
 		roleRepository.save(adminRole);

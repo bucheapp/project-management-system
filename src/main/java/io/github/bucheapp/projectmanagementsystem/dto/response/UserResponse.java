@@ -9,8 +9,9 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class UserResponse {
-	private String displayId;
 	private String name;
+	private String displayId;
+	private String displayName;
 	private String iconUrl;
 	private Instant createAt;
 
@@ -18,6 +19,7 @@ public class UserResponse {
 		this.name = user.getName();
 		this.iconUrl = user.getIconUrl();
 		this.displayId = user.getDisplayId();
+		this.displayName = user.getDisplayName();
 		this.createAt = user.getCreateAt();
 	}
 }

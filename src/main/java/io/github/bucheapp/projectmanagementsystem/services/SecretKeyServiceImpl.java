@@ -2,6 +2,9 @@ package io.github.bucheapp.projectmanagementsystem.services;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.Map;
@@ -20,7 +23,14 @@ public class SecretKeyServiceImpl implements SecretKeyService {
 
 	@Override
 	public String getOrCreate() throws IOException {
-		File file = new File(FILE_NAME);
+		Path dataDir = Paths.get("data");
+		try {
+			Files.createDirectories(dataDir);
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+		
+		File file = new File("data/" + FILE_NAME);
 
 		if(file.exists()) {
 			JsonNode json = objectMapper.readTree(file);

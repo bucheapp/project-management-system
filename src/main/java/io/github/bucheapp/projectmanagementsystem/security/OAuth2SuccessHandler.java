@@ -13,6 +13,7 @@ import org.springframework.security.web.authentication.SimpleUrlAuthenticationSu
 import org.springframework.stereotype.Component;
 
 import io.github.bucheapp.projectmanagementsystem.models.RefreshToken;
+import io.github.bucheapp.projectmanagementsystem.models.User;
 import io.github.bucheapp.projectmanagementsystem.repositories.RefreshTokenRepository;
 import io.github.bucheapp.projectmanagementsystem.services.JwtService;
 
@@ -36,13 +37,16 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
 			Authentication authentication
 			) throws IOException {
 		
-		//CustomOAuth2User principal = (CustomOAuth2User) authentication.getPrincipal();
+		CustomOAuth2User principal = (CustomOAuth2User) authentication.getPrincipal();
+		
+		User user = principal.getUser();
 		
 		String refreshTokenText = jwtService.generateRefreshToken();
 
 		RefreshToken refreshToken = new RefreshToken();
 		refreshToken.setToken(refreshTokenText);
 		refreshToken.setExpiryDate(Instant.now().plusMillis(60 * 60 * 24 * 7 * 1000));
+		refreshToken.setUser(user);
 		
 		refreshTokenRepository.save(refreshToken);
 

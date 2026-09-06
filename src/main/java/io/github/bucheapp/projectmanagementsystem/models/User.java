@@ -37,13 +37,17 @@ public class User {
 	@Column
 	private long id;
 	
-	@Column(unique=true)
-	@NotNull
-	private String displayId;
-	
 	@Column
 	@NotBlank
 	private String name;
+	
+	@Column(unique=true)
+	@NotBlank
+	private String displayName;
+	
+	@Column(unique=true)
+	@NotNull
+	private String displayId;
 
 	@Column(unique=true)
 	private String email;

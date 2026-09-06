@@ -8,12 +8,16 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.UUID;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import io.github.bucheapp.projectmanagementsystem.data.InitData;
+import io.github.bucheapp.projectmanagementsystem.exception.ApiException;
+import lombok.extern.slf4j.Slf4j;
 import tools.jackson.databind.ObjectMapper;
 
+@Slf4j
 @Service
 public class FileServiceImpl implements FileService {
 	@Override
@@ -36,12 +40,25 @@ public class FileServiceImpl implements FileService {
 
 			return fileName;
 		} catch (IOException e) {
-			throw new RuntimeException("", e);
+			log.error("Failed to upload document.", e);
+
+			throw new ApiException(
+				HttpStatus.INTERNAL_SERVER_ERROR,
+				"DOCUMENT_UPLOAD_FAILED",
+				"Failed to upload the document."
+			);
 		}
 	}
 	
 	@Override
 	public InitData loadInitData() {
+		Path dataDir = Paths.get("data");
+		try {
+			Files.createDirectories(dataDir);
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+		
 		ObjectMapper objectMapper = new ObjectMapper();
 		File file = new File("data/init_data.json");
 		
@@ -56,6 +73,13 @@ public class FileServiceImpl implements FileService {
 	
 	@Override
 	public void saveInitData(InitData initData) {
+		Path dataDir = Paths.get("data");
+		try {
+			Files.createDirectories(dataDir);
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+		
 		ObjectMapper objectMapper = new ObjectMapper();
 		objectMapper.writeValue(new File("data/init_data.json"), initData);
 	}
