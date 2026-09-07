@@ -38,7 +38,6 @@ public class Event {
 	private String title;
 	
 	@Column
-	@NotBlank
 	private String content;
 	
 	@ManyToOne
