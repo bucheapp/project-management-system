@@ -18,8 +18,9 @@ public interface ProjectRepository extends JpaRepository<Project,Long> {
 			SELECT m.project
 			FROM Member m
 			WHERE m.user.id = :userId
+			AND m.project.deletedAt IS NULL
 		""")
-	Page<Project> findProjectsByUserId(
+	Page<Project> findProjectsByUserIdAndDeletedAtIsNull(
 		@Param("userId") long userId,
 		Pageable pageable
 	);

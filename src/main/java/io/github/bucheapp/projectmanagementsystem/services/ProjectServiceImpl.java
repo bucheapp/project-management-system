@@ -10,17 +10,21 @@ import org.springframework.stereotype.Service;
 
 import io.github.bucheapp.projectmanagementsystem.dto.request.ProjectRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateProjectRequest;
+import io.github.bucheapp.projectmanagementsystem.dto.response.ProjectInfoResponse;
 import io.github.bucheapp.projectmanagementsystem.exception.ApiException;
 import io.github.bucheapp.projectmanagementsystem.models.Member;
 import io.github.bucheapp.projectmanagementsystem.models.MemberState;
 import io.github.bucheapp.projectmanagementsystem.models.Project;
 import io.github.bucheapp.projectmanagementsystem.models.ProjectPermission;
 import io.github.bucheapp.projectmanagementsystem.models.ProjectRole;
+import io.github.bucheapp.projectmanagementsystem.models.Task;
+import io.github.bucheapp.projectmanagementsystem.models.TaskProgress;
 import io.github.bucheapp.projectmanagementsystem.models.User;
 import io.github.bucheapp.projectmanagementsystem.repositories.MemberRepository;
 import io.github.bucheapp.projectmanagementsystem.repositories.ProjectPermissionRepository;
 import io.github.bucheapp.projectmanagementsystem.repositories.ProjectRepository;
 import io.github.bucheapp.projectmanagementsystem.repositories.ProjectRoleRepository;
+import io.github.bucheapp.projectmanagementsystem.repositories.TaskRepository;
 import io.github.bucheapp.projectmanagementsystem.repositories.UserRepository;
 
 @Service
@@ -30,19 +34,22 @@ public class ProjectServiceImpl implements ProjectService {
 	final MemberRepository memberRepository;
 	final ProjectRoleRepository projectRoleRepository;
 	final ProjectPermissionRepository projectPermissionRepository;
+	final TaskRepository taskRepository;
 
 	public ProjectServiceImpl(
 			ProjectRepository projectRepository,
 			UserRepository userRepository,
 			MemberRepository memberRepository,
 			ProjectRoleRepository projectRoleRepository,
-			ProjectPermissionRepository projectPermissionRepository
+			ProjectPermissionRepository projectPermissionRepository,
+			TaskRepository taskRepository
 			) {
 		this.projectRepository = projectRepository;
 		this.userRepository = userRepository;
 		this.memberRepository = memberRepository;
 		this.projectRoleRepository = projectRoleRepository;
 		this.projectPermissionRepository = projectPermissionRepository;
+		this.taskRepository = taskRepository;
 	}
 	
 	@Override
@@ -69,6 +76,23 @@ public class ProjectServiceImpl implements ProjectService {
 				.orElseThrow(
 						() -> new ApiException(HttpStatus.NOT_FOUND,"PROJECT_NOT_FOUND","Project not found")
 						);
+	}
+	
+	@Override
+	public ProjectInfoResponse getProjectInfo(String projectDisplayId){
+		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
+				.orElseThrow();
+		
+		Set<Task> tasks = taskRepository.findByProjectAndDeletedAtIsNull(project);
+		Set<Task> completedTasks = taskRepository.findByProjectAndProgressAndDeletedAtIsNull(project, TaskProgress.DONE);
+		Set<Member> members = memberRepository.findByProjectAndDeletedAtIsNull(project);
+		
+		ProjectInfoResponse projectInfoResponse = new ProjectInfoResponse();
+		projectInfoResponse.setTotalTaskCount(tasks.size());
+		projectInfoResponse.setCompletedTaskCount(completedTasks.size());
+		projectInfoResponse.setTotalMemberCount(members.size());
+		
+		return projectInfoResponse;
 	}
 
 	@Override

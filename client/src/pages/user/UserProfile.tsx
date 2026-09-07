@@ -209,7 +209,7 @@ const UserProfile = () => {
 
     return (
         <div className={styles.page}>
-            <SideBar selected="profile" />
+            <SideBar selected="profile" isMe={isMe}  />
 
             <main className={styles.content}>
                 <h1 className={styles.title}>

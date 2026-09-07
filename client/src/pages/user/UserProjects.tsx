@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { useUser } from "../../contexts/UserContext";
 import { useAccessToken } from "../../contexts/AccessTokenContext";
@@ -57,6 +57,7 @@ const UserProject = () => {
     const { accessToken, setAccessToken } = useAccessToken();
 
     const [searchParams, setSearchParams] = useSearchParams();
+    const navigate = useNavigate();
 
     const [projects, setProjects] = useState<ProjectResponse[]>([]);
     const [loading, setLoading] = useState(true);
@@ -233,14 +234,24 @@ const UserProject = () => {
         });
     };
 
+    const handleProjectClick = (projectDisplayId: string) => {
+        navigate(`/projects/${projectDisplayId}`);
+    };
+
+    const handleCreateProject = () => {
+        navigate("/projects/new");
+    };
+
     if (loading) {
         return (
             <div className={styles.page}>
                 <SideBar selected="project" />
 
                 <div className={styles.container}>
-                    <div className={styles.message}>
-                        読み込み中...
+                    <div className={styles.content}>
+                        <div className={styles.message}>
+                            読み込み中...
+                        </div>
                     </div>
                 </div>
             </div>
@@ -253,25 +264,10 @@ const UserProject = () => {
                 <SideBar selected="project" />
 
                 <div className={styles.container}>
-                    <div className={styles.error}>
-                        {error}
-                    </div>
-                </div>
-            </div>
-        );
-    }
-
-    if (
-        projects.length === 0 &&
-        currentPage === 0
-    ) {
-        return (
-            <div className={styles.page}>
-                <SideBar selected="project" />
-
-                <div className={styles.container}>
-                    <div className={styles.empty}>
-                        参加したプロジェクトがありません
+                    <div className={styles.content}>
+                        <div className={styles.error}>
+                            {error}
+                        </div>
                     </div>
                 </div>
             </div>
@@ -284,76 +280,140 @@ const UserProject = () => {
 
             <div className={styles.container}>
                 <div className={styles.content}>
-                    <h1 className={styles.title}>
-                        プロジェクト
-                    </h1>
+                    <button
+                        className={styles.createButton}
+                        onClick={handleCreateProject}
+                    >
+                        プロジェクトを作成
+                    </button>
 
-                    <div className={styles.projectList}>
-                        {projects.map((project) => (
-                            <div
-                                className={styles.project}
-                                key={project.displayId}
-                            >
-                                <div className={styles.projectHeader}>
-                                    <h2 className={styles.projectTitle}>
-                                        {project.title}
-                                    </h2>
+                    {projects.length === 0 ? (
+                        <div className={styles.empty}>
+                            参加したプロジェクトがありません
+                        </div>
+                    ) : (
+                        <>
+                            <div className={styles.projectList}>
+                                {projects.map((project) => (
+                                    <div
+                                        className={styles.project}
+                                        key={project.displayId}
+                                        onClick={() =>
+                                            handleProjectClick(
+                                                project.displayId
+                                            )
+                                        }
+                                    >
+                                        <h2
+                                            className={
+                                                styles.projectTitle
+                                            }
+                                        >
+                                            {project.title}
+                                        </h2>
 
-                                    <span className={styles.projectId}>
-                                        @{project.displayId}
-                                    </span>
-                                </div>
+                                        <p
+                                            className={
+                                                styles.description
+                                            }
+                                        >
+                                            {project.description}
+                                        </p>
 
-                                <p className={styles.description}>
-                                    {project.description}
-                                </p>
+                                        <div
+                                            className={
+                                                styles.projectInfo
+                                            }
+                                        >
+                                            <span
+                                                className={
+                                                    styles.label
+                                                }
+                                            >
+                                                所有者
+                                            </span>
 
-                                <div className={styles.projectInfo}>
-                                    <div>
-                                        <span className={styles.label}>
-                                            作成者
-                                        </span>
+                                            <div
+                                                className={
+                                                    styles.ownerUser
+                                                }
+                                            >
+                                                <img
+                                                    src={
+                                                        project
+                                                            .owner
+                                                            .user
+                                                            .iconUrl
+                                                    }
+                                                    alt={
+                                                        project
+                                                            .owner
+                                                            .user
+                                                            .displayName
+                                                    }
+                                                    className={
+                                                        styles.ownerIcon
+                                                    }
+                                                />
 
-                                        <span>
-                                            @{project.creator.user.displayName}
-                                        </span>
+                                                <span
+                                                    className={
+                                                        styles.ownerName
+                                                    }
+                                                >
+                                                    @
+                                                    {
+                                                        project
+                                                            .owner
+                                                            .user
+                                                            .displayName
+                                                    }
+                                                </span>
+                                            </div>
+                                        </div>
                                     </div>
-
-                                    <div>
-                                        <span className={styles.label}>
-                                            所有者
-                                        </span>
-
-                                        <span>
-                                            @{project.owner.user.displayName}
-                                        </span>
-                                    </div>
-                                </div>
+                                ))}
                             </div>
-                        ))}
-                    </div>
 
-                    <div className={styles.pagination}>
-                        <button
-                            className={styles.pageButton}
-                            onClick={handlePrevious}
-                            disabled={currentPage <= 0}
-                        >
-                            Previous
-                        </button>
+                            <div
+                                className={
+                                    styles.pagination
+                                }
+                            >
+                                <button
+                                    className={
+                                        styles.pageButton
+                                    }
+                                    onClick={
+                                        handlePrevious
+                                    }
+                                    disabled={
+                                        currentPage <= 0
+                                    }
+                                >
+                                    Previous
+                                </button>
 
-                        <span className={styles.pageNumber}>
-                            {currentPage + 1}
-                        </span>
+                                <span
+                                    className={
+                                        styles.pageNumber
+                                    }
+                                >
+                                    {currentPage + 1}
+                                </span>
 
-                        <button
-                            className={styles.pageButton}
-                            onClick={handleNext}
-                            disabled={!hasNext}
-                        >
-                            Next
-                        </button>
-                    </div>
+                                <button
+                                    className={
+                                        styles.pageButton
+                                    }
+                                    onClick={handleNext}
+                                    disabled={!hasNext}
+                                >
+                                    Next
+                                </button>
+                            </div>
+                        </>
+                    )}
                 </div>
             </div>
         </div>

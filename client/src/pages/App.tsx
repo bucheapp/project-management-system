@@ -12,6 +12,7 @@ import TaskDelete from "./task/TaskDelete"
 import EventNew from "./event/EventNew"
 import EventEdit from "./event/EventEdit"
 import EventDelete from "./event/EventDelete"
+import ProjectInfo from "./project/ProjectInfo"
 
 function App() {
   return (
@@ -24,6 +25,7 @@ function App() {
         <Route path="/users/me/profile/edit" element={<UserProfileEdit />} />
         <Route path="/users/:displayId/profile" element={<UserProfile />} />
         <Route path="/projects/new" element={<ProjectNew />} />
+        <Route path="/projects/:projectDisplayId" element={<ProjectInfo />} />
         <Route path="/projects/:projectDisplayId/edit" element={<ProjectEdit />} />
         <Route path="/projects/:projectDisplayId/delete" element={<ProjectDelete />} />
         <Route path="/projects/:projectDisplayId/tasks/new" element={<TaskNew />} />

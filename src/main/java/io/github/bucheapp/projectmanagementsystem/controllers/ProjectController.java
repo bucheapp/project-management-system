@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import io.github.bucheapp.projectmanagementsystem.dto.request.ProjectRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateProjectRequest;
+import io.github.bucheapp.projectmanagementsystem.dto.response.ProjectInfoResponse;
 import io.github.bucheapp.projectmanagementsystem.dto.response.ProjectResponse;
 import io.github.bucheapp.projectmanagementsystem.dto.response.ProjectResponses;
 import io.github.bucheapp.projectmanagementsystem.models.Project;
@@ -48,6 +49,13 @@ public class ProjectController {
 		Project project = projectService.get(userId,projectDisplayId);
 		ProjectResponse projectResponse = new ProjectResponse(project);
 		return ResponseEntity.ok(projectResponse);
+	}
+	
+	@GetMapping("{projectDisplayId}/info")
+	public ResponseEntity<ProjectInfoResponse> getProjectInfo(
+			@PathVariable String projectDisplayId
+			) {
+		return ResponseEntity.ok(projectService.getProjectInfo(projectDisplayId));
 	}
 	
 	@PostMapping

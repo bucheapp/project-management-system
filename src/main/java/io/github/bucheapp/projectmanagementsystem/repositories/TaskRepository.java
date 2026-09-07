@@ -7,9 +7,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import io.github.bucheapp.projectmanagementsystem.models.Project;
 import io.github.bucheapp.projectmanagementsystem.models.Task;
+import io.github.bucheapp.projectmanagementsystem.models.TaskProgress;
 
 public interface TaskRepository extends JpaRepository<Task,Long> {
 	Optional<Task> findByTitleAndDeletedAtIsNull(String title);
 	Optional<Task> findByDisplayIdAndDeletedAtIsNull(String displayId);
 	Set<Task> findByProjectAndDeletedAtIsNull(Project project);
+	Set<Task> findByProjectAndProgressAndDeletedAtIsNull(Project project,TaskProgress progress);
 }

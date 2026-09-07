@@ -1,5 +1,6 @@
 package io.github.bucheapp.projectmanagementsystem.services;
 
+
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.Optional;
@@ -82,7 +83,7 @@ public class UserServiceImpl implements UserService {
 				)
 			);
 
-		return projectRepository.findProjectsByUserId(
+		return projectRepository.findProjectsByUserIdAndDeletedAtIsNull(
 			userId,
 			pageable
 		);
