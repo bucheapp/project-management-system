@@ -1,0 +1,149 @@
+.container {
+	width: 100%;
+	min-height: 100%;
+	display: flex;
+	justify-content: center;
+	padding: 40px 20px;
+	box-sizing: border-box;
+}
+
+.formCard {
+	width: 100%;
+	max-width: 700px;
+	background-color: #ffffff;
+	border-radius: 12px;
+	padding: 32px;
+	box-sizing: border-box;
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.title {
+	margin: 0 0 12px;
+	font-size: 24px;
+	font-weight: 700;
+	color: #222222;
+}
+
+.projectName {
+	margin-bottom: 20px;
+	font-size: 14px;
+	color: #777777;
+}
+
+.confirmArea {
+	padding: 20px 0;
+}
+
+.message {
+	margin: 0 0 16px;
+	font-size: 15px;
+	color: #333333;
+}
+
+.taskInfo {
+	padding: 20px;
+	border: 1px solid #eeeeee;
+	border-radius: 8px;
+	background-color: #fafafa;
+}
+
+.taskTitle {
+	margin-bottom: 8px;
+	font-size: 18px;
+	font-weight: 700;
+	color: #222222;
+}
+
+.taskDisplayId {
+	margin-bottom: 12px;
+	font-size: 13px;
+	color: #888888;
+}
+
+.taskContent {
+	padding-top: 12px;
+	border-top: 1px solid #eeeeee;
+	font-size: 14px;
+	line-height: 1.6;
+	color: #555555;
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.warning {
+	margin: 16px 0 0;
+	font-size: 14px;
+	color: #d32f2f;
+}
+
+.error {
+	margin-bottom: 20px;
+	padding: 12px 14px;
+	border-radius: 7px;
+	background-color: #fff1f1;
+	color: #d32f2f;
+	font-size: 14px;
+}
+
+.buttons {
+	display: flex;
+	justify-content: flex-end;
+	gap: 12px;
+	margin-top: 28px;
+}
+
+.cancelButton,
+.deleteButton {
+	padding: 11px 24px;
+	border-radius: 8px;
+	font-size: 15px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: opacity 0.2s;
+}
+
+.cancelButton {
+	border: 1px solid #cccccc;
+	background-color: #ffffff;
+	color: #333333;
+}
+
+.deleteButton {
+	border: none;
+	background-color: #d32f2f;
+	color: #ffffff;
+}
+
+.cancelButton:hover,
+.deleteButton:hover {
+	opacity: 0.8;
+}
+
+.cancelButton:disabled,
+.deleteButton:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+	.container {
+		padding: 20px 12px;
+	}
+
+	.formCard {
+		padding: 24px 18px;
+	}
+
+	.title {
+		font-size: 20px;
+	}
+
+	.buttons {
+		flex-direction: column-reverse;
+	}
+
+	.cancelButton,
+	.deleteButton {
+		width: 100%;
+	}
+}

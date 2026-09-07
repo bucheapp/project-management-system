@@ -1,0 +1,641 @@
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+
+import { useUser } from "../../contexts/UserContext";
+import { useAccessToken } from "../../contexts/AccessTokenContext";
+import {
+    useProject,
+    type Project,
+} from "../../contexts/ProjectContext";
+import {
+    useTask,
+    type Task,
+} from "../../contexts/TaskContext";
+
+import { getAccessToken } from "../../utils/auth";
+import { fetchWithAuth } from "../../utils/fetchWithAuth";
+import { getErrorMessage } from "../../utils/errorMessage";
+
+import styles from "./TaskDelete.module.css";
+
+type UserResponse = {
+    name: string;
+    displayId: string;
+    displayName: string;
+    iconUrl: string;
+    createAt: string;
+};
+
+type ApiMemberResponse = {
+    user: UserResponse;
+    projectPermissions: string[];
+};
+
+type ApiProjectResponse = {
+    displayId: string;
+    title: string;
+    description: string;
+    creator: ApiMemberResponse;
+    owner: ApiMemberResponse;
+    startDate: string | null;
+    endDate: string | null;
+    createdAt: string;
+    archivedAt: string | null;
+    updatedAt: string | null;
+    deletedAt: string | null;
+};
+
+type ApiTaskResponse = {
+    displayId: string;
+    title: string;
+    content: string;
+    creator: ApiMemberResponse;
+    assigneeMembers: {
+        members: ApiMemberResponse[];
+    };
+    type: string;
+    progress: string;
+    priority: string;
+    startDate: string | null;
+    endDate: string | null;
+    createdAt: string;
+    updatedAt: string | null;
+    deletedAt: string | null;
+};
+
+type ErrorResponse = {
+    status: number;
+    code: string;
+};
+
+const TaskDelete = () => {
+    const navigate = useNavigate();
+
+    const {
+        projectDisplayId,
+        taskDisplayId,
+    } = useParams<{
+        projectDisplayId: string;
+        taskDisplayId: string;
+    }>();
+
+    const { user, setUser } = useUser();
+    const { accessToken, setAccessToken } =
+        useAccessToken();
+
+    const { project, setProject } = useProject();
+    const { task, setTask } = useTask();
+
+    const [projectData, setProjectData] =
+        useState<Project | null>(null);
+
+    const [taskData, setTaskData] =
+        useState<Task | null>(null);
+
+    const [loading, setLoading] =
+        useState(true);
+
+    const [deleting, setDeleting] =
+        useState(false);
+
+    const [error, setError] =
+        useState<string | null>(null);
+
+    useEffect(() => {
+        const loadData = async () => {
+            if (!projectDisplayId) {
+                setError(
+                    "プロジェクトが指定されていません。"
+                );
+                setLoading(false);
+                return;
+            }
+
+            if (!taskDisplayId) {
+                setError(
+                    "タスクが指定されていません。"
+                );
+                setLoading(false);
+                return;
+            }
+
+            setError(null);
+            setLoading(true);
+
+            try {
+                let nowAccessToken = accessToken;
+
+                if (user === null) {
+                    nowAccessToken =
+                        await getAccessToken(
+                            accessToken,
+                            setAccessToken
+                        );
+
+                    if (nowAccessToken === null) {
+                        setError(
+                            "ログインしていません。"
+                        );
+                        return;
+                    }
+
+                    const userResponse =
+                        await fetchWithAuth({
+                            url: "http://localhost:8080/api/users/me",
+                            method: "GET",
+                            headers: {
+                                "Content-Type":
+                                    "application/json",
+                            },
+                            nowAccessToken,
+                            setAccessToken,
+                        });
+
+                    if (!userResponse.ok) {
+                        const errorResponse: ErrorResponse =
+                            await userResponse.json();
+
+                        setError(
+                            getErrorMessage(
+                                errorResponse.code
+                            )
+                        );
+                        return;
+                    }
+
+                    const userData: UserResponse =
+                        await userResponse.json();
+
+                    setUser(userData);
+                }
+
+                if (nowAccessToken === null) {
+                    nowAccessToken =
+                        await getAccessToken(
+                            accessToken,
+                            setAccessToken
+                        );
+
+                    if (nowAccessToken === null) {
+                        setError(
+                            "ログインしていません。"
+                        );
+                        return;
+                    }
+                }
+                
+                if (
+                    project !== null &&
+                    project.displayId ===
+                        projectDisplayId
+                ) {
+                    setProjectData(project);
+                } else {
+                    const projectResponse =
+                        await fetchWithAuth({
+                            url: `http://localhost:8080/api/projects/${projectDisplayId}`,
+                            method: "GET",
+                            headers: {
+                                "Content-Type":
+                                    "application/json",
+                            },
+                            nowAccessToken,
+                            setAccessToken,
+                        });
+
+                    if (!projectResponse.ok) {
+                        const errorResponse: ErrorResponse =
+                            await projectResponse.json();
+
+                        setError(
+                            getErrorMessage(
+                                errorResponse.code
+                            )
+                        );
+                        return;
+                    }
+
+                    const projectResponseData: ApiProjectResponse =
+                        await projectResponse.json();
+
+                    const targetProject: Project = {
+                        ...projectResponseData,
+
+                        startDate:
+                            projectResponseData.startDate ??
+                            "",
+
+                        endDate:
+                            projectResponseData.endDate ??
+                            "",
+
+                        createdAt:
+                            projectResponseData.createdAt,
+
+                        updatedAt:
+                            projectResponseData.updatedAt ??
+                            "",
+
+                        archivedAt:
+                            projectResponseData.archivedAt ??
+                            "",
+
+                        deletedAt:
+                            projectResponseData.deletedAt ??
+                            "",
+
+                        creator: {
+                            ...projectResponseData.creator,
+
+                            projectPermissions:
+                                new Set(
+                                    projectResponseData
+                                        .creator
+                                        .projectPermissions
+                                ),
+                        },
+
+                        owner: {
+                            ...projectResponseData.owner,
+
+                            projectPermissions:
+                                new Set(
+                                    projectResponseData
+                                        .owner
+                                        .projectPermissions
+                                ),
+                        },
+                    };
+
+                    setProject(
+                        targetProject
+                    );
+
+                    setProjectData(
+                        targetProject
+                    );
+                }
+
+                if (
+                    task !== null &&
+                    task.displayId ===
+                        taskDisplayId
+                ) {
+                    setTaskData(task);
+                    return;
+                }
+
+                const taskResponse =
+                    await fetchWithAuth({
+                        url: `http://localhost:8080/api/projects/${projectDisplayId}/tasks/${taskDisplayId}`,
+                        method: "GET",
+                        headers: {
+                            "Content-Type":
+                                "application/json",
+                        },
+                        nowAccessToken,
+                        setAccessToken,
+                    });
+
+                if (!taskResponse.ok) {
+                    const errorResponse: ErrorResponse =
+                        await taskResponse.json();
+
+                    setError(
+                        getErrorMessage(
+                            errorResponse.code
+                        )
+                    );
+                    return;
+                }
+
+                const taskResponseData: ApiTaskResponse =
+                    await taskResponse.json();
+
+                const targetTask: Task = {
+                    displayId:
+                        taskResponseData.displayId,
+
+                    title:
+                        taskResponseData.title,
+
+                    content:
+                        taskResponseData.content,
+
+                    creator: {
+                        user:
+                            taskResponseData
+                                .creator.user,
+
+                        projectPermissions:
+                            new Set(
+                                taskResponseData
+                                    .creator
+                                    .projectPermissions
+                            ),
+                    },
+
+                    assigneeMembers:
+                        taskResponseData
+                            .assigneeMembers
+                            .members
+                            .map(
+                                (member) => ({
+                                    user:
+                                        member.user,
+
+                                    projectPermissions:
+                                        new Set(
+                                            member
+                                                .projectPermissions
+                                        ),
+                                })
+                            ),
+
+                    type:
+                        taskResponseData.type,
+
+                    progress:
+                        taskResponseData.progress,
+
+                    priority:
+                        taskResponseData.priority,
+
+                    startDate:
+                        taskResponseData.startDate ??
+                        "",
+
+                    endDate:
+                        taskResponseData.endDate ??
+                        "",
+
+                    createdAt:
+                        taskResponseData.createdAt,
+
+                    updatedAt:
+                        taskResponseData.updatedAt ??
+                        "",
+
+                    deletedAt:
+                        taskResponseData.deletedAt,
+                };
+
+                setTask(targetTask);
+                setTaskData(targetTask);
+            } catch (error) {
+                console.error(
+                    "TaskDelete loadData error:",
+                    error
+                );
+
+                setError(
+                    "プロジェクトまたはタスクの取得に失敗しました。"
+                );
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        loadData();
+    }, [
+        projectDisplayId,
+        taskDisplayId,
+        user,
+        accessToken,
+        project,
+        task,
+        setAccessToken,
+        setProject,
+        setTask,
+        setUser,
+    ]);
+
+    const handleDelete = async () => {
+        if (!projectDisplayId) {
+            setError(
+                "プロジェクトが指定されていません。"
+            );
+            return;
+        }
+
+        if (!taskDisplayId) {
+            setError(
+                "タスクが指定されていません。"
+            );
+            return;
+        }
+
+        setError(null);
+        setDeleting(true);
+
+        try {
+            let nowAccessToken = accessToken;
+
+            if (user === null) {
+                nowAccessToken =
+                    await getAccessToken(
+                        accessToken,
+                        setAccessToken
+                    );
+
+                if (nowAccessToken === null) {
+                    setError(
+                        "ログインしていません。"
+                    );
+                    return;
+                }
+
+                const userResponse =
+                    await fetchWithAuth({
+                        url: "http://localhost:8080/api/users/me",
+                        method: "GET",
+                        headers: {
+                            "Content-Type":
+                                "application/json",
+                        },
+                        nowAccessToken,
+                        setAccessToken,
+                    });
+
+                if (!userResponse.ok) {
+                    const errorResponse: ErrorResponse =
+                        await userResponse.json();
+
+                    setError(
+                        getErrorMessage(
+                            errorResponse.code
+                        )
+                    );
+                    return;
+                }
+
+                const userData: UserResponse =
+                    await userResponse.json();
+
+                setUser(userData);
+            }
+
+            if (nowAccessToken === null) {
+                nowAccessToken =
+                    await getAccessToken(
+                        accessToken,
+                        setAccessToken
+                    );
+
+                if (nowAccessToken === null) {
+                    setError(
+                        "ログインしていません。"
+                    );
+                    return;
+                }
+            }
+
+            const response =
+                await fetchWithAuth({
+                    url: `http://localhost:8080/api/projects/${projectDisplayId}/tasks/${taskDisplayId}`,
+                    method: "DELETE",
+                    headers: {
+                        "Content-Type":
+                            "application/json",
+                    },
+                    nowAccessToken,
+                    setAccessToken,
+                });
+
+            if (!response.ok) {
+                const errorResponse: ErrorResponse =
+                    await response.json();
+
+                setError(
+                    getErrorMessage(
+                        errorResponse.code
+                    )
+                );
+                return;
+            }
+
+            setTask(null);
+
+            navigate(
+                `/projects/${projectDisplayId}`
+            );
+        } catch (error) {
+            console.error(
+                "TaskDelete error:",
+                error
+            );
+
+            setError(
+                "タスクの削除に失敗しました。"
+            );
+        } finally {
+            setDeleting(false);
+        }
+    };
+
+    const handleCancel = () => {
+        if (
+            !projectDisplayId ||
+            !taskDisplayId
+        ) {
+            navigate("/projects");
+            return;
+        }
+
+        navigate(
+            `/projects/${projectDisplayId}/tasks/${taskDisplayId}`
+        );
+    };
+
+    if (loading) {
+        return (
+            <div className={styles.container}>
+                <div className={styles.formCard}>
+                    <p>読み込み中...</p>
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div className={styles.container}>
+            <div className={styles.formCard}>
+                <h1 className={styles.title}>
+                    タスクを削除
+                </h1>
+
+                {projectData && (
+                    <div className={styles.projectName}>
+                        プロジェクト：
+                        {projectData.title}
+                    </div>
+                )}
+
+                {error && (
+                    <div className={styles.error}>
+                        {error}
+                    </div>
+                )}
+
+                {taskData && (
+                    <div className={styles.confirmArea}>
+                        <p className={styles.message}>
+                            以下のタスクを削除します。
+                        </p>
+
+                        <div className={styles.taskInfo}>
+                            <div className={styles.taskTitle}>
+                                {taskData.title}
+                            </div>
+
+                            <div className={styles.taskDisplayId}>
+                                #{taskData.displayId}
+                            </div>
+
+                            {taskData.content && (
+                                <div className={styles.taskContent}>
+                                    {taskData.content}
+                                </div>
+                            )}
+                        </div>
+
+                        <p className={styles.warning}>
+                            この操作を実行すると、タスクを削除します。
+                        </p>
+                    </div>
+                )}
+
+                <div className={styles.buttons}>
+                    <button
+                        type="button"
+                        className={
+                            styles.cancelButton
+                        }
+                        onClick={handleCancel}
+                        disabled={deleting}
+                    >
+                        キャンセル
+                    </button>
+
+                    <button
+                        type="button"
+                        className={
+                            styles.deleteButton
+                        }
+                        onClick={handleDelete}
+                        disabled={
+                            deleting ||
+                            taskData === null
+                        }
+                    >
+                        {deleting
+                            ? "削除中..."
+                            : "削除"}
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default TaskDelete;

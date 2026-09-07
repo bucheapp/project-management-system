@@ -130,7 +130,11 @@ public class TaskServiceImpl implements TaskService {
 		task.setType(taskRequest.getType());
 		task.setProgress(taskRequest.getProgress());
 		task.setPriority(taskRequest.getPriority());
-		task.setStartDate(taskRequest.getStartDate());
+		if(task.getStartDate() == null) {
+			task.setStartDate(Instant.now());
+		} else {
+			task.setStartDate(taskRequest.getStartDate());
+		}
 		task.setEndDate(taskRequest.getEndDate());
 		task.setCreatedAt(Instant.now());
 		task.setProject(project);

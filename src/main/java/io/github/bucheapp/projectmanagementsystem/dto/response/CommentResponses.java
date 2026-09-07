@@ -1,11 +1,12 @@
 package io.github.bucheapp.projectmanagementsystem.dto.response;
 
+import java.util.HashSet;
 import java.util.Set;
 
 import io.github.bucheapp.projectmanagementsystem.models.Comment;
 
 public class CommentResponses {
-	Set<CommentResponse> comments;
+	Set<CommentResponse> comments = new HashSet<>();
 	
 	public CommentResponses(Set<Comment> comments) {
 		for(Comment comment : comments) {
