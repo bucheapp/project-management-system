@@ -24,7 +24,6 @@ public class TaskResponse {
 	Instant endDate;
 	Instant createdAt;
 	Instant updatedAt;
-	Instant deletedAt;
 	
 	public TaskResponse(Task task) {
 		this.displayId = task.getDisplayId();
@@ -39,6 +38,5 @@ public class TaskResponse {
 		this.endDate = task.getEndDate();
 		this.createdAt = task.getCreatedAt();
 		this.updatedAt = task.getUpdatedAt();
-		this.deletedAt = task.getDeletedAt();
 	}
 }

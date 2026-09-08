@@ -25,12 +25,17 @@ type UserResponse = {
     displayId: string;
     displayName: string;
     iconUrl: string;
-    createAt: string;
+    createdAt: string;
+    updatedAt: string;
 };
 
 type ApiMemberResponse = {
+    displayId: string;
     user: UserResponse;
     projectPermissions: string[];
+    state: string;
+    createdAt: string;
+    updatedAt: string;
 };
 
 type ApiProjectResponse = {
@@ -44,7 +49,6 @@ type ApiProjectResponse = {
     createdAt: string;
     archivedAt: string | null;
     updatedAt: string | null;
-    deletedAt: string | null;
 };
 
 type ApiTaskResponse = {
@@ -66,7 +70,6 @@ type ApiTaskResponse = {
     endDate: string | null;
     createdAt: string;
     updatedAt: string | null;
-    deletedAt: string | null;
 };
 
 type ErrorResponse = {
@@ -190,13 +193,10 @@ const TaskDelete = () => {
                     }
                 }
 
-                /*
-                 * プロジェクト取得
-                 */
                 if (
                     project !== null &&
                     project.displayId ===
-                        projectDisplayId
+                    projectDisplayId
                 ) {
                     setProjectData(project);
                 } else {
@@ -248,11 +248,6 @@ const TaskDelete = () => {
                         archivedAt:
                             projectResponseData.archivedAt ??
                             "",
-
-                        deletedAt:
-                            projectResponseData.deletedAt ??
-                            "",
-
                         creator: {
                             ...projectResponseData.creator,
 
@@ -280,22 +275,15 @@ const TaskDelete = () => {
                     setProjectData(targetProject);
                 }
 
-                /*
-                 * TaskContext に対象タスクがある場合は
-                 * APIから再取得しない
-                 */
                 if (
                     task !== null &&
                     task.displayId ===
-                        taskDisplayId
+                    taskDisplayId
                 ) {
                     setTaskData(task);
                     return;
                 }
-
-                /*
-                 * タスク取得
-                 */
+                
                 const taskResponse =
                     await fetchWithAuth({
                         url: `http://localhost:8080/api/projects/${projectDisplayId}/tasks/${taskDisplayId}`,
@@ -334,6 +322,8 @@ const TaskDelete = () => {
                         taskResponseData.content,
 
                     creator: {
+                        displayId:
+                            taskResponseData.creator.displayId,
                         user:
                             taskResponseData
                                 .creator.user,
@@ -344,6 +334,12 @@ const TaskDelete = () => {
                                     .creator
                                     .projectPermissions
                             ),
+                        state:
+                            taskResponseData.creator.state,
+                        createdAt:
+                            taskResponseData.creator.createdAt,
+                        updatedAt:
+                            taskResponseData.creator.updatedAt,
                     },
 
                     assigneeMembers:
@@ -352,14 +348,21 @@ const TaskDelete = () => {
                             .members
                             .map(
                                 (member) => ({
+                                    displayId:
+                                        member.displayId,
                                     user:
                                         member.user,
-
                                     projectPermissions:
                                         new Set(
                                             member
                                                 .projectPermissions
                                         ),
+                                    state:
+                                        member.state,
+                                    createdAt:
+                                        member.createdAt,
+                                    updatedAt:
+                                        member.updatedAt,
                                 })
                             ),
 
@@ -385,10 +388,6 @@ const TaskDelete = () => {
 
                     updatedAt:
                         taskResponseData.updatedAt ??
-                        "",
-
-                    deletedAt:
-                        taskResponseData.deletedAt ??
                         "",
                 };
 

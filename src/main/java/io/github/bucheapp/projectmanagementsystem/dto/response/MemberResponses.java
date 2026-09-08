@@ -14,7 +14,7 @@ public class MemberResponses {
 	
 	public MemberResponses(Set<Member> members) {
 		for(Member member : members) {
-			members.add(member);
+			this.members.add(new MemberResponse(member));
 		}
 	}
 }

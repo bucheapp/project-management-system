@@ -25,12 +25,17 @@ type UserResponse = {
     displayId: string;
     displayName: string;
     iconUrl: string;
-    createAt: string;
+    createdAt: string;
+    updatedAt: string;
 };
 
 type MemberResponse = {
+    displayId: string;
     user: UserResponse;
     projectPermissions: Set<string>;
+    state: string;
+    createdAt: string;
+    updatedAt: string;
 };
 
 type ProjectResponse = {

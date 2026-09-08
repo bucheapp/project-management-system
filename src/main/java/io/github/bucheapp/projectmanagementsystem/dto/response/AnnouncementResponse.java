@@ -16,7 +16,6 @@ public class AnnouncementResponse {
 	private MemberResponse creator;
 	private Instant createdAt;
 	private Instant updatedAt;
-	private Instant deletedAt;
 	
 	public AnnouncementResponse(Announcement announcement) {
 		this.displayId = announcement.getDisplayId();
@@ -26,6 +25,5 @@ public class AnnouncementResponse {
 		this.creator = new MemberResponse(announcement.getCreator());
 		this.createdAt = announcement.getCreatedAt();
 		this.updatedAt = announcement.getUpdatedAt();
-		this.deletedAt = announcement.getDeletedAt();
 	}
 }

@@ -10,12 +10,17 @@ type User = {
     displayId: string;
     displayName: string;
     iconUrl: string;
-    createAt: string;
+    createdAt: string;
+    updatedAt: string;
 };
 
 type Member = {
+    displayId: string;
     user: User;
     projectPermissions: Set<string>;
+    state: string;
+    createdAt: string;
+    updatedAt: string;
 };
 
 export type Task = {
@@ -31,7 +36,6 @@ export type Task = {
     endDate: string;
     createdAt: string;
     updatedAt: string;
-    deletedAt: string | null;
 };
 
 type TaskContextType = {

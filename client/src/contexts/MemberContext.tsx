@@ -10,12 +10,17 @@ type User = {
     displayId: string;
     displayName: string;
     iconUrl: string;
-    createAt: string;
+    createdAt: string;
+    updatedAt: string;
 };
 
 export type Member = {
+    displayId: string;
     user: User;
     projectPermissions: Set<string>;
+    state: string;
+    createdAt: string;
+    updatedAt: string;
 };
 
 type MemberContextType = {

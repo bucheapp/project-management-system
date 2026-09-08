@@ -39,17 +39,29 @@ type UserResponse = {
 	displayId: string;
 	displayName: string;
 	iconUrl: string;
-	createAt: string;
+	createdAt: string;
+	updatedAt: string;
 };
 
 type MemberResponse = {
 	user: UserResponse;
 	projectPermissions?: Set<string> | string[];
+    state: string;
+    createdAt: string;
+    updatedAt: string;
 };
 
 type ProjectResponse = {
 	displayId: string;
 	title: string;
+    description: string;
+    creator: MemberResponse;
+    owner: MemberResponse;
+    startDate: string;
+    endDate: string;
+    createdAt: string;
+    archivedAt: string | null;
+    updatedAt: string;
 };
 
 export type EventResponse = {
@@ -65,7 +77,6 @@ export type EventResponse = {
 	project: ProjectResponse;
 	createdAt: string;
 	updatedAt: string;
-	deletedAt: string | null;
 };
 
 type EventResponses = {
@@ -530,10 +541,6 @@ const Calendar = () => {
 
 		return events
 			.filter((event) => {
-				if (event.deletedAt !== null) {
-					return false;
-				}
-
 				const startDate = new Date(
 					event.startDate
 				);

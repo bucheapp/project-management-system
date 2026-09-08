@@ -80,7 +80,7 @@ public class User {
 
 	@Column
 	@NotNull
-	private Instant createAt;
+	private Instant createdAt;
 
 	@Column
 	private Instant updatedAt;

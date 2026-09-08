@@ -6,8 +6,12 @@ import {
 } from "react";
 
 type Member = {
+    displayId: string;
     user: User;
     projectPermissions: Set<string>;
+    state: string;
+    createdAt: string;
+    updatedAt: string;
 };
 
 type User = {
@@ -15,7 +19,8 @@ type User = {
     displayId: string;
     displayName: string;
     iconUrl: string;
-    createAt: string;
+    createdAt: string;
+    updatedAt: string;
 };
 
 export type Project = {
@@ -29,7 +34,6 @@ export type Project = {
     createdAt: string;
     archivedAt: string | null;
     updatedAt: string;
-    deletedAt: string | null;
 };
 
 type ProjectContextType = {

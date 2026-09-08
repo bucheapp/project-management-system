@@ -25,12 +25,17 @@ type UserResponse = {
     displayId: string;
     displayName: string;
     iconUrl: string;
-    createAt: string;
+    createdAt: string;
+    updatedAt: string;
 };
 
 type ApiMemberResponse = {
+    displayId: string;
     user: UserResponse;
     projectPermissions: string[];
+    state: string;
+    createdAt: string;
+    updatedAt: string;
 };
 
 type ApiProjectResponse = {
@@ -44,7 +49,6 @@ type ApiProjectResponse = {
     createdAt: string;
     archivedAt: string | null;
     updatedAt: string | null;
-    deletedAt: string | null;
 };
 
 type ApiEventResponse = {
@@ -191,7 +195,7 @@ const EventDelete = () => {
                 if (
                     project !== null &&
                     project.displayId ===
-                        projectDisplayId
+                    projectDisplayId
                 ) {
                     setProjectData(project);
                 } else {
@@ -243,11 +247,6 @@ const EventDelete = () => {
                         archivedAt:
                             projectResponseData.archivedAt ??
                             "",
-
-                        deletedAt:
-                            projectResponseData.deletedAt ??
-                            "",
-
                         creator: {
                             ...projectResponseData.creator,
 
@@ -278,7 +277,7 @@ const EventDelete = () => {
                 if (
                     event !== null &&
                     event.displayId ===
-                        eventDisplayId
+                    eventDisplayId
                 ) {
                     setEventData(event);
                     return;
@@ -333,11 +332,6 @@ const EventDelete = () => {
                     archivedAt:
                         eventResponseData.project
                             .archivedAt ?? "",
-
-                    deletedAt:
-                        eventResponseData.project
-                            .deletedAt ?? "",
-
                     creator: {
                         ...eventResponseData.project
                             .creator,
@@ -376,6 +370,8 @@ const EventDelete = () => {
                         eventResponseData.content,
 
                     creator: {
+                        displayId:
+                            eventResponseData.creator.displayId,
                         user:
                             eventResponseData
                                 .creator.user,
@@ -386,6 +382,14 @@ const EventDelete = () => {
                                     .creator
                                     .projectPermissions
                             ),
+                        state:
+                            eventResponseData.creator.state,
+
+                        createdAt:
+                            eventResponseData.creator.createdAt,
+
+                        updatedAt:
+                            eventResponseData.creator.updatedAt,
                     },
 
                     progress:

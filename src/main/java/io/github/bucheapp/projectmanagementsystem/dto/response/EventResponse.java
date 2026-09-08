@@ -24,7 +24,6 @@ public class EventResponse {
 	private ProjectResponse project;
 	private Instant createdAt;
 	private Instant updatedAt;
-	private Instant deletedAt;
 	
 	public EventResponse(Event event) {
 		this.displayId = event.getDisplayId();
@@ -39,6 +38,5 @@ public class EventResponse {
 		this.project = new ProjectResponse(event.getProject());
 		this.createdAt = event.getCreatedAt();
 		this.updatedAt = event.getUpdatedAt();
-		this.deletedAt = event.getDeletedAt();
 	}
 }

@@ -173,9 +173,6 @@ public class AnnouncementServiceImpl implements AnnouncementService {
 		announcementRepository.save(announcement);
 	}
 
-	/**
-	 * Projectを取得する。
-	 */
 	private Project getProject(String projectDisplayId) {
 		return projectRepository
 				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
@@ -186,9 +183,6 @@ public class AnnouncementServiceImpl implements AnnouncementService {
 				));
 	}
 
-	/**
-	 * UserからProjectのMemberを取得する。
-	 */
 	private Member getMember(
 			long userId,
 			Project project
@@ -211,9 +205,6 @@ public class AnnouncementServiceImpl implements AnnouncementService {
 				));
 	}
 
-	/**
-	 * Announcementを取得する。
-	 */
 	private Announcement getAnnouncement(String announcementDisplayId) {
 		return announcementRepository
 				.findByDisplayIdAndDeletedAtIsNull(announcementDisplayId)
@@ -224,9 +215,6 @@ public class AnnouncementServiceImpl implements AnnouncementService {
 				));
 	}
 
-	/**
-	 * Projectがアーカイブ済みかチェックする。
-	 */
 	private void checkProjectArchived(Project project) {
 		if (project.getArchivedAt() != null) {
 			throw new ApiException(
@@ -237,9 +225,6 @@ public class AnnouncementServiceImpl implements AnnouncementService {
 		}
 	}
 
-	/**
-	 * ProjectPermissionをチェックする。
-	 */
 	private void checkPermission(
 			Member member,
 			String permissionName

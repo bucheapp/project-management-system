@@ -86,7 +86,7 @@ public class MemberServiceImpl implements MemberService {
 						searchRequest.getSortBy()
 				)
 		);
-
+		
 		return memberRepository.findByProjectAndStateAndDeletedAtIsNull(
 				project,
 				MemberState.JOINING,
@@ -127,7 +127,7 @@ public class MemberServiceImpl implements MemberService {
 		Member member = new Member();
 		member.setProject(project);
 		member.setUser(user);
-		member.setCreateAt(Instant.now());
+		member.setCreatedAt(Instant.now());
 		member.setState(MemberState.JOINING);
 		member.setDisplayId(UUID.randomUUID().toString());
 

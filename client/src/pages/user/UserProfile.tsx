@@ -17,7 +17,8 @@ type UserResponse = {
     displayId: string;
     displayName: string;
     iconUrl: string;
-    createAt: string;
+    createdAt: string;
+    updatedAt: string;
 };
 
 type ErrorResponse = {
@@ -205,7 +206,7 @@ const UserProfile = () => {
     }
 
     const createdAt = new Date(
-        profileUser.createAt
+        profileUser.createdAt
     ).toLocaleDateString("ja-JP");
 
     return (

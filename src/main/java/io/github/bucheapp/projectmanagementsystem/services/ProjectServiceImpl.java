@@ -204,7 +204,7 @@ public class ProjectServiceImpl implements ProjectService {
 		Member creator = new Member();
 		creator.setUser(user);
 		creator.setState(MemberState.JOINING);
-		creator.setCreateAt(Instant.now());
+		creator.setCreatedAt(Instant.now());
 		creator.setDisplayId(UUID.randomUUID().toString());
 		creator.getProjectRoles().add(superAdminProjectRole);
 		creator.setProject(project);

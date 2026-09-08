@@ -19,7 +19,6 @@ public class ProjectResponse {
 	Instant createdAt;
 	Instant archivedAt;
 	Instant updatedAt;
-	Instant deletedAt;
 	
 	public ProjectResponse(Project project) {
 		displayId = project.getDisplayId();
@@ -32,6 +31,5 @@ public class ProjectResponse {
 		createdAt = project.getCreatedAt();
 		archivedAt = project.getArchivedAt();
 		updatedAt = project.getUpdatedAt();
-		deletedAt = project.getDeletedAt();
 	}
 }

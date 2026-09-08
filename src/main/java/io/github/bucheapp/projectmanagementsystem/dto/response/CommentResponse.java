@@ -19,7 +19,6 @@ public class CommentResponse {
 	Set<String> paths;
 	private Instant createdAt;
 	private Instant updatedAt;
-	private Instant deletedAt;
 	
 	public CommentResponse(Comment comment) {
 		this.displayId = comment.getDisplayId();
@@ -29,6 +28,5 @@ public class CommentResponse {
 		this.paths = comment.getPaths();
 		this.createdAt = comment.getCreatedAt();
 		this.updatedAt = comment.getUpdatedAt();
-		this.deletedAt = comment.getDeletedAt();
 	}
 }

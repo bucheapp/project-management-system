@@ -13,13 +13,15 @@ public class UserResponse {
 	private String displayId;
 	private String displayName;
 	private String iconUrl;
-	private Instant createAt;
+	private Instant createdAt;
+	private Instant updatedAt;
 
 	public UserResponse(User user) {
 		this.name = user.getName();
 		this.iconUrl = user.getIconUrl();
 		this.displayId = user.getDisplayId();
 		this.displayName = user.getDisplayName();
-		this.createAt = user.getCreateAt();
+		this.createdAt = user.getCreatedAt();
+		this.updatedAt = user.getUpdatedAt();
 	}
 }

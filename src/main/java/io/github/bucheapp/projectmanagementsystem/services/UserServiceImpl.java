@@ -134,7 +134,7 @@ public class UserServiceImpl implements UserService {
 		newUser.setEmail(userRequest.getEmail());
 		newUser.setName(userRequest.getName());
 		newUser.setPassword(passwordEncoder.encode(userRequest.getPassword()));
-		newUser.setCreateAt(Instant.now());
+		newUser.setCreatedAt(Instant.now());
 		
 		userRepository.save(newUser);
 		

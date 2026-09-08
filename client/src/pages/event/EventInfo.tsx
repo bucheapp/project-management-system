@@ -16,8 +16,19 @@ import SideBar from "../project/SideBar";
 import UserIcon from "../user/UserIcon";
 import { toResourceUrl } from "../../utils/resourceUrl";
 
-export type EventType =
+type EventType =
+	| "TOURNAMENT"
+	| "COMPETITION"
+	| "MATCH"
+	| "CONFERENCE"
+	| "SEMINAR"
+	| "WORKSHOP"
 	| "MEETING"
+	| "FESTIVAL"
+	| "EXHIBITION"
+	| "CONCERT"
+	| "CEREMONY"
+	| "CAMPAIGN"
 	| "OTHER";
 
 export type EventPriority =
@@ -31,7 +42,8 @@ type UserResponse = {
 	displayId: string;
 	displayName: string;
 	iconUrl: string;
-	createAt: string;
+	createdAt: string;
+	updatedAt: string;
 };
 
 type MemberResponse = {
@@ -66,6 +78,22 @@ type TimeResponse = {
 type ErrorResponse = {
 	status: number;
 	code: string;
+};
+
+const eventTypeLabels: Record<EventType, string> = {
+	TOURNAMENT: "トーナメント",
+	COMPETITION: "競技",
+	MATCH: "試合",
+	CONFERENCE: "カンファレンス",
+	SEMINAR: "セミナー",
+	WORKSHOP: "ワークショップ",
+	MEETING: "ミーティング",
+	FESTIVAL: "フェスティバル",
+	EXHIBITION: "展示会",
+	CONCERT: "コンサート",
+	CEREMONY: "式典",
+	CAMPAIGN: "キャンペーン",
+	OTHER: "その他",
 };
 
 const EventInfo = () => {
@@ -260,13 +288,8 @@ const EventInfo = () => {
 
 	const getTypeLabel = (
 		type: EventType
-	) => {
-		switch (type) {
-			case "MEETING":
-				return "ミーティング";
-			case "OTHER":
-				return "その他";
-		}
+	): string => {
+		return eventTypeLabels[type];
 	};
 
 	const getPriorityLabel = (

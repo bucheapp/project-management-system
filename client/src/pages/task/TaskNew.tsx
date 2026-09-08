@@ -49,12 +49,17 @@ type UserResponse = {
     displayId: string;
     displayName: string;
     iconUrl: string;
-    createAt: string;
+    createdAt: string;
+    updatedAt: string;
 };
 
 type ApiMemberResponse = {
+    displayId: string;
     user: UserResponse;
     projectPermissions: string[];
+    state: string;
+    createdAt: string;
+    updatedAt: string;
 };
 
 type ApiProjectResponse = {
@@ -68,7 +73,6 @@ type ApiProjectResponse = {
     createdAt: string;
     archivedAt: string | null;
     updatedAt: string | null;
-    deletedAt: string | null;
 };
 
 type ErrorResponse = {
@@ -228,8 +232,6 @@ const TaskNew = () => {
                         projectResponseData.updatedAt ?? "",
                     archivedAt:
                         projectResponseData.archivedAt ?? "",
-                    deletedAt:
-                        projectResponseData.deletedAt ?? "",
                     creator: {
                         ...projectResponseData.creator,
                         projectPermissions:

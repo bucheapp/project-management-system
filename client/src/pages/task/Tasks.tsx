@@ -32,12 +32,14 @@ type UserResponse = {
 	displayId: string;
 	displayName: string;
 	iconUrl: string;
-	createAt: string;
+	createdAt: string;
+	updatedAt: string;
 };
 
 type MemberResponse = {
 	user: UserResponse;
 	projectPermissions?: Set<string> | string[];
+	
 };
 
 type MemberResponses = {
@@ -57,7 +59,6 @@ export type TaskResponse = {
 	endDate: string;
 	createdAt: string;
 	updatedAt: string;
-	deletedAt: string | null;
 };
 
 type TaskResponses = {

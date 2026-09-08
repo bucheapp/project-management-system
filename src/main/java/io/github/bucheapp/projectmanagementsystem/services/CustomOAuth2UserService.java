@@ -60,7 +60,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 			
 			if (user == null) {
 				User newUser = new User();
-				newUser.setCreateAt(Instant.now());
+				newUser.setCreatedAt(Instant.now());
 				newUser.setName(name);
 				newUser.setEmail(email);
 				newUser.setIconUrl(avatarUrl);

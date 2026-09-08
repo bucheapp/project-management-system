@@ -35,12 +35,16 @@ type UserResponse = {
 	displayId: string;
 	displayName: string;
 	iconUrl: string;
-	createAt: string;
+	createdAt: string;
+	updatedAt: string;
 };
 
 type MemberResponse = {
 	user: UserResponse;
 	projectPermissions?: Set<string> | string[];
+	state: string;
+	createdAt: string;
+	updatedAt: string;
 };
 
 type MemberResponses = {
@@ -76,23 +80,23 @@ const progressColumns: {
 	value: TaskProgress;
 	label: string;
 }[] = [
-	{
-		value: "TODO",
-		label: "TODO",
-	},
-	{
-		value: "IN_PROGRESS",
-		label: "進行中",
-	},
-	{
-		value: "REVIEW",
-		label: "レビュー",
-	},
-	{
-		value: "DONE",
-		label: "完了",
-	},
-];
+		{
+			value: "TODO",
+			label: "TODO",
+		},
+		{
+			value: "IN_PROGRESS",
+			label: "進行中",
+		},
+		{
+			value: "REVIEW",
+			label: "レビュー",
+		},
+		{
+			value: "DONE",
+			label: "完了",
+		},
+	];
 
 const TaskInfo = () => {
 	const navigate = useNavigate();
@@ -284,9 +288,9 @@ const TaskInfo = () => {
 
 		try {
 			const requestBody: UpdateTaskProgressRequest =
-				{
-					progress,
-				};
+			{
+				progress,
+			};
 
 			const response = await fetchWithAuth({
 				url:
@@ -495,12 +499,11 @@ const TaskInfo = () => {
 							}
 						>
 							<span
-								className={`${styles.type} ${
-									task.type ===
-									"FEATURE"
+								className={`${styles.type} ${task.type ===
+										"FEATURE"
 										? styles.feature
 										: styles.issue
-								}`}
+									}`}
 							>
 								{getTypeLabel(
 									task.type
@@ -508,11 +511,10 @@ const TaskInfo = () => {
 							</span>
 
 							<span
-								className={`${styles.priority} ${
-									styles[
-										`priority${task.priority}`
+								className={`${styles.priority} ${styles[
+									`priority${task.priority}`
 									]
-								}`}
+									}`}
 							>
 								{getPriorityLabel(
 									task.priority
@@ -661,10 +663,10 @@ const TaskInfo = () => {
 								<span>
 									{task.startDate
 										? new Date(
-												task.startDate
-											).toLocaleString(
-												"ja-JP"
-											)
+											task.startDate
+										).toLocaleString(
+											"ja-JP"
+										)
 										: "未設定"}
 								</span>
 							</div>
@@ -681,10 +683,10 @@ const TaskInfo = () => {
 								<span>
 									{task.endDate
 										? new Date(
-												task.endDate
-											).toLocaleString(
-												"ja-JP"
-											)
+											task.endDate
+										).toLocaleString(
+											"ja-JP"
+										)
 										: "未設定"}
 								</span>
 							</div>
@@ -719,12 +721,11 @@ const TaskInfo = () => {
 								key={
 									column.value
 								}
-								className={`${styles.progressColumn} ${
-									task.progress ===
-									column.value
+								className={`${styles.progressColumn} ${task.progress ===
+										column.value
 										? styles.currentColumn
 										: ""
-								}`}
+									}`}
 								onDragOver={
 									handleDragOver
 								}
@@ -748,63 +749,63 @@ const TaskInfo = () => {
 
 									{task.progress ===
 										column.value && (
-										<span
-											className={
-												styles.currentLabel
-											}
-										>
-											現在
-										</span>
-									)}
+											<span
+												className={
+													styles.currentLabel
+												}
+											>
+												現在
+											</span>
+										)}
 								</div>
 
 								{task.progress ===
 									column.value && (
-									<div
-										draggable={
-											!updatingProgress
-										}
-										onDragStart={
-											handleDragStart
-										}
-										className={
-											styles.dragTask
-										}
-									>
 										<div
+											draggable={
+												!updatingProgress
+											}
+											onDragStart={
+												handleDragStart
+											}
 											className={
-												styles.dragTaskTitle
+												styles.dragTask
 											}
 										>
-											{
-												task.title
-											}
-										</div>
+											<div
+												className={
+													styles.dragTaskTitle
+												}
+											>
+												{
+													task.title
+												}
+											</div>
 
-										<div
-											className={
-												styles.dragTaskId
-											}
-										>
-											@
-											{
-												task.displayId
-											}
-										</div>
+											<div
+												className={
+													styles.dragTaskId
+												}
+											>
+												@
+												{
+													task.displayId
+												}
+											</div>
 
-										<div
-											className={
-												styles.dragTaskProgress
-											}
-										>
-											{
-												getProgressLabel(
-													task.progress
-												)
-											}
+											<div
+												className={
+													styles.dragTaskProgress
+												}
+											>
+												{
+													getProgressLabel(
+														task.progress
+													)
+												}
+											</div>
 										</div>
-									</div>
-								)}
+									)}
 							</div>
 						)
 					)}

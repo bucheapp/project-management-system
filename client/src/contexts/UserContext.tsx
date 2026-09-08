@@ -10,7 +10,8 @@ type User = {
 	displayId: string;
 	displayName: string;
 	iconUrl: string;
-	createAt: string;
+	createdAt: string;
+    updatedAt: string;
 };
 
 type UserContextType = {
