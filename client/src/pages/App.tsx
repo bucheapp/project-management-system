@@ -17,6 +17,7 @@ import Documents from "./documents/Documents"
 import Tasks from "./task/Tasks"
 import TaskInfo from "./task/TaskInfo"
 import Calendar from "./calendar/Calendar"
+import EventInfo from "./event/EventInfo"
 
 function App() {
   return (
@@ -42,6 +43,7 @@ function App() {
         <Route path="/projects/:projectDisplayId/tasks" element={<Tasks />}/>
         <Route path="/projects/:projectDisplayId/tasks/:taskDisplayId" element={<TaskInfo />}/>
         <Route path="/projects/:projectDisplayId/calendar" element={<Calendar />}/>
+        <Route path="/projects/:projectDisplayId/events/:eventDisplayId" element={<EventInfo />}/>
       </Routes>
     </BrowserRouter>
     </>

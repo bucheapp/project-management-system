@@ -56,30 +56,151 @@ type FileType =
     | "txt"
     | "md"
     | "pdf"
+    | "json"
+    | "csv"
+    | "xml"
+    | "html"
+    | "code"
+    | "image"
     | "unknown";
+
+const codeExtensions = [
+    "js",
+    "jsx",
+    "ts",
+    "tsx",
+    "java",
+    "py",
+    "rb",
+    "go",
+    "rs",
+    "c",
+    "h",
+    "cpp",
+    "hpp",
+    "cs",
+    "php",
+    "swift",
+    "kt",
+    "kts",
+    "scala",
+    "sh",
+    "bash",
+    "zsh",
+    "sql",
+    "css",
+    "scss",
+    "sass",
+    "less",
+    "vue",
+    "svelte",
+    "yaml",
+    "yml",
+    "toml",
+    "ini",
+    "properties",
+    "gradle",
+    "dockerfile",
+];
+
+const imageExtensions = [
+    "png",
+    "jpg",
+    "jpeg",
+    "gif",
+    "webp",
+    "svg",
+    "bmp",
+    "ico",
+];
+
+const getExtension = (
+    filename: string
+): string => {
+    const lastDotIndex =
+        filename.lastIndexOf(".");
+
+    if (
+        lastDotIndex === -1 ||
+        lastDotIndex ===
+            filename.length - 1
+    ) {
+        return "";
+    }
+
+    return filename
+        .substring(lastDotIndex + 1)
+        .toLowerCase();
+};
 
 const getFileType = (
     filename: string
 ): FileType => {
     const extension =
-        filename
-            .split(".")
-            .pop()
-            ?.toLowerCase();
+        getExtension(filename);
 
     switch (extension) {
         case "txt":
             return "txt";
 
         case "md":
+        case "markdown":
             return "md";
 
         case "pdf":
             return "pdf";
 
+        case "json":
+            return "json";
+
+        case "csv":
+            return "csv";
+
+        case "xml":
+            return "xml";
+
+        case "html":
+        case "htm":
+            return "html";
+
         default:
+            if (
+                codeExtensions.includes(
+                    extension
+                )
+            ) {
+                return "code";
+            }
+
+            if (
+                imageExtensions.includes(
+                    extension
+                )
+            ) {
+                return "image";
+            }
+
             return "unknown";
     }
+};
+
+const isTextContentType = (
+    contentType: string
+) => {
+    return (
+        contentType.startsWith(
+            "text/"
+        ) ||
+        contentType.includes(
+            "json"
+        ) ||
+        contentType.includes(
+            "javascript"
+        ) ||
+        contentType.includes(
+            "xml"
+        )
+    );
 };
 
 const DocumentViewer = ({
@@ -95,6 +216,9 @@ const DocumentViewer = ({
     const [pdfUrl, setPdfUrl] =
         useState<string | null>(null);
 
+    const [imageUrl, setImageUrl] =
+        useState<string | null>(null);
+
     const [numPages, setNumPages] =
         useState(0);
 
@@ -107,6 +231,9 @@ const DocumentViewer = ({
     const [error, setError] =
         useState<string | null>(null);
 
+    const [_, setContentType] =
+        useState("");
+
     const fileType = getFileType(
         documentData.filename
     );
@@ -115,7 +242,9 @@ const DocumentViewer = ({
         const handleKeyDown = (
             event: KeyboardEvent
         ) => {
-            if (event.key === "Escape") {
+            if (
+                event.key === "Escape"
+            ) {
                 onClose();
             }
         };
@@ -139,8 +268,10 @@ const DocumentViewer = ({
             setError(null);
             setContent("");
             setPdfUrl(null);
+            setImageUrl(null);
             setNumPages(0);
             setPageNumber(1);
+            setContentType("");
 
             let nowAccessToken =
                 accessToken;
@@ -163,7 +294,9 @@ const DocumentViewer = ({
                 }
             }
 
-            if (nowAccessToken === null) {
+            if (
+                nowAccessToken === null
+            ) {
                 nowAccessToken =
                     await getAccessToken(
                         accessToken,
@@ -181,18 +314,13 @@ const DocumentViewer = ({
                 }
             }
 
-            if (fileType === "unknown") {
-                setError(
-                    "このファイル形式には対応していません。"
-                );
-                setLoading(false);
-                return;
-            }
-
             try {
                 const response =
                     await fetchWithAuth({
-                        url: toResourceUrl("private/documents/",documentData.url),
+                        url: toResourceUrl(
+                            "private/documents/",
+                            documentData.url
+                        ),
                         method: "GET",
                         headers: {},
                         nowAccessToken,
@@ -212,24 +340,28 @@ const DocumentViewer = ({
                                 errorResponse.code
                             );
                     } catch {
+                        // JSONではない場合
                     }
 
-                    setError(errorMessage);
+                    setError(
+                        errorMessage
+                    );
                     setLoading(false);
                     return;
                 }
 
+                const responseContentType =
+                    response.headers.get(
+                        "Content-Type"
+                    ) ?? "";
+
+                setContentType(
+                    responseContentType
+                );
+
                 if (
-                    fileType === "txt" ||
-                    fileType === "md"
+                    fileType === "pdf"
                 ) {
-                    const text =
-                        await response.text();
-
-                    setContent(text);
-                }
-
-                if (fileType === "pdf") {
                     const blob =
                         await response.blob();
 
@@ -239,7 +371,94 @@ const DocumentViewer = ({
                         );
 
                     setPdfUrl(url);
+                    setLoading(false);
+                    return;
                 }
+                if (
+                    fileType === "image"
+                ) {
+                    const blob =
+                        await response.blob();
+
+                    const url =
+                        URL.createObjectURL(
+                            blob
+                        );
+
+                    setImageUrl(url);
+                    setLoading(false);
+                    return;
+                }
+
+                if (
+                    fileType === "html"
+                ) {
+                    const text =
+                        await response.text();
+
+                    setContent(text);
+                    setLoading(false);
+                    return;
+                }
+
+                if (
+                    fileType === "txt" ||
+                    fileType === "md" ||
+                    fileType === "json" ||
+                    fileType === "csv" ||
+                    fileType === "xml" ||
+                    fileType === "code"
+                ) {
+                    const text =
+                        await response.text();
+
+                    if (
+                        fileType === "json"
+                    ) {
+                        try {
+                            const json =
+                                JSON.parse(
+                                    text
+                                );
+
+                            setContent(
+                                JSON.stringify(
+                                    json,
+                                    null,
+                                    4
+                                )
+                            );
+                        } catch {
+                            setContent(
+                                text
+                            );
+                        }
+                    } else {
+                        setContent(
+                            text
+                        );
+                    }
+
+                    setLoading(false);
+                    return;
+                }
+
+                if (
+                    isTextContentType(
+                        responseContentType
+                    )
+                ) {
+                    const text =
+                        await response.text();
+
+                    setContent(text);
+                    setLoading(false);
+                    return;
+                }
+
+                setError(
+                    "このファイル形式はブラウザ内で表示できません。"
+                );
             } catch {
                 setError(
                     "ドキュメントの取得に失敗しました。"
@@ -261,10 +480,21 @@ const DocumentViewer = ({
     useEffect(() => {
         return () => {
             if (pdfUrl) {
-                URL.revokeObjectURL(pdfUrl);
+                URL.revokeObjectURL(
+                    pdfUrl
+                );
+            }
+
+            if (imageUrl) {
+                URL.revokeObjectURL(
+                    imageUrl
+                );
             }
         };
-    }, [pdfUrl]);
+    }, [
+        pdfUrl,
+        imageUrl,
+    ]);
 
     const handleBackgroundClick = (
         event: React.MouseEvent<HTMLDivElement>
@@ -276,6 +506,7 @@ const DocumentViewer = ({
             onClose();
         }
     };
+
     const handlePdfLoadSuccess = ({
         numPages,
     }: {
@@ -287,7 +518,10 @@ const DocumentViewer = ({
 
     const handlePreviousPage = () => {
         setPageNumber((prev) =>
-            Math.max(prev - 1, 1)
+            Math.max(
+                prev - 1,
+                1
+            )
         );
     };
 
@@ -325,7 +559,9 @@ const DocumentViewer = ({
             );
         }
 
-        if (fileType === "txt") {
+        if (
+            fileType === "txt"
+        ) {
             return (
                 <pre
                     className={
@@ -337,7 +573,9 @@ const DocumentViewer = ({
             );
         }
 
-        if (fileType === "md") {
+        if (
+            fileType === "md"
+        ) {
             return (
                 <article
                     className={
@@ -352,6 +590,99 @@ const DocumentViewer = ({
                         {content}
                     </ReactMarkdown>
                 </article>
+            );
+        }
+
+        if (
+            fileType === "json"
+        ) {
+            return (
+                <pre
+                    className={
+                        styles.codeContent
+                    }
+                >
+                    {content}
+                </pre>
+            );
+        }
+
+        if (
+            fileType === "csv"
+        ) {
+            return (
+                <pre
+                    className={
+                        styles.textContent
+                    }
+                >
+                    {content}
+                </pre>
+            );
+        }
+
+        if (
+            fileType === "xml"
+        ) {
+            return (
+                <pre
+                    className={
+                        styles.codeContent
+                    }
+                >
+                    {content}
+                </pre>
+            );
+        }
+
+        if (
+            fileType === "html"
+        ) {
+            return (
+                <pre
+                    className={
+                        styles.codeContent
+                    }
+                >
+                    {content}
+                </pre>
+            );
+        }
+
+        if (
+            fileType === "code"
+        ) {
+            return (
+                <pre
+                    className={
+                        styles.codeContent
+                    }
+                >
+                    {content}
+                </pre>
+            );
+        }
+
+        if (
+            fileType === "image" &&
+            imageUrl
+        ) {
+            return (
+                <div
+                    className={
+                        styles.imageContainer
+                    }
+                >
+                    <img
+                        src={imageUrl}
+                        alt={
+                            documentData.filename
+                        }
+                        className={
+                            styles.image
+                        }
+                    />
+                </div>
             );
         }
 
@@ -393,7 +724,9 @@ const DocumentViewer = ({
                             pageNumber={
                                 pageNumber
                             }
-                            renderTextLayer={true}
+                            renderTextLayer={
+                                false
+                            }
                             renderAnnotationLayer={
                                 true
                             }
@@ -457,7 +790,16 @@ const DocumentViewer = ({
             );
         }
 
-        return null;
+        return (
+            <div
+                className={
+                    styles.error
+                }
+            >
+                このファイル形式は
+                ブラウザ内で表示できません。
+            </div>
+        );
     };
 
     return (

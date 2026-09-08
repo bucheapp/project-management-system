@@ -156,11 +156,6 @@ const Calendar = () => {
 			}
 
 			try {
-				/*
-				 * user が Context に存在しない場合は、
-				 * /api/users/me からユーザー情報を取得して
-				 * setUser で Context に保存する。
-				 */
 				if (user === null) {
 					const userResponse = await fetchWithAuth({
 						url: "http://localhost:8080/api/users/me",

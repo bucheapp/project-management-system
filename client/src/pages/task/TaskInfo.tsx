@@ -133,9 +133,6 @@ const TaskInfo = () => {
 
 		let nowAccessToken = accessToken;
 
-		/**
-		 * アクセストークンがない場合は取得する
-		 */
 		if (nowAccessToken === null) {
 			nowAccessToken = await getAccessToken(
 				accessToken,
@@ -150,11 +147,6 @@ const TaskInfo = () => {
 		}
 
 		try {
-			/**
-			 * user がまだ取得できていない場合は、
-			 * /api/users/me から現在ログインしている
-			 * ユーザー情報を取得する
-			 */
 			if (user === null) {
 				const userResponse =
 					await fetchWithAuth({
@@ -187,9 +179,6 @@ const TaskInfo = () => {
 				setUser(currentUser);
 			}
 
-			/**
-			 * タスクを取得
-			 */
 			const response = await fetchWithAuth({
 				url:
 					`http://localhost:8080/api/projects/` +
@@ -278,10 +267,6 @@ const TaskInfo = () => {
 		}
 
 		let nowAccessToken = accessToken;
-
-		/**
-		 * アクセストークンがない場合は取得する
-		 */
 		if (nowAccessToken === null) {
 			nowAccessToken = await getAccessToken(
 				accessToken,

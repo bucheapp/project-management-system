@@ -226,6 +226,7 @@ const ProjectEdit = () => {
 				}
 
 				setTitle(targetProject.title);
+
 				setDescription(
 					targetProject.description ?? ""
 				);
@@ -430,6 +431,16 @@ const ProjectEdit = () => {
 		);
 	};
 
+	const handleDelete = () => {
+		if (!projectDisplayId) {
+			return;
+		}
+
+		navigate(
+			`/projects/${projectDisplayId}/delete`
+		);
+	};
+
 	if (loading) {
 		return (
 			<div className={styles.container}>
@@ -448,217 +459,229 @@ const ProjectEdit = () => {
 					user?.iconUrl || ""
 				)}
 			/>
-			<div className={styles.formCard}>
-				<h1 className={styles.title}>
-					プロジェクトを編集
-				</h1>
 
-				{error && (
-					<div className={styles.error}>
-						{error}
-					</div>
-				)}
+			<div className={styles.content}>
+				<div className={styles.formCard}>
+					<h1 className={styles.title}>
+						プロジェクトを編集
+					</h1>
 
-				<form
-					className={styles.form}
-					onSubmit={handleSubmit}
-				>
-					<div className={styles.field}>
-						<label
-							className={styles.label}
-							htmlFor="title"
-						>
-							タイトル
-						</label>
+					{error && (
+						<div className={styles.error}>
+							{error}
+						</div>
+					)}
 
-						<input
-							id="title"
-							type="text"
-							className={styles.input}
-							value={title}
-							onChange={(event) =>
-								setTitle(
-									event.target.value
-								)
-							}
-							required
-							disabled={saving}
-						/>
-					</div>
+					<form
+						className={styles.form}
+						onSubmit={handleSubmit}
+					>
+						<div className={styles.field}>
+							<label
+								className={styles.label}
+								htmlFor="title"
+							>
+								タイトル
+							</label>
 
-					<div className={styles.field}>
-						<label
-							className={styles.label}
-							htmlFor="description"
-						>
-							説明
-						</label>
-
-						<textarea
-							id="description"
-							className={styles.textarea}
-							value={description}
-							onChange={(event) =>
-								setDescription(
-									event.target.value
-								)
-							}
-							disabled={saving}
-						/>
-					</div>
-
-					<div className={styles.field}>
-						<label
-							className={styles.label}
-							htmlFor="startDate"
-						>
-							開始日時
-						</label>
-
-						<input
-							id="startDate"
-							type="datetime-local"
-							className={styles.input}
-							value={startDate}
-							onChange={(event) =>
-								setStartDate(
-									event.target.value
-								)
-							}
-							disabled={
-								noStartDate ||
-								saving
-							}
-						/>
-
-						<label
-							className={
-								styles.checkboxLabel
-							}
-						>
 							<input
-								type="checkbox"
-								checked={noStartDate}
-								onChange={(event) => {
-									const checked =
-										event.target
-											.checked;
-
-									setNoStartDate(
-										checked
-									);
-
-									if (checked) {
-										setStartDate(
-											""
-										);
-									}
-								}}
-								disabled={saving}
-							/>
-							指定しない
-						</label>
-					</div>
-
-					<div className={styles.field}>
-						<label
-							className={styles.label}
-							htmlFor="endDate"
-						>
-							終了日時
-						</label>
-
-						<input
-							id="endDate"
-							type="datetime-local"
-							className={styles.input}
-							value={endDate}
-							onChange={(event) =>
-								setEndDate(
-									event.target.value
-								)
-							}
-							disabled={
-								noEndDate ||
-								saving
-							}
-						/>
-
-						<label
-							className={
-								styles.checkboxLabel
-							}
-						>
-							<input
-								type="checkbox"
-								checked={noEndDate}
-								onChange={(event) => {
-									const checked =
-										event.target
-											.checked;
-
-									setNoEndDate(
-										checked
-									);
-
-									if (checked) {
-										setEndDate(
-											""
-										);
-									}
-								}}
-								disabled={saving}
-							/>
-							指定しない
-						</label>
-					</div>
-
-					<div className={styles.field}>
-						<label
-							className={
-								styles.checkboxLabel
-							}
-						>
-							<input
-								type="checkbox"
-								checked={isArchive}
+								id="title"
+								type="text"
+								className={styles.input}
+								value={title}
 								onChange={(event) =>
-									setIsArchive(
-										event.target
-											.checked
+									setTitle(
+										event.target.value
+									)
+								}
+								required
+								disabled={saving}
+							/>
+						</div>
+
+						<div className={styles.field}>
+							<label
+								className={styles.label}
+								htmlFor="description"
+							>
+								説明
+							</label>
+
+							<textarea
+								id="description"
+								className={styles.textarea}
+								value={description}
+								onChange={(event) =>
+									setDescription(
+										event.target.value
 									)
 								}
 								disabled={saving}
 							/>
-							アーカイブする
-						</label>
-					</div>
+						</div>
 
-					<div className={styles.buttons}>
-						<button
-							type="button"
-							className={
-								styles.cancelButton
-							}
-							onClick={handleCancel}
-							disabled={saving}
-						>
-							キャンセル
-						</button>
+						<div className={styles.field}>
+							<label
+								className={styles.label}
+								htmlFor="startDate"
+							>
+								開始日時
+							</label>
 
-						<button
-							type="submit"
-							className={
-								styles.updateButton
-							}
-							disabled={saving}
-						>
-							{saving
-								? "更新中..."
-								: "更新"}
-						</button>
-					</div>
-				</form>
+							<input
+								id="startDate"
+								type="datetime-local"
+								className={styles.input}
+								value={startDate}
+								onChange={(event) =>
+									setStartDate(
+										event.target.value
+									)
+								}
+								disabled={
+									noStartDate ||
+									saving
+								}
+							/>
+
+							<label
+								className={
+									styles.checkboxLabel
+								}
+							>
+								<input
+									type="checkbox"
+									checked={noStartDate}
+									onChange={(event) => {
+										const checked =
+											event.target
+												.checked;
+
+										setNoStartDate(
+											checked
+										);
+
+										if (checked) {
+											setStartDate(
+												""
+											);
+										}
+									}}
+									disabled={saving}
+								/>
+								指定しない
+							</label>
+						</div>
+
+						<div className={styles.field}>
+							<label
+								className={styles.label}
+								htmlFor="endDate"
+							>
+								終了日時
+							</label>
+
+							<input
+								id="endDate"
+								type="datetime-local"
+								className={styles.input}
+								value={endDate}
+								onChange={(event) =>
+									setEndDate(
+										event.target.value
+									)
+								}
+								disabled={
+									noEndDate ||
+									saving
+								}
+							/>
+
+							<label
+								className={
+									styles.checkboxLabel
+								}
+							>
+								<input
+									type="checkbox"
+									checked={noEndDate}
+									onChange={(event) => {
+										const checked =
+											event.target
+												.checked;
+
+										setNoEndDate(
+											checked
+										);
+
+										if (checked) {
+											setEndDate(
+												""
+											);
+										}
+									}}
+									disabled={saving}
+								/>
+								指定しない
+							</label>
+						</div>
+
+						<div className={styles.field}>
+							<label
+								className={
+									styles.checkboxLabel
+								}
+							>
+								<input
+									type="checkbox"
+									checked={isArchive}
+									onChange={(event) =>
+										setIsArchive(
+											event.target
+												.checked
+										)
+									}
+									disabled={saving}
+								/>
+								アーカイブする
+							</label>
+						</div>
+
+						<div className={styles.buttons}>
+							<button
+								type="button"
+								className={
+									styles.cancelButton
+								}
+								onClick={handleCancel}
+								disabled={saving}
+							>
+								キャンセル
+							</button>
+
+							<button
+								type="submit"
+								className={
+									styles.updateButton
+								}
+								disabled={saving}
+							>
+								{saving
+									? "更新中..."
+									: "更新"}
+							</button>
+						</div>
+					</form>
+				</div>
+
+				<button
+					type="button"
+					className={styles.deleteButton}
+					onClick={handleDelete}
+					disabled={saving}
+				>
+					プロジェクトを削除
+				</button>
 			</div>
 		</div>
 	);

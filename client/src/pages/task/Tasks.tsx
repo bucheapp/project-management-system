@@ -154,9 +154,6 @@ const Tasks = () => {
 			? progressParam
 			: "TODO";
 
-	/**
-	 * URLパラメータが不足している場合はデフォルト値を設定
-	 */
 	useEffect(() => {
 		const hasAllParams =
 			pageParam !== null &&
@@ -188,12 +185,6 @@ const Tasks = () => {
 		setSearchParams,
 	]);
 
-	/**
-	 * タスクを取得
-	 *
-	 * user がまだ取得されていない場合は、
-	 * /api/users/me からユーザー情報を取得して setUser する。
-	 */
 	useEffect(() => {
 		const loadTasks = async () => {
 			if (!projectDisplayId) {
@@ -207,9 +198,6 @@ const Tasks = () => {
 
 			let nowAccessToken = accessToken;
 
-			/**
-			 * アクセストークンがない場合は取得する
-			 */
 			if (nowAccessToken === null) {
 				nowAccessToken = await getAccessToken(
 					accessToken,
@@ -224,10 +212,6 @@ const Tasks = () => {
 			}
 
 			try {
-				/**
-				 * user が null の場合は /api/users/me から
-				 * 現在ログインしているユーザー情報を取得する
-				 */
 				if (user === null) {
 					const userResponse = await fetchWithAuth({
 						url: "http://localhost:8080/api/users/me",
@@ -256,9 +240,6 @@ const Tasks = () => {
 					setUser(currentUser);
 				}
 
-				/**
-				 * タスクを取得
-				 */
 				const response = await fetchWithAuth({
 					url:
 						`http://localhost:8080/api/projects/${projectDisplayId}/tasks` +
