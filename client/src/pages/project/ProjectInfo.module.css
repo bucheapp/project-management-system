@@ -143,6 +143,33 @@
     word-break: break-word;
 }
 
+.editSection {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #eeeeee;
+}
+
+.editButton {
+    width: 100%;
+    height: 44px;
+    border: none;
+    border-radius: 6px;
+    background-color: #333333;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.editButton:hover {
+    background-color: #222222;
+}
+
+.editButton:active {
+    background-color: #111111;
+}
+
 .message {
     width: 100%;
     max-width: 700px;

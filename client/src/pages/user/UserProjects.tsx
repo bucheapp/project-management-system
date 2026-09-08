@@ -10,6 +10,7 @@ import { getErrorMessage } from "../../utils/errorMessage";
 
 import styles from "./UserProjects.module.css";
 import SideBar from "./SideBar";
+import { toResourceUrl } from "../../utils/resourceUrl";
 
 type UserResponse = {
     name: string;
@@ -280,12 +281,19 @@ const UserProject = () => {
 
             <div className={styles.container}>
                 <div className={styles.content}>
-                    <button
-                        className={styles.createButton}
-                        onClick={handleCreateProject}
-                    >
-                        プロジェクトを作成
-                    </button>
+                    <div className={styles.header}>
+                        <button
+                            className={styles.createButton}
+                            onClick={handleCreateProject}
+                        >
+                            プロジェクトを作成
+                        </button>
+
+                        <h1 className={styles.title}>
+                            プロジェクト
+                        </h1>
+                    </div>
+
 
                     {projects.length === 0 ? (
                         <div className={styles.empty}>
@@ -340,10 +348,10 @@ const UserProject = () => {
                                             >
                                                 <img
                                                     src={
-                                                        project
+                                                        toResourceUrl("public/icons/",project
                                                             .owner
                                                             .user
-                                                            .iconUrl
+                                                            .iconUrl)
                                                     }
                                                     alt={
                                                         project

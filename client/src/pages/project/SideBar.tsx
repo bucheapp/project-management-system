@@ -22,7 +22,7 @@ const SideBar = ({
         if (!projectDisplayId) return;
 
         navigate(
-            `/projects/${projectDisplayId}/info`
+            `/projects/${projectDisplayId}`
         );
     };
 

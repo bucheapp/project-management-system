@@ -32,7 +32,7 @@ public class Project {
 	@NotNull
 	private String displayId;
 
-	@Column(unique=true)
+	@Column
 	@NotBlank
 	private String title;
 	

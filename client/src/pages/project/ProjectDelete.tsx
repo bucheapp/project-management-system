@@ -304,7 +304,7 @@ const ProjectDelete = () => {
 
 			setProject(null);
 
-			navigate("/projects");
+			navigate("/users/me/projects");
 		} catch {
 			setError(
 				"プロジェクトの削除に失敗しました。"

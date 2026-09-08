@@ -20,9 +20,29 @@
     max-width: 1000px;
 }
 
+.header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    margin-bottom: 24px;
+}
+
+.title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    color: #222222;
+    text-align: center;
+}
+
 .createButton {
-    display: block;
-    margin: 0 0 20px;
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+
     padding: 10px 18px;
     border: none;
     border-radius: 8px;
@@ -42,7 +62,7 @@
 
 .createButton:active {
     background-color: #1e40af;
-    transform: translateY(1px);
+    transform: translateY(calc(-50% + 1px));
 }
 
 .projectList {
@@ -211,6 +231,26 @@
         padding: 20px 12px;
     }
 
+    .header {
+        min-height: 40px;
+    }
+
+    .title {
+        font-size: 22px;
+    }
+
+    .createButton {
+        position: static;
+        transform: none;
+        width: auto;
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+
+    .createButton:active {
+        transform: translateY(1px);
+    }
+
     .projectList {
         grid-template-columns: 1fr;
         gap: 16px;
@@ -218,9 +258,5 @@
 
     .project {
         padding: 20px;
-    }
-
-    .createButton {
-        width: 100%;
     }
 }

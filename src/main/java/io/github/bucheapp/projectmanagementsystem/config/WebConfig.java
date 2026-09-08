@@ -9,10 +9,15 @@ public class WebConfig implements WebMvcConfigurer {
 
 	@Override
 	public void addResourceHandlers(ResourceHandlerRegistry registry) {
-		registry.addResourceHandler("/resource/public/icons/**")
+		registry.addResourceHandler("/resource/public/**")
 		.addResourceLocations(
-			"file:app/resource/public/icons/",
-			"file:resource/public/icons/"
+			"file:app/resource/public/",
+			"file:resource/public/"
+		);
+		registry.addResourceHandler("/resource/private/**")
+		.addResourceLocations(
+			"file:app/resource/private/",
+			"file:resource/private/"
 		);
 	}
 }

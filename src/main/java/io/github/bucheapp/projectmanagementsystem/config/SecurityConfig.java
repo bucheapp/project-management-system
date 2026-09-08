@@ -52,7 +52,7 @@ public class SecurityConfig {
 			)
 			.authorizeHttpRequests(auth -> auth
 				.requestMatchers(
-					"/resource/public/icons/**",
+					"/resource/public/**",
 					"/swagger-ui/**",
 					"/api/auth/**",
 					"/v3/api-docs/**"

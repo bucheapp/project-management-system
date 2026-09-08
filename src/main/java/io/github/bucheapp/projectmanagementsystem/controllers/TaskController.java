@@ -32,7 +32,9 @@ public class TaskController {
 
 	@GetMapping
 	public ResponseEntity<TaskResponses> getAll(
-			@PathVariable String projectDisplayId) {
+			@PathVariable String projectDisplayId
+			
+			) {
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 		long userId = (Long) authentication.getPrincipal();
 

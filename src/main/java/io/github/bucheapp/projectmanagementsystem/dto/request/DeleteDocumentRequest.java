@@ -6,5 +6,5 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class DeleteDocumentRequest {
-	String documentPath;
+	String url;
 }

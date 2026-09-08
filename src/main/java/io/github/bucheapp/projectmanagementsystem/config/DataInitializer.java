@@ -223,8 +223,8 @@ public class DataInitializer implements CommandLineRunner {
 		ProjectPermission viewDocumentProjectPermission =
 				createProjectPermissionIfNotExists("VIEW_DOCUMENT");
 
-		ProjectPermission editDocumentProjectPermission =
-				createProjectPermissionIfNotExists("EDIT_DOCUMENT");
+		ProjectPermission createDocumentProjectPermission =
+				createProjectPermissionIfNotExists("CREATE_DOCUMENT");
 
 		ProjectPermission deleteDocumentProjectPermission =
 				createProjectPermissionIfNotExists("DELETE_DOCUMENT");
@@ -300,7 +300,7 @@ public class DataInitializer implements CommandLineRunner {
 
 
 		superAdminProjectRole.getProjectPermissions().add(viewDocumentProjectPermission);
-		superAdminProjectRole.getProjectPermissions().add(editDocumentProjectPermission);
+		superAdminProjectRole.getProjectPermissions().add(createDocumentProjectPermission);
 		superAdminProjectRole.getProjectPermissions().add(deleteDocumentProjectPermission);
 
 
@@ -368,7 +368,7 @@ public class DataInitializer implements CommandLineRunner {
 
 
 		adminProjectRole.getProjectPermissions().add(viewDocumentProjectPermission);
-		adminProjectRole.getProjectPermissions().add(editDocumentProjectPermission);
+		adminProjectRole.getProjectPermissions().add(createDocumentProjectPermission);
 		adminProjectRole.getProjectPermissions().add(deleteDocumentProjectPermission);
 
 

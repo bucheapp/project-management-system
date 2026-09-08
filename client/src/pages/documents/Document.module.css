@@ -1,0 +1,352 @@
+.page {
+    display: flex;
+    width: 100%;
+    min-height: 100vh;
+    background-color: #f8f8f8;
+}
+
+.content {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    padding: 40px 20px;
+    box-sizing: border-box;
+}
+
+.header {
+    position: relative;
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto 24px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 42px;
+}
+
+.title {
+    margin: 0;
+
+    font-size: 24px;
+    font-weight: 700;
+    color: #222222;
+
+    text-align: center;
+}
+
+.uploadArea {
+    position: absolute;
+    left: 0;
+    top: 50%;
+
+    display: flex;
+    align-items: center;
+
+    transform: translateY(-50%);
+}
+
+.fileInput {
+    display: none;
+}
+
+.uploadButton {
+    display: block;
+
+    padding: 10px 18px;
+
+    border: none;
+    border-radius: 8px;
+
+    background-color: #2563eb;
+    color: #ffffff;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        transform 0.1s ease;
+}
+
+.uploadButton:hover:not(:disabled) {
+    background-color: #1d4ed8;
+}
+
+.uploadButton:active:not(:disabled) {
+    background-color: #1e40af;
+    transform: translateY(1px);
+}
+
+.uploadButton:disabled {
+    background-color: #2563eb;
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.documentList {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.document {
+    position: relative;
+
+    min-width: 0;
+    min-height: 150px;
+    padding: 24px;
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    background-color: #ffffff;
+    border: 1px solid #eeeeee;
+    border-radius: 12px;
+
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.document:hover {
+    transform: translateY(-3px);
+    border-color: #dddddd;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.documentIcon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 56px;
+    height: 56px;
+    margin-bottom: 16px;
+
+    border-radius: 12px;
+    background-color: #f3f4f6;
+
+    font-size: 28px;
+}
+
+.documentInfo {
+    width: 100%;
+    min-width: 0;
+    text-align: center;
+}
+
+.documentPath {
+    display: block;
+
+    width: 100%;
+    min-width: 0;
+
+    font-size: 14px;
+    line-height: 1.5;
+    color: #333333;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.deleteButton {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 30px;
+    height: 30px;
+
+    padding: 0;
+
+    border: none;
+    border-radius: 6px;
+
+    background-color: transparent;
+    color: #999999;
+
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.deleteButton:hover:not(:disabled) {
+    background-color: #fee2e2;
+    color: #dc2626;
+}
+
+.deleteButton:active:not(:disabled) {
+    background-color: #fecaca;
+}
+
+.deleteButton:disabled {
+    color: #cccccc;
+    cursor: not-allowed;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    gap: 16px;
+    margin: 28px auto 0;
+
+    width: 100%;
+    max-width: 1000px;
+}
+
+.pageButton {
+    padding: 8px 18px;
+
+    border: 1px solid #dddddd;
+    border-radius: 6px;
+
+    background-color: #ffffff;
+    color: #333333;
+
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.pageButton:hover:not(:disabled) {
+    background-color: #f5f5f5;
+}
+
+.pageButton:disabled {
+    color: #bbbbbb;
+    background-color: #f5f5f5;
+    cursor: not-allowed;
+}
+
+.pageNumber {
+    min-width: 24px;
+
+    text-align: center;
+
+    font-size: 14px;
+    color: #555555;
+}
+
+.message {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+
+    color: #666666;
+    font-size: 15px;
+}
+
+.empty {
+    width: 100%;
+    max-width: 1000px;
+    margin: 40px auto 0;
+
+    color: #666666;
+    font-size: 15px;
+}
+
+.error {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+
+    color: #d32f2f;
+    font-size: 15px;
+    text-align: center;
+}
+
+.errorMessage {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto 20px;
+
+    color: #d32f2f;
+    font-size: 14px;
+}
+
+@media (max-width: 800px) {
+    .content {
+        padding: 30px 16px;
+    }
+
+    .header {
+        align-items: center;
+    }
+
+    .documentList {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .content {
+        padding: 20px 12px;
+    }
+
+    .header {
+        min-height: 40px;
+    }
+
+    .title {
+        font-size: 21px;
+    }
+
+    .uploadArea {
+        position: static;
+        transform: none;
+    }
+
+    .header {
+        justify-content: flex-start;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .uploadButton {
+        padding: 8px 14px;
+        font-size: 13px;
+    }
+
+    .documentList {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .document {
+        min-height: 130px;
+        padding: 20px;
+    }
+
+    .pagination {
+        gap: 12px;
+    }
+
+    .pageButton {
+        padding: 8px 14px;
+    }
+}

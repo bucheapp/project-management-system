@@ -10,6 +10,7 @@ import { getErrorMessage } from "../../utils/errorMessage";
 
 import styles from "./UserProfile.module.css";
 import SideBar from "./SideBar";
+import { toResourceUrl } from "../../utils/resourceUrl";
 
 type UserResponse = {
     name: string;
@@ -220,7 +221,7 @@ const UserProfile = () => {
                     <div className={styles.header}>
                         <img
                             className={styles.icon}
-                            src={profileUser.iconUrl}
+                            src={toResourceUrl("public/icons/",profileUser.iconUrl)}
                             alt={`${profileUser.displayName}のアイコン`}
                         />
 

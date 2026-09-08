@@ -30,6 +30,10 @@ public class Document {
 	@NotBlank
 	private String url;
 	
+	@Column
+	@NotBlank
+	private String filename;
+	
 	@ManyToOne
 	@JoinColumn(name = "creator_id", nullable = false)
 	private Member creator;

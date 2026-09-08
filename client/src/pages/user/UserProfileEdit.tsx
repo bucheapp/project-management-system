@@ -9,6 +9,7 @@ import { fetchWithAuth } from "../../utils/fetchWithAuth";
 import { getErrorMessage } from "../../utils/errorMessage";
 
 import styles from "./UserProfileEdit.module.css";
+import { toResourceUrl } from "../../utils/resourceUrl";
 
 type UserResponse = {
     name: string;
@@ -43,7 +44,9 @@ const UserProfileEdit = () => {
             if (user) {
                 setName(user.name);
                 setDisplayName(user.displayName);
-                setIconPreview(user.iconUrl);
+                setIconPreview(
+                    toResourceUrl("public/icons/", user.iconUrl)
+                );
                 setLoading(false);
                 return;
             }
@@ -242,8 +245,7 @@ const UserProfileEdit = () => {
                             className={styles.icon}
                             src={
                                 iconPreview ||
-                                user?.iconUrl ||
-                                ""
+                                toResourceUrl("public/icons/", user?.iconUrl || "")
                             }
                             alt="プロフィールアイコン"
                         />

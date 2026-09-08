@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 import {
     useProject,
@@ -13,6 +13,7 @@ import { getErrorMessage } from "../../utils/errorMessage";
 
 import styles from "./ProjectInfo.module.css";
 import SideBar from "./SideBar";
+import { toResourceUrl } from "../../utils/resourceUrl";
 
 type ProjectInfoResponse = {
     totalTaskCount: number;
@@ -26,6 +27,8 @@ type ErrorResponse = {
 };
 
 const ProjectInfo = () => {
+    const navigate = useNavigate();
+
     const { projectDisplayId } = useParams<{
         projectDisplayId: string;
     }>();
@@ -165,6 +168,14 @@ const ProjectInfo = () => {
         setProject,
     ]);
 
+    const handleEdit = () => {
+        if (!projectDisplayId) {
+            return;
+        }
+
+        navigate(`/projects/${projectDisplayId}/edit`);
+    };
+
     if (loading) {
         return (
             <div className={styles.page}>
@@ -291,10 +302,10 @@ const ProjectInfo = () => {
                         <div className={styles.ownerUser}>
                             <img
                                 className={styles.ownerIcon}
-                                src={
-                                    currentProject.owner.user
-                                        .iconUrl
-                                }
+                                src={toResourceUrl(
+                                    "public/icons/",
+                                    currentProject.owner.user.iconUrl
+                                )}
                                 alt={`${currentProject.owner.user.displayName}のアイコン`}
                             />
 
@@ -315,9 +326,24 @@ const ProjectInfo = () => {
                                         styles.ownerDisplayId
                                     }
                                 >
+                                    @
+                                    {
+                                        currentProject.owner.user
+                                            .displayId
+                                    }
                                 </span>
                             </div>
                         </div>
+                    </div>
+
+                    <div className={styles.editSection}>
+                        <button
+                            type="button"
+                            className={styles.editButton}
+                            onClick={handleEdit}
+                        >
+                            プロジェクトを編集
+                        </button>
                     </div>
                 </div>
             </main>

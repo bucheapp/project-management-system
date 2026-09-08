@@ -676,11 +676,6 @@ const TaskEdit = () => {
                 title,
                 content,
 
-                /*
-                 * 現時点ではメンバー変更用の
-                 * API・UIが提示されていないため、
-                 * 現在のassigneeMembersをそのまま送る。
-                 */
                 assigneeMembers:
                     taskData?.assigneeMembers ?? [],
 

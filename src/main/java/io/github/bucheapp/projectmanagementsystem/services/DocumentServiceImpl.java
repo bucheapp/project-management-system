@@ -1,14 +1,17 @@
 package io.github.bucheapp.projectmanagementsystem.services;
 
 import java.time.Instant;
-import java.util.HashSet;
-import java.util.Set;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import io.github.bucheapp.projectmanagementsystem.dto.request.DeleteDocumentRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.DocumentRequest;
+import io.github.bucheapp.projectmanagementsystem.dto.request.SearchRequest;
 import io.github.bucheapp.projectmanagementsystem.exception.ApiException;
 import io.github.bucheapp.projectmanagementsystem.models.Document;
 import io.github.bucheapp.projectmanagementsystem.models.Member;
@@ -47,10 +50,20 @@ public class DocumentServiceImpl implements DocumentService {
 	}
 	
 	@Override
-	public Set<String> getAll(long userId,String projectDisplayId) {
+	public Page<Document> getAll(long userId,String projectDisplayId,SearchRequest searchRequest) {
 		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_NOT_FOUND", "Project not found"));
-		Set<Document> documents = documentRepository.findByProjectAndDeletedAtIsNull(project);
+		
+		Pageable pageable = PageRequest.of(
+				searchRequest.getPage(),
+				searchRequest.getSize(),
+				Sort.by(
+					searchRequest.getDirection(),
+					searchRequest.getSortBy()
+				)
+			);
+		
+		Page<Document> documents = documentRepository.findByProjectAndDeletedAtIsNull(project,pageable);
 		
 		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found"));
@@ -68,17 +81,11 @@ public class DocumentServiceImpl implements DocumentService {
 				);
 		}
 		
-		Set<String> paths = new HashSet<>();
-		
-		for(Document document : documents) {
-			paths.add(document.getUrl());
-		}
-		
-		return paths;
+		return documents;
 	}
 
 	@Override
-	public String create(long userId, String projectDisplayId,DocumentRequest documentRequest) {
+	public Document create(long userId, String projectDisplayId,DocumentRequest documentRequest) {
 		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_NOT_FOUND", "Project not found"));
 		
@@ -110,11 +117,11 @@ public class DocumentServiceImpl implements DocumentService {
 		Document document = new Document();
 		document.setCreatedAt(Instant.now());
 		document.setProject(project);
+		document.setCreator(member);
 		document.setUrl(url);
+		document.setFilename(documentRequest.getDocumentFile().getOriginalFilename());
 		
-		documentRepository.save(document);
-		
-		return url;
+		return documentRepository.save(document);
 	}
 
 	@Override
@@ -146,7 +153,7 @@ public class DocumentServiceImpl implements DocumentService {
 				);
 		}
 		
-		Document document = documentRepository.findByUrlAndDeletedAtIsNull(deleteDocumentRequest.getDocumentPath())
+		Document document = documentRepository.findByUrlAndDeletedAtIsNull(deleteDocumentRequest.getUrl())
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "DOCUMENT_NOT_FOUND", "Document not found"));
 		
 		document.setDeletedAt(Instant.now());
