@@ -121,9 +121,6 @@ const EventInfo = () => {
 		}
 
 		try {
-			/**
-			 * 現在のユーザーを取得
-			 */
 			if (user === null) {
 				const userResponse =
 					await fetchWithAuth({
@@ -156,9 +153,6 @@ const EventInfo = () => {
 				setUser(currentUser);
 			}
 
-			/**
-			 * イベントを取得
-			 */
 			const eventResponse =
 				await fetchWithAuth({
 					url:
@@ -191,9 +185,6 @@ const EventInfo = () => {
 
 			setEvent(eventData);
 
-			/**
-			 * サーバーの現在時刻を取得
-			 */
 			const timeResponse =
 				await fetchWithAuth({
 					url: "http://localhost:8080/api/time/current",
@@ -233,9 +224,6 @@ const EventInfo = () => {
 		setAccessToken,
 	]);
 
-	/**
-	 * 現在時刻を基準にイベントが終了しているか判定
-	 */
 	const isEventEnded = () => {
 		if (
 			event === null ||

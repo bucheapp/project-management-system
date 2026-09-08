@@ -13,8 +13,8 @@ import { fetchWithAuth } from "../../utils/fetchWithAuth";
 import { getErrorMessage } from "../../utils/errorMessage";
 
 import styles from "./ProjectDelete.module.css";
-import { toResourceUrl } from "../../utils/resourceUrl";
 import UserIcon from "../user/UserIcon";
+import { toResourceUrl } from "../../utils/resourceUrl";
 
 type UserResponse = {
 	name: string;
@@ -56,20 +56,29 @@ const ProjectDelete = () => {
 	}>();
 
 	const { user, setUser } = useUser();
-	const { accessToken, setAccessToken } = useAccessToken();
+	const { accessToken, setAccessToken } =
+		useAccessToken();
+
 	const { project, setProject } = useProject();
 
-	const [targetProject, setTargetProject] =
+	const [projectData, setProjectData] =
 		useState<Project | null>(null);
 
-	const [loading, setLoading] = useState(true);
-	const [deleting, setDeleting] = useState(false);
-	const [error, setError] = useState<string | null>(null);
+	const [loading, setLoading] =
+		useState(true);
+
+	const [deleting, setDeleting] =
+		useState(false);
+
+	const [error, setError] =
+		useState<string | null>(null);
 
 	useEffect(() => {
 		const loadProject = async () => {
 			if (!projectDisplayId) {
-				setError("プロジェクトが指定されていません。");
+				setError(
+					"プロジェクトが指定されていません。"
+				);
 				setLoading(false);
 				return;
 			}
@@ -80,36 +89,41 @@ const ProjectDelete = () => {
 			try {
 				let nowAccessToken = accessToken;
 
-				if (!user) {
-					nowAccessToken = await getAccessToken(
-						accessToken,
-						setAccessToken
-					);
+				if (user === null) {
+					nowAccessToken =
+						await getAccessToken(
+							accessToken,
+							setAccessToken
+						);
 
 					if (nowAccessToken === null) {
-						setError("ログインしていません。");
-						setLoading(false);
+						setError(
+							"ログインしていません。"
+						);
 						return;
 					}
 
-					const userResponse = await fetchWithAuth({
-						url: "http://localhost:8080/api/users/me",
-						method: "GET",
-						headers: {
-							"Content-Type": "application/json",
-						},
-						nowAccessToken,
-						setAccessToken,
-					});
+					const userResponse =
+						await fetchWithAuth({
+							url: "http://localhost:8080/api/users/me",
+							method: "GET",
+							headers: {
+								"Content-Type":
+									"application/json",
+							},
+							nowAccessToken,
+							setAccessToken,
+						});
 
 					if (!userResponse.ok) {
 						const errorResponse: ErrorResponse =
 							await userResponse.json();
 
 						setError(
-							getErrorMessage(errorResponse.code)
+							getErrorMessage(
+								errorResponse.code
+							)
 						);
-						setLoading(false);
 						return;
 					}
 
@@ -119,87 +133,121 @@ const ProjectDelete = () => {
 					setUser(userData);
 				}
 
-				if (!nowAccessToken) {
-					nowAccessToken = await getAccessToken(
-						accessToken,
-						setAccessToken
-					);
+				if (nowAccessToken === null) {
+					nowAccessToken =
+						await getAccessToken(
+							accessToken,
+							setAccessToken
+						);
 
 					if (nowAccessToken === null) {
-						setError("ログインしていません。");
-						setLoading(false);
+						setError(
+							"ログインしていません。"
+						);
 						return;
 					}
 				}
 
+				/*
+				 * ProjectContext に対象プロジェクトが
+				 * 存在する場合はAPIから再取得しない
+				 */
 				if (
 					project !== null &&
-					project.displayId === projectDisplayId
+					project.displayId ===
+						projectDisplayId
 				) {
-					setTargetProject(project);
-					setLoading(false);
+					setProjectData(project);
 					return;
 				}
 
-				const projectResponse = await fetchWithAuth({
-					url: `http://localhost:8080/api/projects/${projectDisplayId}`,
-					method: "GET",
-					headers: {
-						"Content-Type": "application/json",
-					},
-					nowAccessToken,
-					setAccessToken,
-				});
+				/*
+				 * プロジェクト取得
+				 */
+				const projectResponse =
+					await fetchWithAuth({
+						url: `http://localhost:8080/api/projects/${projectDisplayId}`,
+						method: "GET",
+						headers: {
+							"Content-Type":
+								"application/json",
+						},
+						nowAccessToken,
+						setAccessToken,
+					});
 
 				if (!projectResponse.ok) {
 					const errorResponse: ErrorResponse =
 						await projectResponse.json();
 
 					setError(
-						getErrorMessage(errorResponse.code)
+						getErrorMessage(
+							errorResponse.code
+						)
 					);
-					setLoading(false);
 					return;
 				}
 
-				const projectData: ApiProjectResponse =
+				const projectResponseData: ApiProjectResponse =
 					await projectResponse.json();
 
-				const targetProjectData: Project = {
-					...projectData,
+				const targetProject: Project = {
+					...projectResponseData,
+
 					startDate:
-						projectData.startDate ?? "",
+						projectResponseData.startDate ??
+						"",
+
 					endDate:
-						projectData.endDate ?? "",
+						projectResponseData.endDate ??
+						"",
+
 					createdAt:
-						projectData.createdAt,
+						projectResponseData.createdAt,
+
 					updatedAt:
-						projectData.updatedAt ?? "",
+						projectResponseData.updatedAt ??
+						"",
+
 					archivedAt:
-						projectData.archivedAt ?? "",
+						projectResponseData.archivedAt ??
+						"",
+
 					deletedAt:
-						projectData.deletedAt ?? "",
+						projectResponseData.deletedAt ??
+						"",
+
 					creator: {
-						...projectData.creator,
+						...projectResponseData.creator,
+
 						projectPermissions:
 							new Set(
-								projectData.creator
+								projectResponseData
+									.creator
 									.projectPermissions
 							),
 					},
+
 					owner: {
-						...projectData.owner,
+						...projectResponseData.owner,
+
 						projectPermissions:
 							new Set(
-								projectData.owner
+								projectResponseData
+									.owner
 									.projectPermissions
 							),
 					},
 				};
 
-				setProject(targetProjectData);
-				setTargetProject(targetProjectData);
-			} catch {
+				setProject(targetProject);
+				setProjectData(targetProject);
+			} catch (error) {
+				console.error(
+					"ProjectDelete loadProject error:",
+					error
+				);
+
 				setError(
 					"プロジェクトの取得に失敗しました。"
 				);
@@ -221,7 +269,9 @@ const ProjectDelete = () => {
 
 	const handleDelete = async () => {
 		if (!projectDisplayId) {
-			setError("プロジェクトが指定されていません。");
+			setError(
+				"プロジェクトが指定されていません。"
+			);
 			return;
 		}
 
@@ -231,36 +281,41 @@ const ProjectDelete = () => {
 		try {
 			let nowAccessToken = accessToken;
 
-			if (!user) {
-				nowAccessToken = await getAccessToken(
-					accessToken,
-					setAccessToken
-				);
+			if (user === null) {
+				nowAccessToken =
+					await getAccessToken(
+						accessToken,
+						setAccessToken
+					);
 
 				if (nowAccessToken === null) {
-					setError("ログインしていません。");
-					setDeleting(false);
+					setError(
+						"ログインしていません。"
+					);
 					return;
 				}
 
-				const userResponse = await fetchWithAuth({
-					url: "http://localhost:8080/api/users/me",
-					method: "GET",
-					headers: {
-						"Content-Type": "application/json",
-					},
-					nowAccessToken,
-					setAccessToken,
-				});
+				const userResponse =
+					await fetchWithAuth({
+						url: "http://localhost:8080/api/users/me",
+						method: "GET",
+						headers: {
+							"Content-Type":
+								"application/json",
+						},
+						nowAccessToken,
+						setAccessToken,
+					});
 
 				if (!userResponse.ok) {
 					const errorResponse: ErrorResponse =
 						await userResponse.json();
 
 					setError(
-						getErrorMessage(errorResponse.code)
+						getErrorMessage(
+							errorResponse.code
+						)
 					);
-					setDeleting(false);
 					return;
 				}
 
@@ -270,44 +325,54 @@ const ProjectDelete = () => {
 				setUser(userData);
 			}
 
-			if (!nowAccessToken) {
-				nowAccessToken = await getAccessToken(
-					accessToken,
-					setAccessToken
-				);
+			if (nowAccessToken === null) {
+				nowAccessToken =
+					await getAccessToken(
+						accessToken,
+						setAccessToken
+					);
 
 				if (nowAccessToken === null) {
-					setError("ログインしていません。");
-					setDeleting(false);
+					setError(
+						"ログインしていません。"
+					);
 					return;
 				}
 			}
 
-			const response = await fetchWithAuth({
-				url: `http://localhost:8080/api/projects/${projectDisplayId}`,
-				method: "DELETE",
-				headers: {
-					"Content-Type": "application/json",
-				},
-				nowAccessToken,
-				setAccessToken,
-			});
+			const response =
+				await fetchWithAuth({
+					url: `http://localhost:8080/api/projects/${projectDisplayId}`,
+					method: "DELETE",
+					headers: {
+						"Content-Type":
+							"application/json",
+					},
+					nowAccessToken,
+					setAccessToken,
+				});
 
 			if (!response.ok) {
 				const errorResponse: ErrorResponse =
 					await response.json();
 
 				setError(
-					getErrorMessage(errorResponse.code)
+					getErrorMessage(
+						errorResponse.code
+					)
 				);
-				setDeleting(false);
 				return;
 			}
 
 			setProject(null);
 
 			navigate("/users/me/projects");
-		} catch {
+		} catch (error) {
+			console.error(
+				"ProjectDelete error:",
+				error
+			);
+
 			setError(
 				"プロジェクトの削除に失敗しました。"
 			);
@@ -330,7 +395,7 @@ const ProjectDelete = () => {
 	if (loading) {
 		return (
 			<div className={styles.container}>
-				<div className={styles.deleteCard}>
+				<div className={styles.formCard}>
 					<p>読み込み中...</p>
 				</div>
 			</div>
@@ -345,7 +410,8 @@ const ProjectDelete = () => {
 					user?.iconUrl || ""
 				)}
 			/>
-			<div className={styles.deleteCard}>
+
+			<div className={styles.formCard}>
 				<h1 className={styles.title}>
 					プロジェクトを削除
 				</h1>
@@ -356,18 +422,48 @@ const ProjectDelete = () => {
 					</div>
 				)}
 
-				{targetProject && (
-					<div className={styles.projectInfo}>
-						<p className={styles.projectTitle}>
-							{targetProject.title}
-						</p>
+				{projectData && (
+					<div className={styles.confirmArea}>
+						<div className={styles.projectInfo}>
+							<div className={styles.infoRow}>
+								<div
+									className={
+										styles.infoLabel
+									}
+								>
+									プロジェクト名
+								</div>
 
-						<p className={styles.message}>
-							このプロジェクトを削除しますか？
-						</p>
+								<div
+									className={
+										styles.infoValue
+									}
+								>
+									{projectData.title}
+								</div>
+							</div>
+
+							<div className={styles.infoRow}>
+								<div
+									className={
+										styles.infoLabel
+									}
+								>
+									プロジェクトdisplayId
+								</div>
+
+								<div
+									className={
+										styles.infoValue
+									}
+								>
+									{projectData.displayId}
+								</div>
+							</div>
+						</div>
 
 						<p className={styles.warning}>
-							この操作は取り消すことができません。
+							この操作は取り消すことができません
 						</p>
 					</div>
 				)}
@@ -375,7 +471,9 @@ const ProjectDelete = () => {
 				<div className={styles.buttons}>
 					<button
 						type="button"
-						className={styles.cancelButton}
+						className={
+							styles.cancelButton
+						}
 						onClick={handleCancel}
 						disabled={deleting}
 					>
@@ -384,16 +482,18 @@ const ProjectDelete = () => {
 
 					<button
 						type="button"
-						className={styles.deleteButton}
+						className={
+							styles.deleteButton
+						}
 						onClick={handleDelete}
 						disabled={
 							deleting ||
-							targetProject === null
+							projectData === null
 						}
 					>
 						{deleting
 							? "削除中..."
-							: "削除する"}
+							: "削除"}
 					</button>
 				</div>
 			</div>

@@ -17,8 +17,8 @@ import { fetchWithAuth } from "../../utils/fetchWithAuth";
 import { getErrorMessage } from "../../utils/errorMessage";
 
 import styles from "./TaskDelete.module.css";
-import { toResourceUrl } from "../../utils/resourceUrl";
 import UserIcon from "../user/UserIcon";
+import { toResourceUrl } from "../../utils/resourceUrl";
 
 type UserResponse = {
     name: string;
@@ -51,13 +51,17 @@ type ApiTaskResponse = {
     displayId: string;
     title: string;
     content: string;
+
     creator: ApiMemberResponse;
+
     assigneeMembers: {
         members: ApiMemberResponse[];
     };
+
     type: string;
     progress: string;
     priority: string;
+
     startDate: string | null;
     endDate: string | null;
     createdAt: string;
@@ -186,10 +190,13 @@ const TaskDelete = () => {
                     }
                 }
 
+                /*
+                 * プロジェクト取得
+                 */
                 if (
                     project !== null &&
                     project.displayId ===
-                    projectDisplayId
+                        projectDisplayId
                 ) {
                     setProjectData(project);
                 } else {
@@ -269,24 +276,26 @@ const TaskDelete = () => {
                         },
                     };
 
-                    setProject(
-                        targetProject
-                    );
-
-                    setProjectData(
-                        targetProject
-                    );
+                    setProject(targetProject);
+                    setProjectData(targetProject);
                 }
 
+                /*
+                 * TaskContext に対象タスクがある場合は
+                 * APIから再取得しない
+                 */
                 if (
                     task !== null &&
                     task.displayId ===
-                    taskDisplayId
+                        taskDisplayId
                 ) {
                     setTaskData(task);
                     return;
                 }
 
+                /*
+                 * タスク取得
+                 */
                 const taskResponse =
                     await fetchWithAuth({
                         url: `http://localhost:8080/api/projects/${projectDisplayId}/tasks/${taskDisplayId}`,
@@ -379,7 +388,8 @@ const TaskDelete = () => {
                         "",
 
                     deletedAt:
-                        taskResponseData.deletedAt,
+                        taskResponseData.deletedAt ??
+                        "",
                 };
 
                 setTask(targetTask);
@@ -519,7 +529,7 @@ const TaskDelete = () => {
             setTask(null);
 
             navigate(
-                `/projects/${projectDisplayId}`
+                `/projects/${projectDisplayId}/tasks`
             );
         } catch (error) {
             console.error(
@@ -561,12 +571,13 @@ const TaskDelete = () => {
 
     return (
         <div className={styles.container}>
-			<UserIcon
-				iconUrl={toResourceUrl(
-					"public/icons/",
-					user?.iconUrl || ""
-				)}
-			/>
+            <UserIcon
+                iconUrl={toResourceUrl(
+                    "public/icons/",
+                    user?.iconUrl || ""
+                )}
+            />
+
             <div className={styles.formCard}>
                 <h1 className={styles.title}>
                     タスクを削除
@@ -587,28 +598,46 @@ const TaskDelete = () => {
 
                 {taskData && (
                     <div className={styles.confirmArea}>
-                        <p className={styles.message}>
-                            以下のタスクを削除します。
-                        </p>
-
                         <div className={styles.taskInfo}>
-                            <div className={styles.taskTitle}>
-                                {taskData.title}
-                            </div>
-
-                            <div className={styles.taskDisplayId}>
-                                #{taskData.displayId}
-                            </div>
-
-                            {taskData.content && (
-                                <div className={styles.taskContent}>
-                                    {taskData.content}
+                            <div className={styles.infoRow}>
+                                <div
+                                    className={
+                                        styles.infoLabel
+                                    }
+                                >
+                                    タスク名
                                 </div>
-                            )}
+
+                                <div
+                                    className={
+                                        styles.infoValue
+                                    }
+                                >
+                                    {taskData.title}
+                                </div>
+                            </div>
+
+                            <div className={styles.infoRow}>
+                                <div
+                                    className={
+                                        styles.infoLabel
+                                    }
+                                >
+                                    タスクdisplayId
+                                </div>
+
+                                <div
+                                    className={
+                                        styles.infoValue
+                                    }
+                                >
+                                    {taskData.displayId}
+                                </div>
+                            </div>
                         </div>
 
                         <p className={styles.warning}>
-                            この操作を実行すると、タスクを削除します。
+                            この操作は取り消すことができません
                         </p>
                     </div>
                 )}

@@ -17,8 +17,8 @@ import { fetchWithAuth } from "../../utils/fetchWithAuth";
 import { getErrorMessage } from "../../utils/errorMessage";
 
 import styles from "./EventEdit.module.css";
-import UserIcon from "../user/UserIcon";
 import { toResourceUrl } from "../../utils/resourceUrl";
+import UserIcon from "../user/UserIcon";
 
 type EventPriority =
 	| "LOW"
@@ -202,6 +202,9 @@ const EventEdit = () => {
 	const [projectData, setProjectData] =
 		useState<Project | null>(null);
 
+	const [_, setEventData] =
+		useState<Event | null>(null);
+
 	const [title, setTitle] =
 		useState("");
 
@@ -219,6 +222,12 @@ const EventEdit = () => {
 
 	const [endDate, setEndDate] =
 		useState("");
+
+	const [noStartDate, setNoStartDate] =
+		useState(false);
+
+	const [noEndDate, setNoEndDate] =
+		useState(false);
 
 	const [loading, setLoading] =
 		useState(true);
@@ -377,6 +386,8 @@ const EventEdit = () => {
 					event.displayId ===
 						eventDisplayId
 				) {
+					setEventData(event);
+
 					setTitle(
 						event.title
 					);
@@ -404,8 +415,11 @@ const EventEdit = () => {
 								date
 							)
 						);
+
+						setNoStartDate(false);
 					} else {
 						setStartDate("");
+						setNoStartDate(true);
 					}
 
 					if (event.endDate) {
@@ -419,8 +433,11 @@ const EventEdit = () => {
 								date
 							)
 						);
+
+						setNoEndDate(false);
 					} else {
 						setEndDate("");
+						setNoEndDate(true);
 					}
 				} else {
 					const eventResponse =
@@ -516,6 +533,10 @@ const EventEdit = () => {
 						targetEvent
 					);
 
+					setEventData(
+						targetEvent
+					);
+
 					setTitle(
 						targetEvent.title
 					);
@@ -545,8 +566,11 @@ const EventEdit = () => {
 								date
 							)
 						);
+
+						setNoStartDate(false);
 					} else {
 						setStartDate("");
+						setNoStartDate(true);
 					}
 
 					if (
@@ -562,8 +586,11 @@ const EventEdit = () => {
 								date
 							)
 						);
+
+						setNoEndDate(false);
 					} else {
 						setEndDate("");
+						setNoEndDate(true);
 					}
 				}
 			} catch (error) {
@@ -571,6 +598,28 @@ const EventEdit = () => {
 					"EventEdit loadData error:",
 					error
 				);
+
+				console.error(
+					"error type:",
+					typeof error
+				);
+
+				console.error(
+					"error instanceof Error:",
+					error instanceof Error
+				);
+
+				if (error instanceof Error) {
+					console.error(
+						"message:",
+						error.message
+					);
+
+					console.error(
+						"stack:",
+						error.stack
+					);
+				}
 
 				setError(
 					"プロジェクトまたはイベントの取得に失敗しました。"
@@ -692,17 +741,21 @@ const EventEdit = () => {
 				type,
 				priority,
 
-				startDate: startDate
-					? new Date(
-							startDate
-						).toISOString()
-					: null,
+				startDate:
+					noStartDate ||
+					!startDate
+						? null
+						: new Date(
+								startDate
+							).toISOString(),
 
-				endDate: endDate
-					? new Date(
-							endDate
-						).toISOString()
-					: null,
+				endDate:
+					noEndDate ||
+					!endDate
+						? null
+						: new Date(
+								endDate
+							).toISOString(),
 			};
 
 			const response =
@@ -765,6 +818,19 @@ const EventEdit = () => {
 		);
 	};
 
+	const handleDelete = () => {
+		if (
+			!projectDisplayId ||
+			!eventDisplayId
+		) {
+			return;
+		}
+
+		navigate(
+			`/projects/${projectDisplayId}/events/${eventDisplayId}/delete`
+		);
+	};
+
 	if (loading) {
 		return (
 			<div className={styles.container}>
@@ -784,357 +850,330 @@ const EventEdit = () => {
 				)}
 			/>
 
-			<div className={styles.formCard}>
-				<h1 className={styles.title}>
-					イベントを編集
-				</h1>
+			<div className={styles.content}>
+				<div className={styles.formCard}>
+					<h1 className={styles.title}>
+						イベントを編集
+					</h1>
 
-				{projectData && (
-					<div
-						className={
-							styles.projectName
-						}
+					{projectData && (
+						<div
+							className={
+								styles.projectName
+							}
+						>
+							プロジェクト：
+							{projectData.title}
+						</div>
+					)}
+
+					{error && (
+						<div className={styles.error}>
+							{error}
+						</div>
+					)}
+
+					<form
+						className={styles.form}
+						onSubmit={handleSubmit}
 					>
-						プロジェクト：
-						{projectData.title}
-					</div>
-				)}
+						<div className={styles.field}>
+							<label
+								className={styles.label}
+								htmlFor="title"
+							>
+								タイトル
+							</label>
 
-				{error && (
-					<div
-						className={
-							styles.error
-						}
-					>
-						{error}
-					</div>
-				)}
+							<input
+								id="title"
+								type="text"
+								className={styles.input}
+								value={title}
+								onChange={(event) =>
+									setTitle(
+										event.target.value
+									)
+								}
+								required
+								disabled={saving}
+							/>
+						</div>
 
-				<form
-					className={styles.form}
-					onSubmit={handleSubmit}
+						<div className={styles.field}>
+							<label
+								className={styles.label}
+								htmlFor="content"
+							>
+								内容
+							</label>
+
+							<textarea
+								id="content"
+								className={styles.textarea}
+								value={content}
+								onChange={(event) =>
+									setContent(
+										event.target.value
+									)
+								}
+								disabled={saving}
+							/>
+						</div>
+
+						<div className={styles.field}>
+							<label
+								className={styles.label}
+								htmlFor="type"
+							>
+								種類
+							</label>
+
+							<select
+								id="type"
+								className={styles.input}
+								value={type}
+								onChange={(event) =>
+									setType(
+										event.target
+											.value as EventType
+									)
+								}
+								disabled={saving}
+							>
+								<option value="TOURNAMENT">
+									トーナメント
+								</option>
+
+								<option value="COMPETITION">
+									競技
+								</option>
+
+								<option value="MATCH">
+									試合
+								</option>
+
+								<option value="CONFERENCE">
+									カンファレンス
+								</option>
+
+								<option value="SEMINAR">
+									セミナー
+								</option>
+
+								<option value="WORKSHOP">
+									ワークショップ
+								</option>
+
+								<option value="MEETING">
+									ミーティング
+								</option>
+
+								<option value="FESTIVAL">
+									フェスティバル
+								</option>
+
+								<option value="EXHIBITION">
+									展示会
+								</option>
+
+								<option value="CONCERT">
+									コンサート
+								</option>
+
+								<option value="CEREMONY">
+									式典
+								</option>
+
+								<option value="CAMPAIGN">
+									キャンペーン
+								</option>
+
+								<option value="OTHER">
+									その他
+								</option>
+							</select>
+						</div>
+
+						<div className={styles.field}>
+							<label
+								className={styles.label}
+								htmlFor="priority"
+							>
+								優先度
+							</label>
+
+							<select
+								id="priority"
+								className={styles.input}
+								value={priority}
+								onChange={(event) =>
+									setPriority(
+										event.target
+											.value as EventPriority
+									)
+								}
+								disabled={saving}
+							>
+								<option value="LOW">
+									低
+								</option>
+
+								<option value="MEDIUM">
+									中
+								</option>
+
+								<option value="HIGH">
+									高
+								</option>
+
+								<option value="URGENT">
+									緊急
+								</option>
+							</select>
+						</div>
+
+						<div className={styles.field}>
+							<label
+								className={styles.label}
+								htmlFor="startDate"
+							>
+								開始日時
+							</label>
+
+							<input
+								id="startDate"
+								type="datetime-local"
+								className={styles.input}
+								value={startDate}
+								onChange={(event) =>
+									setStartDate(
+										event.target.value
+									)
+								}
+								disabled={
+									noStartDate ||
+									saving
+								}
+							/>
+
+							<label
+								className={
+									styles.checkboxLabel
+								}
+							>
+								<input
+									type="checkbox"
+									checked={noStartDate}
+									onChange={(event) => {
+										const checked =
+											event.target
+												.checked;
+
+										setNoStartDate(
+											checked
+										);
+
+										if (checked) {
+											setStartDate("");
+										}
+									}}
+									disabled={saving}
+								/>
+
+								指定しない
+							</label>
+						</div>
+
+						<div className={styles.field}>
+							<label
+								className={styles.label}
+								htmlFor="endDate"
+							>
+								終了日時
+							</label>
+
+							<input
+								id="endDate"
+								type="datetime-local"
+								className={styles.input}
+								value={endDate}
+								onChange={(event) =>
+									setEndDate(
+										event.target.value
+									)
+								}
+								disabled={
+									noEndDate ||
+									saving
+								}
+							/>
+
+							<label
+								className={
+									styles.checkboxLabel
+								}
+							>
+								<input
+									type="checkbox"
+									checked={noEndDate}
+									onChange={(event) => {
+										const checked =
+											event.target
+												.checked;
+
+										setNoEndDate(
+											checked
+										);
+
+										if (checked) {
+											setEndDate("");
+										}
+									}}
+									disabled={saving}
+								/>
+
+								指定しない
+							</label>
+						</div>
+
+						<div className={styles.buttons}>
+							<button
+								type="button"
+								className={
+									styles.cancelButton
+								}
+								onClick={handleCancel}
+								disabled={saving}
+							>
+								キャンセル
+							</button>
+
+							<button
+								type="submit"
+								className={
+									styles.updateButton
+								}
+								disabled={saving}
+							>
+								{saving
+									? "更新中..."
+									: "更新"}
+							</button>
+						</div>
+					</form>
+				</div>
+
+				<button
+					type="button"
+					className={
+						styles.deleteButton
+					}
+					onClick={handleDelete}
+					disabled={saving}
 				>
-					<div
-						className={
-							styles.field
-						}
-					>
-						<label
-							className={
-								styles.label
-							}
-							htmlFor="title"
-						>
-							タイトル
-						</label>
-
-						<input
-							id="title"
-							type="text"
-							className={
-								styles.input
-							}
-							value={title}
-							onChange={(
-								event
-							) =>
-								setTitle(
-									event
-										.target
-										.value
-								)
-							}
-							required
-							disabled={
-								saving
-							}
-						/>
-					</div>
-
-					<div
-						className={
-							styles.field
-						}
-					>
-						<label
-							className={
-								styles.label
-							}
-							htmlFor="content"
-						>
-							内容
-						</label>
-
-						<textarea
-							id="content"
-							className={
-								styles.textarea
-							}
-							value={content}
-							onChange={(
-								event
-							) =>
-								setContent(
-									event
-										.target
-										.value
-								)
-							}
-							disabled={
-								saving
-							}
-						/>
-					</div>
-
-					<div
-						className={
-							styles.field
-						}
-					>
-						<label
-							className={
-								styles.label
-							}
-							htmlFor="type"
-						>
-							種類
-						</label>
-
-						<select
-							id="type"
-							className={
-								styles.input
-							}
-							value={type}
-							onChange={(
-								event
-							) =>
-								setType(
-									event
-										.target
-										.value as EventType
-								)
-							}
-							disabled={
-								saving
-							}
-						>
-							<option value="TOURNAMENT">
-								トーナメント
-							</option>
-
-							<option value="COMPETITION">
-								競技
-							</option>
-
-							<option value="MATCH">
-								試合
-							</option>
-
-							<option value="CONFERENCE">
-								カンファレンス
-							</option>
-
-							<option value="SEMINAR">
-								セミナー
-							</option>
-
-							<option value="WORKSHOP">
-								ワークショップ
-							</option>
-
-							<option value="MEETING">
-								ミーティング
-							</option>
-
-							<option value="FESTIVAL">
-								フェスティバル
-							</option>
-
-							<option value="EXHIBITION">
-								展示会
-							</option>
-
-							<option value="CONCERT">
-								コンサート
-							</option>
-
-							<option value="CEREMONY">
-								式典
-							</option>
-
-							<option value="CAMPAIGN">
-								キャンペーン
-							</option>
-
-							<option value="OTHER">
-								その他
-							</option>
-						</select>
-					</div>
-
-					<div
-						className={
-							styles.field
-						}
-					>
-						<label
-							className={
-								styles.label
-							}
-							htmlFor="priority"
-						>
-							優先度
-						</label>
-
-						<select
-							id="priority"
-							className={
-								styles.input
-							}
-							value={
-								priority
-							}
-							onChange={(
-								event
-							) =>
-								setPriority(
-									event
-										.target
-										.value as EventPriority
-								)
-							}
-							disabled={
-								saving
-							}
-						>
-							<option value="LOW">
-								低
-							</option>
-
-							<option value="MEDIUM">
-								中
-							</option>
-
-							<option value="HIGH">
-								高
-							</option>
-
-							<option value="URGENT">
-								緊急
-							</option>
-						</select>
-					</div>
-
-					<div
-						className={
-							styles.field
-						}
-					>
-						<label
-							className={
-								styles.label
-							}
-							htmlFor="startDate"
-						>
-							開始日時
-						</label>
-
-						<input
-							id="startDate"
-							type="datetime-local"
-							className={
-								styles.input
-							}
-							value={
-								startDate
-							}
-							onChange={(
-								event
-							) =>
-								setStartDate(
-									event
-										.target
-										.value
-								)
-							}
-							disabled={
-								saving
-							}
-						/>
-					</div>
-
-					<div
-						className={
-							styles.field
-						}
-					>
-						<label
-							className={
-								styles.label
-							}
-							htmlFor="endDate"
-						>
-							終了日時
-						</label>
-
-						<input
-							id="endDate"
-							type="datetime-local"
-							className={
-								styles.input
-							}
-							value={endDate}
-							onChange={(
-								event
-							) =>
-								setEndDate(
-									event
-										.target
-										.value
-								)
-							}
-							disabled={
-								saving
-							}
-						/>
-					</div>
-
-					<div
-						className={
-							styles.buttons
-						}
-					>
-						<button
-							type="button"
-							className={
-								styles.cancelButton
-							}
-							onClick={
-								handleCancel
-							}
-							disabled={
-								saving
-							}
-						>
-							キャンセル
-						</button>
-
-						<button
-							type="submit"
-							className={
-								styles.updateButton
-							}
-							disabled={
-								saving
-							}
-						>
-							{saving
-								? "更新中..."
-								: "更新"}
-						</button>
-					</div>
-				</form>
+					イベントを削除
+				</button>
 			</div>
 		</div>
 	);

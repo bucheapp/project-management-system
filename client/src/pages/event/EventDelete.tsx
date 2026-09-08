@@ -191,7 +191,7 @@ const EventDelete = () => {
                 if (
                     project !== null &&
                     project.displayId ===
-                    projectDisplayId
+                        projectDisplayId
                 ) {
                     setProjectData(project);
                 } else {
@@ -271,19 +271,14 @@ const EventDelete = () => {
                         },
                     };
 
-                    setProject(
-                        targetProject
-                    );
-
-                    setProjectData(
-                        targetProject
-                    );
+                    setProject(targetProject);
+                    setProjectData(targetProject);
                 }
 
                 if (
                     event !== null &&
                     event.displayId ===
-                    eventDisplayId
+                        eventDisplayId
                 ) {
                     setEventData(event);
                     return;
@@ -562,7 +557,7 @@ const EventDelete = () => {
             setEvent(null);
 
             navigate(
-                `/projects/${projectDisplayId}`
+                `/projects/${projectDisplayId}/calendar`
             );
         } catch (error) {
             console.error(
@@ -610,6 +605,7 @@ const EventDelete = () => {
                     user?.iconUrl || ""
                 )}
             />
+
             <div className={styles.formCard}>
                 <h1 className={styles.title}>
                     イベントを削除
@@ -630,58 +626,46 @@ const EventDelete = () => {
 
                 {eventData && (
                     <div className={styles.confirmArea}>
-                        <p className={styles.message}>
-                            以下のイベントを削除します。
-                        </p>
-
                         <div className={styles.eventInfo}>
-                            <div className={styles.eventTitle}>
-                                {eventData.title}
+                            <div className={styles.infoRow}>
+                                <div
+                                    className={
+                                        styles.infoLabel
+                                    }
+                                >
+                                    イベント名
+                                </div>
+
+                                <div
+                                    className={
+                                        styles.infoValue
+                                    }
+                                >
+                                    {eventData.title}
+                                </div>
                             </div>
 
-                            <div
-                                className={
-                                    styles.eventDisplayId
-                                }
-                            >
-                                #{eventData.displayId}
+                            <div className={styles.infoRow}>
+                                <div
+                                    className={
+                                        styles.infoLabel
+                                    }
+                                >
+                                    イベントdisplayId
+                                </div>
+
+                                <div
+                                    className={
+                                        styles.infoValue
+                                    }
+                                >
+                                    {eventData.displayId}
+                                </div>
                             </div>
-
-                            {eventData.startDate && (
-                                <div
-                                    className={
-                                        styles.eventDate
-                                    }
-                                >
-                                    開始：
-                                    {eventData.startDate}
-                                </div>
-                            )}
-
-                            {eventData.endDate && (
-                                <div
-                                    className={
-                                        styles.eventDate
-                                    }
-                                >
-                                    終了：
-                                    {eventData.endDate}
-                                </div>
-                            )}
-
-                            {eventData.content && (
-                                <div
-                                    className={
-                                        styles.eventContent
-                                    }
-                                >
-                                    {eventData.content}
-                                </div>
-                            )}
                         </div>
 
                         <p className={styles.warning}>
-                            この操作は取り消すことができません。
+                            この操作は取り消すことができません
                         </p>
                     </div>
                 )}
