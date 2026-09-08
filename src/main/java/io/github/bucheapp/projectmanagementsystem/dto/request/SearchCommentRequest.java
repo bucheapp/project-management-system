@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class SearchCommentRequest {
+	private String locationDisplayId;
 	private CommentLocation location;
 	private int page;
 	private int size;

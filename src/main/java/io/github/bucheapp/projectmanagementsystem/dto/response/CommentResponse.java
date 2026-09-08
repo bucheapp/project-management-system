@@ -5,7 +5,6 @@ import java.util.Set;
 
 import io.github.bucheapp.projectmanagementsystem.models.Comment;
 import io.github.bucheapp.projectmanagementsystem.models.CommentLocation;
-import io.github.bucheapp.projectmanagementsystem.models.Member;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -13,20 +12,25 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class CommentResponse {
 	private String displayId;
+	private String locationDisplayId;
 	private CommentLocation location;
-	private Member targetMember;
+	private MemberResponse creator;
+	private MemberResponse targetMember;
 	private String content;
-	Set<String> paths;
+	Set<String> filePaths;
 	private Instant createdAt;
 	private Instant updatedAt;
 	
 	public CommentResponse(Comment comment) {
 		this.displayId = comment.getDisplayId();
 		this.location = comment.getLocation();
-		this.targetMember = comment.getTargetMember();
+		if(comment.getTargetMember() != null) {
+			this.targetMember = new MemberResponse(comment.getTargetMember());
+		}
 		this.content = comment.getContent();
-		this.paths = comment.getPaths();
+		this.filePaths = comment.getFilePaths();
 		this.createdAt = comment.getCreatedAt();
 		this.updatedAt = comment.getUpdatedAt();
+		this.creator = new MemberResponse(comment.getCreator());
 	}
 }

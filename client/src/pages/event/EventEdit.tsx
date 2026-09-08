@@ -46,12 +46,17 @@ type UserResponse = {
 	displayId: string;
 	displayName: string;
 	iconUrl: string;
-	createAt: string;
+	createdAt: string;
+	updatedAt: string
 };
 
 type ApiMemberResponse = {
+	displayId: string;
 	user: UserResponse;
 	projectPermissions: string[];
+	state: string;
+	createdAt: string;
+	updatedAt: string;
 };
 
 type ApiProjectResponse = {
@@ -119,12 +124,8 @@ const toProject = (
 		archivedAt:
 			data.archivedAt ?? "",
 
-		deletedAt:
-			data.deletedAt ?? "",
-
 		creator: {
 			...data.creator,
-
 			projectPermissions:
 				new Set(
 					data.creator.projectPermissions
@@ -133,7 +134,6 @@ const toProject = (
 
 		owner: {
 			...data.owner,
-
 			projectPermissions:
 				new Set(
 					data.owner.projectPermissions
@@ -334,7 +334,7 @@ const EventEdit = () => {
 				if (
 					project !== null &&
 					project.displayId ===
-						projectDisplayId
+					projectDisplayId
 				) {
 					setProjectData(project);
 				} else {
@@ -384,7 +384,7 @@ const EventEdit = () => {
 				if (
 					event !== null &&
 					event.displayId ===
-						eventDisplayId
+					eventDisplayId
 				) {
 					setEventData(event);
 
@@ -485,6 +485,9 @@ const EventEdit = () => {
 							eventResponseData.content,
 
 						creator: {
+							displayId:
+								eventResponseData
+									.creator.displayId,
 							user:
 								eventResponseData
 									.creator.user,
@@ -495,6 +498,15 @@ const EventEdit = () => {
 										.creator
 										.projectPermissions
 								),
+							state:
+								eventResponseData
+									.creator.state,
+							createdAt:
+								eventResponseData
+									.creator.createdAt,
+							updatedAt:
+								eventResponseData
+									.creator.updatedAt,
 						},
 
 						progress:
@@ -743,19 +755,19 @@ const EventEdit = () => {
 
 				startDate:
 					noStartDate ||
-					!startDate
+						!startDate
 						? null
 						: new Date(
-								startDate
-							).toISOString(),
+							startDate
+						).toISOString(),
 
 				endDate:
 					noEndDate ||
-					!endDate
+						!endDate
 						? null
 						: new Date(
-								endDate
-							).toISOString(),
+							endDate
+						).toISOString(),
 			};
 
 			const response =

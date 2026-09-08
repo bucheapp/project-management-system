@@ -186,7 +186,7 @@ const ProjectNew = () => {
     };
 
     const handleCancel = () => {
-        navigate("/projects");
+        navigate("/users/me/projects");
     };
 
     return (

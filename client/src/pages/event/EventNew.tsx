@@ -55,12 +55,17 @@ type UserResponse = {
 	displayId: string;
 	displayName: string;
 	iconUrl: string;
-	createAt: string;
+	createdAt: string;
+	updatedAt: string;
 };
 
 type ApiMemberResponse = {
+	displayId: string;
 	user: UserResponse;
 	projectPermissions: string[];
+	state: string;
+	createdAt: string;
+	updatedAt: string;
 };
 
 type ApiProjectResponse = {
@@ -228,8 +233,6 @@ const EventNew = () => {
 						projectResponseData.updatedAt ?? "",
 					archivedAt:
 						projectResponseData.archivedAt ?? "",
-					deletedAt:
-						projectResponseData.deletedAt ?? "",
 					creator: {
 						...projectResponseData.creator,
 						projectPermissions:
@@ -349,13 +352,13 @@ const EventNew = () => {
 				priority,
 				startDate: startDate
 					? new Date(
-							startDate
-						).toISOString()
+						startDate
+					).toISOString()
 					: null,
 				endDate: endDate
 					? new Date(
-							endDate
-						).toISOString()
+						endDate
+					).toISOString()
 					: null,
 			};
 
@@ -407,7 +410,7 @@ const EventNew = () => {
 		}
 
 		navigate(
-			`/projects/${projectDisplayId}`
+			`/projects/${projectDisplayId}/calendar`
 		);
 	};
 

@@ -34,10 +34,19 @@ public class Comment {
 	
 	@Column
 	@NotNull
+	private String locationDisplayId;
+	
+	@Column
+	@NotNull
 	private CommentLocation location;
 	
+	@NotNull
 	@ManyToOne
-	@JoinColumn(name = "target_member_id", nullable = false)
+	@JoinColumn(name = "creator_id")
+	private Member creator;
+	
+	@ManyToOne
+	@JoinColumn(name = "target_member_id")
 	private Member targetMember;
 	
 	@Column
@@ -46,7 +55,7 @@ public class Comment {
 	
 	@Column
 	@NotNull
-	Set<String> paths = new HashSet<>();
+	Set<String> filePaths = new HashSet<>();
 	
 	@Column
 	@NotNull

@@ -15,6 +15,7 @@ import styles from "./TaskInfo.module.css";
 import SideBar from "../project/SideBar";
 import UserIcon from "../user/UserIcon";
 import { toResourceUrl } from "../../utils/resourceUrl";
+import Comment from "../comment/Comment";
 
 export type TaskType = "FEATURE" | "ISSUE";
 
@@ -115,6 +116,8 @@ const TaskInfo = () => {
 
 	const [task, setTask] =
 		useState<TaskResponse | null>(null);
+
+	const [commentOpen, setCommentOpen] = useState(false);
 
 	const [loading, setLoading] =
 		useState(true);
@@ -470,6 +473,24 @@ const TaskInfo = () => {
 				}
 			/>
 
+			<button
+				type="button"
+				className={styles.commentButton}
+				onClick={() => setCommentOpen(true)}
+				aria-label="コメント"
+			>
+				<span className={styles.commentIcon}>
+					💬
+				</span>
+			</button>
+
+			<Comment
+				open={commentOpen}
+				onClose={() => setCommentOpen(false)}
+				commentLocation={"TASK"}
+				locationDisplayId={taskDisplayId || ""}
+			/>
+
 			<main className={styles.content}>
 				<div className={styles.header}>
 					<button
@@ -500,9 +521,9 @@ const TaskInfo = () => {
 						>
 							<span
 								className={`${styles.type} ${task.type ===
-										"FEATURE"
-										? styles.feature
-										: styles.issue
+									"FEATURE"
+									? styles.feature
+									: styles.issue
 									}`}
 							>
 								{getTypeLabel(
@@ -513,7 +534,7 @@ const TaskInfo = () => {
 							<span
 								className={`${styles.priority} ${styles[
 									`priority${task.priority}`
-									]
+								]
 									}`}
 							>
 								{getPriorityLabel(
@@ -722,9 +743,9 @@ const TaskInfo = () => {
 									column.value
 								}
 								className={`${styles.progressColumn} ${task.progress ===
-										column.value
-										? styles.currentColumn
-										: ""
+									column.value
+									? styles.currentColumn
+									: ""
 									}`}
 								onDragOver={
 									handleDragOver

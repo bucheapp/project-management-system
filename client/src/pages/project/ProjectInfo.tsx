@@ -15,6 +15,17 @@ import styles from "./ProjectInfo.module.css";
 import SideBar from "./SideBar";
 import { toResourceUrl } from "../../utils/resourceUrl";
 import UserIcon from "../user/UserIcon";
+import Comment from "../comment/Comment";
+import { useUser } from "../../contexts/UserContext";
+
+type UserResponse = {
+	name: string;
+	displayId: string;
+	displayName: string;
+	iconUrl: string;
+	createdAt: string;
+	updatedAt: string;
+};
 
 type ProjectInfoResponse = {
     totalTaskCount: number;
@@ -34,8 +45,12 @@ const ProjectInfo = () => {
         projectDisplayId: string;
     }>();
 
+    const { user, setUser } = useUser();
+
     const { project, setProject } = useProject();
     const { accessToken, setAccessToken } = useAccessToken();
+
+    const [commentOpen, setCommentOpen] = useState(false);
 
     const [projectInfo, setProjectInfo] =
         useState<ProjectInfoResponse | null>(null);
@@ -77,6 +92,34 @@ const ProjectInfo = () => {
                 }
 
                 try {
+                    if (user === null) {
+                        const userResponse = await fetchWithAuth({
+                            url: "http://localhost:8080/api/users/me",
+                            method: "GET",
+                            headers: {
+                                "Content-Type": "application/json",
+                            },
+                            nowAccessToken,
+                            setAccessToken,
+                        });
+
+                        if (!userResponse.ok) {
+                            const errorResponse: ErrorResponse =
+                                await userResponse.json();
+
+                            setError(
+                                getErrorMessage(errorResponse.code)
+                            );
+                            setLoading(false);
+                            return;
+                        }
+
+                        const currentUser: UserResponse =
+                            await userResponse.json();
+
+                        setUser(currentUser);
+                    }
+
                     const response = await fetchWithAuth({
                         url: `http://localhost:8080/api/projects/${projectDisplayId}`,
                         method: "GET",
@@ -233,13 +276,31 @@ const ProjectInfo = () => {
             <UserIcon
                 iconUrl={toResourceUrl(
                     "public/icons/",
-                    currentProject.owner.user.iconUrl
+                    user?.iconUrl || ""
                 )}
             />
 
             <SideBar
                 selected="info"
                 projectDisplayId={projectDisplayId}
+            />
+
+            <button
+                type="button"
+                className={styles.commentButton}
+                onClick={() => setCommentOpen(true)}
+                aria-label="コメント"
+            >
+                <span className={styles.commentIcon}>
+                    💬
+                </span>
+            </button>
+
+            <Comment
+                open={commentOpen}
+                onClose={() => setCommentOpen(false)}
+                commentLocation={"PROJECT"}
+                locationDisplayId={projectDisplayId || ""}
             />
 
             <main className={styles.content}>

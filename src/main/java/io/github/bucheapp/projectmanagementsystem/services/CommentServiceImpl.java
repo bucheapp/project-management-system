@@ -1,6 +1,7 @@
 package io.github.bucheapp.projectmanagementsystem.services;
 
 import java.time.Instant;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
@@ -35,19 +36,22 @@ public class CommentServiceImpl implements CommentService {
 	private final UserRepository userRepository;
 	private final MemberRepository memberRepository;
 	private final ProjectPermissionRepository projectPermissionRepository;
+	private final FileService fileService;
 
 	public CommentServiceImpl(
 			CommentRepository commentRepository,
 			ProjectRepository projectRepository,
 			UserRepository userRepository,
 			MemberRepository memberRepository,
-			ProjectPermissionRepository projectPermissionRepository
+			ProjectPermissionRepository projectPermissionRepository,
+			FileService fileService
 			) {
 		this.commentRepository = commentRepository;
 		this.projectRepository = projectRepository;
 		this.userRepository = userRepository;
 		this.memberRepository = memberRepository;
 		this.projectPermissionRepository = projectPermissionRepository;
+		this.fileService = fileService;
 	}
 
 	@Override
@@ -103,7 +107,8 @@ public class CommentServiceImpl implements CommentService {
 				)
 		);
 
-		return commentRepository.findByLocationAndDeletedAtIsNull(
+		return commentRepository.findByLocationDisplayIdAndLocationAndDeletedAtIsNull(
+				searchCommentRequest.getLocationDisplayId(),
 				searchCommentRequest.getLocation(),
 				pageable
 		);
@@ -132,9 +137,13 @@ public class CommentServiceImpl implements CommentService {
 
 		comment.setDisplayId(UUID.randomUUID().toString());
 		comment.setLocation(commentRequest.getLocation());
+		comment.setLocationDisplayId(commentRequest.getLocationDisplayId());
+		comment.setCreator(member);
 		comment.setTargetMember(commentRequest.getTargetMember());
 		comment.setContent(commentRequest.getContent());
 		comment.setCreatedAt(Instant.now());
+		Set<String> filePaths = fileService.createCommentFile(commentRequest.getCommentFiles());
+		comment.setFilePaths(filePaths);
 
 		return commentRepository.save(comment);
 	}
@@ -151,15 +160,9 @@ public class CommentServiceImpl implements CommentService {
 
 		checkProjectArchived(project);
 
-		Member member = getMember(userId, project);
+		//Member member = getMember(userId, project);
 
 		Comment comment = getComment(commentDisplayId);
-
-		checkPermission(
-				member,
-				comment.getLocation(),
-				PermissionAction.UPDATE
-		);
 
 		comment.setContent(updateCommentRequest.getContent());
 
@@ -274,42 +277,36 @@ public class CommentServiceImpl implements CommentService {
 			case PROJECT -> switch (action) {
 				case VIEW -> "VIEW_PROJECT_COMMENT";
 				case CREATE -> "CREATE_PROJECT_COMMENT";
-				case UPDATE -> "UPDATE_PROJECT_COMMENT";
 				case DELETE -> "DELETE_PROJECT_COMMENT";
 			};
 
 			case TASK -> switch (action) {
 				case VIEW -> "VIEW_TASK_COMMENT";
 				case CREATE -> "CREATE_TASK_COMMENT";
-				case UPDATE -> "UPDATE_TASK_COMMENT";
 				case DELETE -> "DELETE_TASK_COMMENT";
 			};
 
 			case EVENT -> switch (action) {
 				case VIEW -> "VIEW_EVENT_COMMENT";
 				case CREATE -> "CREATE_EVENT_COMMENT";
-				case UPDATE -> "UPDATE_EVENT_COMMENT";
 				case DELETE -> "DELETE_EVENT_COMMENT";
 			};
 
 			case DOCUMENT -> switch (action) {
 				case VIEW -> "VIEW_DOCUMENT_COMMENT";
 				case CREATE -> "CREATE_DOCUMENT_COMMENT";
-				case UPDATE -> "UPDATE_DOCUMENT_COMMENT";
 				case DELETE -> "DELETE_DOCUMENT_COMMENT";
 			};
 
 			case ANNOUNCEMENT -> switch (action) {
 				case VIEW -> "VIEW_ANNOUNCEMENT_COMMENT";
 				case CREATE -> "CREATE_ANNOUNCEMENT_COMMENT";
-				case UPDATE -> "UPDATE_ANNOUNCEMENT_COMMENT";
 				case DELETE -> "DELETE_ANNOUNCEMENT_COMMENT";
 			};
 
 			case MEMBER -> switch (action) {
 				case VIEW -> "VIEW_MEMBER_COMMENT";
 				case CREATE -> "CREATE_MEMBER_COMMENT";
-				case UPDATE -> "UPDATE_MEMBER_COMMENT";
 				case DELETE -> "DELETE_MEMBER_COMMENT";
 			};
 		};
@@ -318,7 +315,6 @@ public class CommentServiceImpl implements CommentService {
 	private enum PermissionAction {
 		VIEW,
 		CREATE,
-		UPDATE,
 		DELETE
 	}
 }

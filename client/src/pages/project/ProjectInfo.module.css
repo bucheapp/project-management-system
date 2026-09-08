@@ -185,6 +185,37 @@
     text-align: center;
 }
 
+.commentButton {
+    position: fixed;
+    top: 16px;
+    right: 90px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background-color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 1000;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.commentButton:hover {
+    background-color: #f3f3f3;
+}
+
+.commentButton:active {
+    transform: translateY(1px);
+}
+
+.commentIcon {
+    font-size: 20px;
+    line-height: 1;
+}
+
 @media (max-width: 600px) {
     .content {
         padding: 20px 12px;
@@ -200,5 +231,12 @@
 
     .projectTitle {
         font-size: 20px;
+    }
+
+    .commentButton {
+        top: 12px;
+        right: 60px;
+        width: 40px;
+        height: 40px;
     }
 }

@@ -41,12 +41,17 @@ type UserResponse = {
 	displayId: string;
 	displayName: string;
 	iconUrl: string;
-	createAt: string;
+	createdAt: string;
+	updatedAt: string;
 };
 
 type ApiMemberResponse = {
+	displayId: string;
 	user: UserResponse;
 	projectPermissions: string[];
+	state: string;
+	createdAt: string;
+	updatedAt: string;
 };
 
 type ApiProjectResponse = {
@@ -245,7 +250,7 @@ const TaskEdit = () => {
 				if (
 					project !== null &&
 					project.displayId ===
-						projectDisplayId
+					projectDisplayId
 				) {
 					setProjectData(project);
 				} else {
@@ -293,9 +298,6 @@ const TaskEdit = () => {
 						archivedAt:
 							projectResponseData.archivedAt ??
 							"",
-						deletedAt:
-							projectResponseData.deletedAt ??
-							"",
 						creator: {
 							...projectResponseData.creator,
 							projectPermissions:
@@ -328,7 +330,7 @@ const TaskEdit = () => {
 				if (
 					task !== null &&
 					task.displayId ===
-						taskDisplayId
+					taskDisplayId
 				) {
 					setTaskData(task);
 
@@ -422,6 +424,7 @@ const TaskEdit = () => {
 							taskResponseData.content,
 
 						creator: {
+							displayId: taskResponseData.creator.displayId,
 							user:
 								taskResponseData
 									.creator.user,
@@ -432,11 +435,15 @@ const TaskEdit = () => {
 										.creator
 										.projectPermissions
 								),
+							state: taskResponseData.creator.state,
+							createdAt: taskResponseData.creator.createdAt,
+							updatedAt: taskResponseData.creator.updatedAt
 						},
 
 						assigneeMembers:
 							taskResponseData.assigneeMembers.members.map(
 								(member) => ({
+									displayId: member.displayId,
 									user:
 										member.user,
 
@@ -444,6 +451,9 @@ const TaskEdit = () => {
 										new Set(
 											member.projectPermissions
 										),
+									state: member.state,
+									createdAt: member.createdAt,
+									updatedAt: member.updatedAt
 								})
 							),
 
@@ -469,10 +479,7 @@ const TaskEdit = () => {
 
 						updatedAt:
 							taskResponseData.updatedAt ??
-							"",
-
-						deletedAt:
-							taskResponseData.deletedAt,
+							""
 					};
 
 					setTask(targetTask);
@@ -687,18 +694,18 @@ const TaskEdit = () => {
 				priority,
 				startDate:
 					noStartDate ||
-					!startDate
+						!startDate
 						? null
 						: new Date(
-								startDate
-							).toISOString(),
+							startDate
+						).toISOString(),
 				endDate:
 					noEndDate ||
-					!endDate
+						!endDate
 						? null
 						: new Date(
-								endDate
-							).toISOString(),
+							endDate
+						).toISOString(),
 			};
 
 			const response =
@@ -746,7 +753,7 @@ const TaskEdit = () => {
 			!projectDisplayId ||
 			!taskDisplayId
 		) {
-			navigate("/projects");
+			navigate("/users/me/profile");
 			return;
 		}
 

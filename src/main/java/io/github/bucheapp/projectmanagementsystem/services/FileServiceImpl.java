@@ -10,7 +10,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.HashSet;
 import java.util.Iterator;
+import java.util.Set;
 import java.util.UUID;
 
 import javax.imageio.ImageIO;
@@ -222,5 +224,47 @@ public class FileServiceImpl implements FileService {
 					"Failed to upload the image."
 			);
 		}
+	}
+	
+	@Override
+	public Set<String> createCommentFile(Set<MultipartFile> files) {
+		Set<String> filePaths = new HashSet<>();
+		
+		for(MultipartFile file : files) {
+			try {
+				String originalFilename = file.getOriginalFilename();
+				String extension = "";
+
+				if (originalFilename != null && originalFilename.contains(".")) {
+					extension = originalFilename.substring(originalFilename.lastIndexOf("."));
+				}
+
+				String fileName = UUID.randomUUID() + extension;
+
+				Path uploadDir = Paths.get("resource/private/files");
+				if (Files.notExists(uploadDir)) {
+					Files.createDirectories(uploadDir);
+				}
+
+				Path filePath = uploadDir.resolve(fileName);
+				Files.copy(
+						file.getInputStream(),
+						filePath,
+						StandardCopyOption.REPLACE_EXISTING
+				);
+
+				filePaths.add(fileName);
+			} catch (IOException e) {
+				log.error("Failed to upload document.", e);
+
+				throw new ApiException(
+						HttpStatus.INTERNAL_SERVER_ERROR,
+						ErrorCode.DOCUMENT_UPLOAD_FAILED,
+						"Failed to upload the document."
+				);
+			}
+		}
+		
+		return filePaths;
 	}
 }

@@ -11,5 +11,6 @@ import io.github.bucheapp.projectmanagementsystem.models.CommentLocation;
 
 public interface CommentRepository extends JpaRepository<Comment,Long> {
 	Optional<Comment> findByDisplayIdAndDeletedAtIsNull(String displayId);
-	Page<Comment> findByLocationAndDeletedAtIsNull(CommentLocation location,Pageable pageable);
+	//Page<Comment> findByLocationAndDeletedAtIsNull(CommentLocation location,Pageable pageable);
+	Page<Comment> findByLocationDisplayIdAndLocationAndDeletedAtIsNull(String locationDisplayId,CommentLocation location,Pageable pageable);
 }

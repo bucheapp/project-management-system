@@ -15,6 +15,7 @@ import styles from "./EventInfo.module.css";
 import SideBar from "../project/SideBar";
 import UserIcon from "../user/UserIcon";
 import { toResourceUrl } from "../../utils/resourceUrl";
+import Comment from "../comment/Comment";
 
 type EventType =
 	| "TOURNAMENT"
@@ -47,8 +48,12 @@ type UserResponse = {
 };
 
 type MemberResponse = {
+	projectId: string;
 	user: UserResponse;
 	projectPermissions?: Set<string> | string[];
+	state: string;
+	createdAt: string;
+	updatedAt: string;
 };
 
 type ProjectResponse = {
@@ -122,6 +127,9 @@ const EventInfo = () => {
 
 	const [error, setError] =
 		useState<string | null>(null);
+
+
+	const [commentOpen, setCommentOpen] = useState(false);
 
 	const loadEvent = async () => {
 		if (!projectDisplayId || !eventDisplayId) {
@@ -382,6 +390,24 @@ const EventInfo = () => {
 				}
 			/>
 
+			<button
+				type="button"
+				className={styles.commentButton}
+				onClick={() => setCommentOpen(true)}
+				aria-label="コメント"
+			>
+				<span className={styles.commentIcon}>
+					💬
+				</span>
+			</button>
+
+			<Comment
+				open={commentOpen}
+				onClose={() => setCommentOpen(false)}
+				commentLocation={"TASK"}
+				locationDisplayId={eventDisplayId || ""}
+			/>
+
 			<main className={styles.content}>
 				<div className={styles.header}>
 					<button
@@ -411,12 +437,11 @@ const EventInfo = () => {
 							}
 						>
 							<span
-								className={`${styles.type} ${
-									event.type ===
+								className={`${styles.type} ${event.type ===
 									"MEETING"
-										? styles.meeting
-										: styles.other
-								}`}
+									? styles.meeting
+									: styles.other
+									}`}
 							>
 								{getTypeLabel(
 									event.type
@@ -424,11 +449,10 @@ const EventInfo = () => {
 							</span>
 
 							<span
-								className={`${styles.priority} ${
-									styles[
-										`priority${event.priority}`
-									]
-								}`}
+								className={`${styles.priority} ${styles[
+									`priority${event.priority}`
+								]
+									}`}
 							>
 								{getPriorityLabel(
 									event.priority
@@ -519,10 +543,10 @@ const EventInfo = () => {
 								<span>
 									{event.startDate
 										? new Date(
-												event.startDate
-											).toLocaleString(
-												"ja-JP"
-											)
+											event.startDate
+										).toLocaleString(
+											"ja-JP"
+										)
 										: "未設定"}
 								</span>
 							</div>
@@ -539,10 +563,10 @@ const EventInfo = () => {
 								<span>
 									{event.endDate
 										? new Date(
-												event.endDate
-											).toLocaleString(
-												"ja-JP"
-											)
+											event.endDate
+										).toLocaleString(
+											"ja-JP"
+										)
 										: "未設定"}
 								</span>
 							</div>

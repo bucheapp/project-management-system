@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class CommentRequest {
+	private String locationDisplayId;
 	private CommentLocation location;
 	private Member targetMember;
 	private String content;

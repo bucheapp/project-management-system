@@ -30,6 +30,7 @@ import type {
 
 import styles from "./DocumentViewer.module.css";
 import { toResourceUrl } from "../../utils/resourceUrl";
+import Comment from "../comment/Comment";
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
     "pdfjs-dist/build/pdf.worker.min.mjs",
@@ -123,7 +124,7 @@ const getExtension = (
     if (
         lastDotIndex === -1 ||
         lastDotIndex ===
-            filename.length - 1
+        filename.length - 1
     ) {
         return "";
     }
@@ -237,6 +238,8 @@ const DocumentViewer = ({
     const fileType = getFileType(
         documentData.filename
     );
+
+    const [commentOpen, setCommentOpen] = useState(false);
 
     useEffect(() => {
         const handleKeyDown = (
@@ -733,7 +736,7 @@ const DocumentViewer = ({
                             width={Math.min(
                                 800,
                                 window.innerWidth *
-                                    0.7
+                                0.7
                             )}
                         />
                     </PdfDocument>
@@ -809,6 +812,24 @@ const DocumentViewer = ({
                 handleBackgroundClick
             }
         >
+            <button
+                type="button"
+                className={styles.commentButton}
+                onClick={() => setCommentOpen(true)}
+                aria-label="コメント"
+            >
+                <span className={styles.commentIcon}>
+                    💬
+                </span>
+            </button>
+
+            <Comment
+                open={commentOpen}
+                onClose={() => setCommentOpen(false)}
+                commentLocation={"TASK"}
+                locationDisplayId={documentData.url || ""}
+            />
+
             <div
                 className={styles.viewer}
             >

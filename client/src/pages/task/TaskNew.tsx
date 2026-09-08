@@ -413,7 +413,7 @@ const TaskNew = () => {
         }
 
         navigate(
-            `/projects/${projectDisplayId}`
+            `/projects/${projectDisplayId}/tasks`
         );
     };
 
