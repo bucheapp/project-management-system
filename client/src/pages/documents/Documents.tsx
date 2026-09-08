@@ -94,10 +94,6 @@ const Documents = () => {
 			? directionParam
 			: DEFAULT_DIRECTION;
 
-	/**
-	 * URLパラメータが不足している場合は
-	 * デフォルト値を設定する
-	 */
 	useEffect(() => {
 		const hasAllParams =
 			pageParam !== null &&
@@ -125,12 +121,6 @@ const Documents = () => {
 		setSearchParams,
 	]);
 
-	/**
-	 * ドキュメントを取得
-	 *
-	 * user が null の場合は /api/users/me から
-	 * ユーザー情報を取得して setUser する。
-	 */
 	useEffect(() => {
 		const loadDocuments = async () => {
 			if (!projectDisplayId) {
@@ -144,9 +134,6 @@ const Documents = () => {
 
 			let nowAccessToken = accessToken;
 
-			/**
-			 * アクセストークンがない場合は取得する
-			 */
 			if (nowAccessToken === null) {
 				nowAccessToken = await getAccessToken(
 					accessToken,
@@ -161,10 +148,6 @@ const Documents = () => {
 			}
 
 			try {
-				/**
-				 * user が null の場合は
-				 * 現在ログインしているユーザー情報を取得する
-				 */
 				if (user === null) {
 					const userResponse =
 						await fetchWithAuth({
@@ -197,9 +180,6 @@ const Documents = () => {
 					setUser(currentUser);
 				}
 
-				/**
-				 * ドキュメントを取得
-				 */
 				const response = await fetchWithAuth({
 					url:
 						`http://localhost:8080/api/projects/${projectDisplayId}/documents` +
@@ -280,9 +260,6 @@ const Documents = () => {
 
 		let nowAccessToken = accessToken;
 
-		/**
-		 * アクセストークンがない場合は取得する
-		 */
 		if (nowAccessToken === null) {
 			nowAccessToken = await getAccessToken(
 				accessToken,
@@ -367,9 +344,6 @@ const Documents = () => {
 
 		let nowAccessToken = accessToken;
 
-		/**
-		 * アクセストークンがない場合は取得する
-		 */
 		if (nowAccessToken === null) {
 			nowAccessToken = await getAccessToken(
 				accessToken,
