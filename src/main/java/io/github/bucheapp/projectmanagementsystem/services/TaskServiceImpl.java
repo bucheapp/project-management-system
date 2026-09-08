@@ -1,13 +1,18 @@
 package io.github.bucheapp.projectmanagementsystem.services;
 
 import java.time.Instant;
-import java.util.Set;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import io.github.bucheapp.projectmanagementsystem.dto.request.SearchTaskRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.TaskRequest;
+import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateTaskProgressRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateTaskRequest;
 import io.github.bucheapp.projectmanagementsystem.exception.ApiException;
 import io.github.bucheapp.projectmanagementsystem.models.Member;
@@ -67,7 +72,7 @@ public class TaskServiceImpl implements TaskService {
 				);
 	}
 	
-	public Set<Task> getAll(long userId,String projectDisplayId) {
+	public Page<Task> getAll(long userId,String projectDisplayId,SearchTaskRequest searchTaskRequest) {
 		Project project = projectRepository
 				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow(
@@ -86,7 +91,17 @@ public class TaskServiceImpl implements TaskService {
 						() -> new ApiException(HttpStatus.NOT_FOUND,"MEMBER_NOT_FOUND","Member not found")
 						);
 		
-		return taskRepository.findByProjectAndDeletedAtIsNull(project);
+		
+		Pageable pageable = PageRequest.of(
+				searchTaskRequest.getPage(),
+				searchTaskRequest.getSize(),
+				Sort.by(
+					searchTaskRequest.getDirection(),
+					searchTaskRequest.getSortBy()
+				)
+			);
+		
+		return taskRepository.findByProjectAndProgressAndDeletedAtIsNull(project,searchTaskRequest.getProgress(),pageable);
 	}
 	
 	public Task create(long userId,String projectDisplayId,TaskRequest taskRequest) {
@@ -213,6 +228,40 @@ public class TaskServiceImpl implements TaskService {
 		if (updateTaskRequest.getEndDate() != null) {
 			task.setEndDate(updateTaskRequest.getEndDate());
 		}
+		
+		taskRepository.save(task);
+	}
+	
+	public void updateProgress(long userId,String projectDisplayId,String taskDisplayId,UpdateTaskProgressRequest updateTaskProgressRequest) {
+		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
+				.orElseThrow(
+						() -> new ApiException(HttpStatus.NOT_FOUND,"PROJECT_NOT_FOUND","Project not found")
+						);
+		
+		Task task = taskRepository.findByDisplayIdAndDeletedAtIsNull(taskDisplayId).orElseThrow(
+				() -> new ApiException(HttpStatus.NOT_FOUND,"TASK_NOT_FOUND","Task not found")
+				);
+		
+		User user = userRepository.findById(userId).orElseThrow(
+				() -> new ApiException(HttpStatus.NOT_FOUND,"USER_NOT_FOUND","User not found")
+				);
+		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user,project).orElseThrow(
+				() -> new ApiException(HttpStatus.NOT_FOUND,"MEMBER_NOT_FOUND","Member not found")
+				);
+		
+		ProjectPermission editTaskProgressProjectPermission = projectPermissionRepository.findByName("EDIT_TASK_PROGRESS").orElseThrow(
+				() -> new ApiException(HttpStatus.NOT_FOUND,"PROJECT_PERMISSION_NOT_FOUND","Project permission not found")
+				);
+		
+		if(!member.getAllProjectPermissions().contains(editTaskProgressProjectPermission)) {
+			throw new ApiException(
+					HttpStatus.FORBIDDEN,
+					"PROJECT_PERMISSION_DENIED",
+					"You do not have permission to perform this action on this project."
+				);
+		}
+		
+		task.setProgress(updateTaskProgressRequest.getProgress());
 		
 		taskRepository.save(task);
 	}

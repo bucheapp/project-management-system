@@ -17,6 +17,8 @@ import { fetchWithAuth } from "../../utils/fetchWithAuth";
 import { getErrorMessage } from "../../utils/errorMessage";
 
 import styles from "./TaskEdit.module.css";
+import { toResourceUrl } from "../../utils/resourceUrl";
+import UserIcon from "../user/UserIcon";
 
 type TaskPriority =
     | "LOW"
@@ -766,6 +768,12 @@ const TaskEdit = () => {
 
     return (
         <div className={styles.container}>
+			<UserIcon
+				iconUrl={toResourceUrl(
+					"public/icons/",
+					user?.iconUrl || ""
+				)}
+			/>
             <div className={styles.formCard}>
                 <h1 className={styles.title}>
                     タスクを編集

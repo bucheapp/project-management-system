@@ -13,8 +13,9 @@ import EventNew from "./event/EventNew"
 import EventEdit from "./event/EventEdit"
 import EventDelete from "./event/EventDelete"
 import ProjectInfo from "./project/ProjectInfo"
-import Document from "./documents/Document"
-import Task from "./task/Task"
+import Documents from "./documents/Documents"
+import Tasks from "./task/Tasks"
+import TaskInfo from "./task/TaskInfo"
 
 function App() {
   return (
@@ -36,8 +37,9 @@ function App() {
         <Route path="/projects/:projectDisplayId/events/new" element={<EventNew />} />
         <Route path="/projects/:projectDisplayId/events/:eventDisplayId/edit" element={<EventEdit />} />
         <Route path="/projects/:projectDisplayId/events/:eventDisplayId/delete" element={<EventDelete />} />
-        <Route path="/projects/:projectDisplayId/documents" element={<Document />}/>
-        <Route path="/projects/:projectDisplayId/tasks" element={<Task />}/>
+        <Route path="/projects/:projectDisplayId/documents" element={<Documents />}/>
+        <Route path="/projects/:projectDisplayId/tasks" element={<Tasks />}/>
+        <Route path="/projects/:projectDisplayId/tasks/:taskDisplayId" element={<TaskInfo />}/>
       </Routes>
     </BrowserRouter>
     </>

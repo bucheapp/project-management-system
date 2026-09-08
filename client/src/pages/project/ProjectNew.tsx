@@ -10,6 +10,8 @@ import { getErrorMessage } from "../../utils/errorMessage";
 
 import styles from "./ProjectNew.module.css";
 import { useProject } from "../../contexts/ProjectContext";
+import UserIcon from "../user/UserIcon";
+import { toResourceUrl } from "../../utils/resourceUrl";
 
 type ProjectRequest = {
     title: string;
@@ -19,11 +21,11 @@ type ProjectRequest = {
 };
 
 type UserResponse = {
-  name: string;
-  displayId: string;
-  displayName: string;
-  iconUrl: string;
-  createAt: string;
+    name: string;
+    displayId: string;
+    displayName: string;
+    iconUrl: string;
+    createAt: string;
 };
 
 type MemberResponse = {
@@ -53,7 +55,7 @@ type ErrorResponse = {
 const ProjectNew = () => {
     const navigate = useNavigate();
 
-    const { user,setUser } = useUser();
+    const { user, setUser } = useUser();
     const { accessToken, setAccessToken } = useAccessToken();
     const { setProject } = useProject();
 
@@ -184,6 +186,12 @@ const ProjectNew = () => {
 
     return (
         <div className={styles.container}>
+            <UserIcon
+                iconUrl={toResourceUrl(
+                    "public/icons/",
+                    user?.iconUrl || ""
+                )}
+            />
             <div className={styles.formCard}>
                 <h1 className={styles.title}>
                     プロジェクトを作成

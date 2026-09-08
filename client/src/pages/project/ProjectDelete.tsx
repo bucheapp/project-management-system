@@ -13,6 +13,8 @@ import { fetchWithAuth } from "../../utils/fetchWithAuth";
 import { getErrorMessage } from "../../utils/errorMessage";
 
 import styles from "./ProjectDelete.module.css";
+import { toResourceUrl } from "../../utils/resourceUrl";
+import UserIcon from "../user/UserIcon";
 
 type UserResponse = {
 	name: string;
@@ -337,6 +339,12 @@ const ProjectDelete = () => {
 
 	return (
 		<div className={styles.container}>
+			<UserIcon
+				iconUrl={toResourceUrl(
+					"public/icons/",
+					user?.iconUrl || ""
+				)}
+			/>
 			<div className={styles.deleteCard}>
 				<h1 className={styles.title}>
 					プロジェクトを削除

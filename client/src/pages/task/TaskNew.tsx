@@ -14,6 +14,8 @@ import { getErrorMessage } from "../../utils/errorMessage";
 
 import styles from "./TaskNew.module.css";
 import { useTask, type Task } from "../../contexts/TaskContext";
+import UserIcon from "../user/UserIcon";
+import { toResourceUrl } from "../../utils/resourceUrl";
 
 type TaskPriority =
     | "LOW"
@@ -82,7 +84,7 @@ const TaskNew = () => {
     }>();
 
     const { user, setUser } = useUser();
-        const { setTask } = useTask();
+    const { setTask } = useTask();
     const { accessToken, setAccessToken } = useAccessToken();
     const { project, setProject } = useProject();
 
@@ -425,6 +427,12 @@ const TaskNew = () => {
 
     return (
         <div className={styles.container}>
+            <UserIcon
+                iconUrl={toResourceUrl(
+                    "public/icons/",
+                    user?.iconUrl || ""
+                )}
+            />
             <div className={styles.formCard}>
                 <h1 className={styles.title}>
                     タスクを作成

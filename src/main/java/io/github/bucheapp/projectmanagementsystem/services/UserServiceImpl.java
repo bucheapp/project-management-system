@@ -167,7 +167,8 @@ public class UserServiceImpl implements UserService {
 		}
 		
 		if(updateUserRequest.getIconFile() != null) {
-			//TODO : アイコン更新処理
+			String ionUrl = fileService.createIcon(updateUserRequest.getIconFile());
+			user.setIconUrl(ionUrl);
 		}
 		
 		userRepository.save(user);

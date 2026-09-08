@@ -129,14 +129,14 @@
     min-width: 0;
 }
 
-.ownerDisplayName {
+.ownerName {
     font-size: 15px;
     font-weight: 600;
     color: #333333;
     word-break: break-word;
 }
 
-.ownerDisplayId {
+.ownerDisplayName {
     margin-top: 3px;
     font-size: 13px;
     color: #888888;

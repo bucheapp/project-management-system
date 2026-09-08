@@ -17,6 +17,8 @@ import { fetchWithAuth } from "../../utils/fetchWithAuth";
 import { getErrorMessage } from "../../utils/errorMessage";
 
 import styles from "./TaskDelete.module.css";
+import { toResourceUrl } from "../../utils/resourceUrl";
+import UserIcon from "../user/UserIcon";
 
 type UserResponse = {
     name: string;
@@ -183,11 +185,11 @@ const TaskDelete = () => {
                         return;
                     }
                 }
-                
+
                 if (
                     project !== null &&
                     project.displayId ===
-                        projectDisplayId
+                    projectDisplayId
                 ) {
                     setProjectData(project);
                 } else {
@@ -279,7 +281,7 @@ const TaskDelete = () => {
                 if (
                     task !== null &&
                     task.displayId ===
-                        taskDisplayId
+                    taskDisplayId
                 ) {
                     setTaskData(task);
                     return;
@@ -559,6 +561,12 @@ const TaskDelete = () => {
 
     return (
         <div className={styles.container}>
+			<UserIcon
+				iconUrl={toResourceUrl(
+					"public/icons/",
+					user?.iconUrl || ""
+				)}
+			/>
             <div className={styles.formCard}>
                 <h1 className={styles.title}>
                     タスクを削除

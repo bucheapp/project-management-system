@@ -14,6 +14,7 @@ import { getErrorMessage } from "../../utils/errorMessage";
 import styles from "./ProjectInfo.module.css";
 import SideBar from "./SideBar";
 import { toResourceUrl } from "../../utils/resourceUrl";
+import UserIcon from "../user/UserIcon";
 
 type ProjectInfoResponse = {
     totalTaskCount: number;
@@ -229,6 +230,13 @@ const ProjectInfo = () => {
 
     return (
         <div className={styles.page}>
+            <UserIcon
+                iconUrl={toResourceUrl(
+                    "public/icons/",
+                    currentProject.owner.user.iconUrl
+                )}
+            />
+
             <SideBar
                 selected="info"
                 projectDisplayId={projectDisplayId}
@@ -306,30 +314,30 @@ const ProjectInfo = () => {
                                     "public/icons/",
                                     currentProject.owner.user.iconUrl
                                 )}
-                                alt={`${currentProject.owner.user.displayName}のアイコン`}
+                                alt={`${currentProject.owner.user.name}のアイコン`}
                             />
 
                             <div className={styles.ownerInfo}>
                                 <span
                                     className={
-                                        styles.ownerDisplayName
+                                        styles.ownerName
                                     }
                                 >
                                     {
                                         currentProject.owner.user
-                                            .displayName
+                                            .name
                                     }
                                 </span>
 
                                 <span
                                     className={
-                                        styles.ownerDisplayId
+                                        styles.ownerDisplayName
                                     }
                                 >
                                     @
                                     {
                                         currentProject.owner.user
-                                            .displayId
+                                            .displayName
                                     }
                                 </span>
                             </div>

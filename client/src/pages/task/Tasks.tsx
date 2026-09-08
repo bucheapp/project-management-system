@@ -8,8 +8,10 @@ import { getAccessToken } from "../../utils/auth";
 import { fetchWithAuth } from "../../utils/fetchWithAuth";
 import { getErrorMessage } from "../../utils/errorMessage";
 
-import styles from "./Task.module.css";
+import styles from "./Tasks.module.css";
 import SideBar from "../project/SideBar";
+import { toResourceUrl } from "../../utils/resourceUrl";
+import UserIcon from "../user/UserIcon";
 
 export type TaskType = "FEATURE" | "ISSUE";
 
@@ -101,7 +103,7 @@ const priorityOrder: Record<TaskPriority, number> = {
 	LOW: 3,
 };
 
-const Task = () => {
+const Tasks = () => {
 	const navigate = useNavigate();
 
 	const { projectDisplayId } = useParams<{
@@ -307,6 +309,12 @@ const Task = () => {
 		);
 	};
 
+	const handleTaskClick = (taskDisplayId: string) => {
+		navigate(
+			`/projects/${projectDisplayId}/tasks/${taskDisplayId}`
+		);
+	};
+
 	const handleProgressChange = (
 		progress: TaskProgress
 	) => {
@@ -402,6 +410,13 @@ const Task = () => {
 
 	return (
 		<div className={styles.page}>
+            <UserIcon
+                iconUrl={toResourceUrl(
+                    "public/icons/",
+                    user?.iconUrl || ""
+                )}
+            />
+
 			<SideBar
 				selected="task"
 				projectDisplayId={projectDisplayId}
@@ -463,6 +478,11 @@ const Task = () => {
 								<div
 									key={task.displayId}
 									className={styles.task}
+									onClick={() =>
+										handleTaskClick(
+											task.displayId
+										)
+									}
 								>
 									<div
 										className={
@@ -594,4 +614,4 @@ const Task = () => {
 	);
 };
 
-export default Task;
+export default Tasks;

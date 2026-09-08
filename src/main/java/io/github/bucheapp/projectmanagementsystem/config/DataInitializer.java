@@ -116,6 +116,9 @@ public class DataInitializer implements CommandLineRunner {
 
 		ProjectPermission editTaskProjectPermission =
 				createProjectPermissionIfNotExists("EDIT_TASK");
+		
+		ProjectPermission editTaskProgressProjectPermission =
+				createProjectPermissionIfNotExists("EDIT_TASK_PROGRESS");
 
 		ProjectPermission deleteTaskProjectPermission =
 				createProjectPermissionIfNotExists("DELETE_TASK");
@@ -229,28 +232,28 @@ public class DataInitializer implements CommandLineRunner {
 		ProjectPermission deleteDocumentProjectPermission =
 				createProjectPermissionIfNotExists("DELETE_DOCUMENT");
 
-
 		// ProjectRole
 
 		ProjectRole superAdminProjectRole =
 				createProjectRoleIfNotExists("SUPER_ADMIN");
 
-
+		
 		superAdminProjectRole.getProjectPermissions().add(editProjectPermission);
 		superAdminProjectRole.getProjectPermissions().add(deleteProjectPermission);
 
-
+		
 		superAdminProjectRole.getProjectPermissions().add(viewProjectCommentProjectPermission);
 		superAdminProjectRole.getProjectPermissions().add(createProjectCommentProjectPermission);
 		superAdminProjectRole.getProjectPermissions().add(editProjectCommentProjectPermission);
 		superAdminProjectRole.getProjectPermissions().add(deleteProjectCommentProjectPermission);
 
-
+		
 		superAdminProjectRole.getProjectPermissions().add(createTaskProjectPermission);
+		superAdminProjectRole.getProjectPermissions().add(editTaskProgressProjectPermission);
 		superAdminProjectRole.getProjectPermissions().add(editTaskProjectPermission);
 		superAdminProjectRole.getProjectPermissions().add(deleteTaskProjectPermission);
 
-
+		
 		superAdminProjectRole.getProjectPermissions().add(viewTaskCommentProjectPermission);
 		superAdminProjectRole.getProjectPermissions().add(createTaskCommentProjectPermission);
 		superAdminProjectRole.getProjectPermissions().add(editTaskCommentProjectPermission);
@@ -316,6 +319,7 @@ public class DataInitializer implements CommandLineRunner {
 
 		adminProjectRole.getProjectPermissions().add(createTaskProjectPermission);
 		adminProjectRole.getProjectPermissions().add(editTaskProjectPermission);
+		adminProjectRole.getProjectPermissions().add(editTaskProgressProjectPermission);
 		adminProjectRole.getProjectPermissions().add(deleteTaskProjectPermission);
 
 

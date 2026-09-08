@@ -45,7 +45,6 @@ public class Event {
 	private Member creator;
 	
 	@Column
-	@NotNull
 	@Enumerated(EnumType.STRING)
 	private EventProgress progress;
 	
@@ -64,6 +63,7 @@ public class Event {
 	private Instant startDate;
 	
 	@Column
+	@NotNull
 	private Instant endDate;
 	
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)

@@ -26,7 +26,7 @@ import {
 
 import type {
     DocumentResponse,
-} from "./Document";
+} from "./Documents";
 
 import styles from "./DocumentViewer.module.css";
 import { toResourceUrl } from "../../utils/resourceUrl";

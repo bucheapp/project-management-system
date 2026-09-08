@@ -1,5 +1,5 @@
-import styles from "./Document.module.css";
-import type { DocumentResponse } from "./Document";
+import styles from "./Documents.module.css";
+import type { DocumentResponse } from "./Documents";
 
 type CardProps = {
     document: DocumentResponse;

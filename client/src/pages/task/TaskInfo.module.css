@@ -1,0 +1,578 @@
+.page {
+	display: flex;
+	width: 100%;
+	min-height: 100vh;
+	background-color: #f8f8f8;
+}
+
+.content {
+	flex: 1;
+	width: auto;
+	min-width: 0;
+	padding: 40px 20px;
+	box-sizing: border-box;
+}
+
+.header {
+	position: relative;
+
+	width: 100%;
+	max-width: 1000px;
+
+	margin: 0 auto 24px;
+
+	display: flex;
+	justify-content: center;
+	align-items: center;
+
+	min-height: 42px;
+}
+
+.title {
+	margin: 0;
+
+	font-size: 24px;
+	font-weight: 700;
+
+	color: #222222;
+
+	text-align: center;
+}
+
+.backButton {
+	position: absolute;
+	left: 0;
+
+	padding: 9px 14px;
+
+	border: 1px solid #dddddd;
+	border-radius: 7px;
+
+	background-color: #ffffff;
+	color: #333333;
+
+	font-size: 13px;
+
+	cursor: pointer;
+
+	transition:
+		background-color 0.2s ease,
+		border-color 0.2s ease;
+}
+
+.backButton:hover {
+	background-color: #f5f5f5;
+	border-color: #cccccc;
+}
+
+.taskInfo {
+	width: 100%;
+	max-width: 1000px;
+
+	margin: 0 auto 28px;
+	padding: 24px;
+
+	box-sizing: border-box;
+
+	background-color: #ffffff;
+
+	border: 1px solid #eeeeee;
+	border-radius: 12px;
+
+	box-shadow:
+		0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.taskHeader {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+
+	gap: 16px;
+
+	margin-bottom: 18px;
+}
+
+.taskHeaderLeft {
+	display: flex;
+	align-items: center;
+
+	gap: 8px;
+}
+
+.type,
+.priority {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+
+	padding: 5px 10px;
+
+	border-radius: 6px;
+
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.feature {
+	background-color: #e8f1ff;
+	color: #2563eb;
+}
+
+.issue {
+	background-color: #fff0f0;
+	color: #dc2626;
+}
+
+.priority {
+	background-color: #f3f4f6;
+	color: #555555;
+}
+
+.priorityURGENT {
+	background-color: #fee2e2;
+	color: #dc2626;
+}
+
+.priorityHIGH {
+	background-color: #ffedd5;
+	color: #ea580c;
+}
+
+.priorityMEDIUM {
+	background-color: #fef3c7;
+	color: #b45309;
+}
+
+.priorityLOW {
+	background-color: #f3f4f6;
+	color: #666666;
+}
+
+.displayId {
+	font-size: 12px;
+	color: #999999;
+
+	word-break: break-all;
+}
+
+.taskTitle {
+	margin: 0 0 14px;
+
+	font-size: 22px;
+	font-weight: 700;
+	line-height: 1.4;
+
+	color: #222222;
+
+	word-break: break-word;
+}
+
+.taskContent {
+	margin: 0 0 24px;
+
+	font-size: 14px;
+	line-height: 1.8;
+
+	color: #555555;
+
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.details {
+	display: flex;
+	flex-direction: column;
+
+	gap: 18px;
+
+	padding-top: 20px;
+
+	border-top: 1px solid #eeeeee;
+}
+
+.detail {
+	display: flex;
+	align-items: flex-start;
+
+	gap: 24px;
+}
+
+.detailLabel {
+	flex-shrink: 0;
+
+	width: 70px;
+
+	font-size: 13px;
+	font-weight: 600;
+
+	color: #777777;
+}
+
+.member {
+	display: flex;
+	align-items: center;
+
+	gap: 8px;
+
+	font-size: 14px;
+	color: #333333;
+}
+
+.avatar {
+	width: 32px;
+	height: 32px;
+
+	border-radius: 50%;
+
+	object-fit: cover;
+
+	background-color: #eeeeee;
+}
+
+.assigneeList {
+	display: flex;
+	flex-wrap: wrap;
+
+	gap: 12px 20px;
+}
+
+.noAssignee {
+	font-size: 14px;
+	color: #999999;
+}
+
+.dateArea {
+	display: flex;
+
+	gap: 40px;
+
+	margin-top: 2px;
+}
+
+.date {
+	display: flex;
+	align-items: center;
+
+	gap: 14px;
+
+	font-size: 13px;
+	color: #555555;
+}
+
+/* プロジェクト編集ボタン */
+
+.editSection {
+	margin-top: 24px;
+	padding-top: 20px;
+
+	border-top: 1px solid #eeeeee;
+}
+
+.editButton {
+	width: 100%;
+	height: 44px;
+
+	border: none;
+	border-radius: 6px;
+
+	background-color: #333333;
+	color: #ffffff;
+
+	font-size: 14px;
+	font-weight: 600;
+
+	cursor: pointer;
+
+	transition:
+		background-color 0.2s ease;
+}
+
+.editButton:hover {
+	background-color: #222222;
+}
+
+.editButton:active {
+	background-color: #111111;
+}
+
+.progressTitle {
+	width: 100%;
+	max-width: 1000px;
+
+	margin: 0 auto 12px;
+
+	font-size: 18px;
+	font-weight: 700;
+
+	color: #222222;
+}
+
+.updating {
+	width: 100%;
+	max-width: 1000px;
+
+	margin: 0 auto 12px;
+
+	font-size: 13px;
+	color: #777777;
+}
+
+.progressBoard {
+	width: 100%;
+	max-width: 1000px;
+
+	margin: 0 auto;
+
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+
+	gap: 16px;
+}
+
+.progressColumn {
+	min-width: 0;
+	min-height: 260px;
+
+	padding: 14px;
+
+	box-sizing: border-box;
+
+	background-color: #f1f1f1;
+
+	border: 2px dashed #dddddd;
+	border-radius: 10px;
+
+	transition:
+		background-color 0.15s ease,
+		border-color 0.15s ease;
+}
+
+.progressColumn:hover {
+	background-color: #eeeeee;
+	border-color: #cccccc;
+}
+
+.currentColumn {
+	background-color: #ffffff;
+	border: 2px solid #2563eb;
+}
+
+.currentColumn:hover {
+	background-color: #ffffff;
+	border-color: #2563eb;
+}
+
+.columnHeader {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+
+	gap: 8px;
+
+	margin-bottom: 14px;
+
+	font-size: 14px;
+	font-weight: 600;
+
+	color: #444444;
+}
+
+.currentLabel {
+	padding: 3px 7px;
+
+	border-radius: 5px;
+
+	background-color: #e8f1ff;
+	color: #2563eb;
+
+	font-size: 10px;
+	font-weight: 600;
+}
+
+.dragTask {
+	padding: 14px;
+
+	background-color: #ffffff;
+
+	border: 1px solid #eeeeee;
+	border-radius: 8px;
+
+	box-shadow:
+		0 2px 6px rgba(0, 0, 0, 0.06);
+
+	cursor: grab;
+
+	transition:
+		transform 0.15s ease,
+		box-shadow 0.15s ease;
+}
+
+.dragTask:hover {
+	transform: translateY(-2px);
+
+	box-shadow:
+		0 6px 14px rgba(0, 0, 0, 0.1);
+}
+
+.dragTask:active {
+	cursor: grabbing;
+}
+
+.dragTaskTitle {
+	margin-bottom: 7px;
+
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.4;
+
+	color: #222222;
+
+	word-break: break-word;
+}
+
+.dragTaskId {
+	margin-bottom: 10px;
+
+	font-size: 11px;
+	color: #999999;
+
+	word-break: break-all;
+}
+
+.dragTaskProgress {
+	display: inline-block;
+
+	padding: 4px 7px;
+
+	border-radius: 5px;
+
+	background-color: #f3f4f6;
+	color: #666666;
+
+	font-size: 10px;
+	font-weight: 600;
+}
+
+.createdInfo {
+	width: 100%;
+	max-width: 1000px;
+
+	margin: 16px auto 0;
+
+	font-size: 12px;
+	color: #999999;
+
+	text-align: right;
+}
+
+.message {
+	width: 100%;
+	max-width: 1000px;
+
+	margin: 0 auto;
+
+	color: #666666;
+	font-size: 15px;
+}
+
+.empty {
+	width: 100%;
+	max-width: 1000px;
+
+	margin: 40px auto 0;
+
+	color: #666666;
+	font-size: 15px;
+
+	text-align: center;
+}
+
+.error {
+	width: 100%;
+	max-width: 1000px;
+
+	margin: 0 auto;
+
+	color: #d32f2f;
+	font-size: 15px;
+
+	text-align: center;
+}
+
+.errorMessage {
+	width: 100%;
+	max-width: 1000px;
+
+	margin: 0 auto 20px;
+
+	color: #d32f2f;
+	font-size: 14px;
+}
+
+@media (max-width: 900px) {
+	.progressBoard {
+		grid-template-columns: repeat(2, 1fr);
+	}
+
+	.dateArea {
+		flex-direction: column;
+		gap: 12px;
+	}
+}
+
+@media (max-width: 600px) {
+	.content {
+		padding: 20px 12px;
+	}
+
+	.header {
+		justify-content: flex-start;
+	}
+
+	.title {
+		margin-left: 110px;
+
+		font-size: 21px;
+	}
+
+	.backButton {
+		padding: 8px 10px;
+
+		font-size: 12px;
+	}
+
+	.taskInfo {
+		padding: 18px;
+	}
+
+	.taskHeader {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+
+	.taskTitle {
+		font-size: 19px;
+	}
+
+	.detail {
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.detailLabel {
+		width: auto;
+	}
+
+	.progressBoard {
+		grid-template-columns: 1fr;
+	}
+
+	.progressColumn {
+		min-height: 180px;
+	}
+
+	.createdInfo {
+		text-align: left;
+	}
+}

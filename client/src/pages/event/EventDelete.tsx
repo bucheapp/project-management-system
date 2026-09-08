@@ -17,6 +17,8 @@ import { fetchWithAuth } from "../../utils/fetchWithAuth";
 import { getErrorMessage } from "../../utils/errorMessage";
 
 import styles from "./EventDelete.module.css";
+import UserIcon from "../user/UserIcon";
+import { toResourceUrl } from "../../utils/resourceUrl";
 
 type UserResponse = {
     name: string;
@@ -189,7 +191,7 @@ const EventDelete = () => {
                 if (
                     project !== null &&
                     project.displayId ===
-                        projectDisplayId
+                    projectDisplayId
                 ) {
                     setProjectData(project);
                 } else {
@@ -281,7 +283,7 @@ const EventDelete = () => {
                 if (
                     event !== null &&
                     event.displayId ===
-                        eventDisplayId
+                    eventDisplayId
                 ) {
                     setEventData(event);
                     return;
@@ -602,6 +604,12 @@ const EventDelete = () => {
 
     return (
         <div className={styles.container}>
+            <UserIcon
+                iconUrl={toResourceUrl(
+                    "public/icons/",
+                    user?.iconUrl || ""
+                )}
+            />
             <div className={styles.formCard}>
                 <h1 className={styles.title}>
                     イベントを削除

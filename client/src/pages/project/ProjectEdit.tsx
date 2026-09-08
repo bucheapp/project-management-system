@@ -13,6 +13,8 @@ import { fetchWithAuth } from "../../utils/fetchWithAuth";
 import { getErrorMessage } from "../../utils/errorMessage";
 
 import styles from "./ProjectEdit.module.css";
+import UserIcon from "../user/UserIcon";
+import { toResourceUrl } from "../../utils/resourceUrl";
 
 type UpdateProjectRequest = {
 	title: string;
@@ -236,8 +238,8 @@ const ProjectEdit = () => {
 					if (!Number.isNaN(date.getTime())) {
 						const localDate = new Date(
 							date.getTime() -
-								date.getTimezoneOffset() *
-									60000
+							date.getTimezoneOffset() *
+							60000
 						);
 
 						setStartDate(
@@ -259,8 +261,8 @@ const ProjectEdit = () => {
 					if (!Number.isNaN(date.getTime())) {
 						const localDate = new Date(
 							date.getTime() -
-								date.getTimezoneOffset() *
-									60000
+							date.getTimezoneOffset() *
+							60000
 						);
 
 						setEndDate(
@@ -372,14 +374,14 @@ const ProjectEdit = () => {
 					noStartDate || !startDate
 						? null
 						: new Date(
-								startDate
-							).toISOString(),
+							startDate
+						).toISOString(),
 				endDate:
 					noEndDate || !endDate
 						? null
 						: new Date(
-								endDate
-							).toISOString(),
+							endDate
+						).toISOString(),
 				isArchive,
 			};
 
@@ -440,6 +442,12 @@ const ProjectEdit = () => {
 
 	return (
 		<div className={styles.container}>
+			<UserIcon
+				iconUrl={toResourceUrl(
+					"public/icons/",
+					user?.iconUrl || ""
+				)}
+			/>
 			<div className={styles.formCard}>
 				<h1 className={styles.title}>
 					プロジェクトを編集

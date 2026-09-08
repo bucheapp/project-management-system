@@ -112,14 +112,9 @@ public class EventServiceImpl implements EventService {
 		event.setTitle(eventRequest.getTitle());
 		event.setContent(eventRequest.getContent());
 		event.setCreator(member);
-		event.setProgress(eventRequest.getProgress());
 		event.setType(eventRequest.getType());
 		event.setPriority(eventRequest.getPriority());
-		if(event.getStartDate() == null) {
-			event.setStartDate(Instant.now());
-		} else {
-			event.setStartDate(eventRequest.getStartDate());
-		}
+		event.setStartDate(eventRequest.getStartDate());
 		event.setEndDate(eventRequest.getEndDate());
 		event.setProject(project);
 		event.setCreatedAt(Instant.now());
@@ -170,10 +165,6 @@ public class EventServiceImpl implements EventService {
 
 		if (updateEventRequest.getContent() != null) {
 			event.setContent(updateEventRequest.getContent());
-		}
-
-		if (updateEventRequest.getProgress() != null) {
-			event.setProgress(updateEventRequest.getProgress());
 		}
 
 		if (updateEventRequest.getType() != null) {

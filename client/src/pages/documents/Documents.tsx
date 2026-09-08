@@ -8,10 +8,12 @@ import { getAccessToken } from "../../utils/auth";
 import { fetchWithAuth } from "../../utils/fetchWithAuth";
 import { getErrorMessage } from "../../utils/errorMessage";
 
-import styles from "./Document.module.css";
+import styles from "./Documents.module.css";
 import SideBar from "../project/SideBar";
 import Card from "./Card";
 import DocumentViewer from "./DocumentViewer";
+import UserIcon from "../user/UserIcon";
+import { toResourceUrl } from "../../utils/resourceUrl";
 
 export type DocumentResponse = {
     url: string;
@@ -32,7 +34,7 @@ const DEFAULT_SIZE = 10;
 const DEFAULT_SORT_BY = "createdAt";
 const DEFAULT_DIRECTION = "DESC";
 
-const Document = () => {
+const Documents = () => {
     const { projectDisplayId } = useParams<{
         projectDisplayId: string;
     }>();
@@ -460,6 +462,13 @@ const Document = () => {
 
     return (
         <div className={styles.page}>
+            <UserIcon
+                iconUrl={toResourceUrl(
+                    "public/icons/",
+                    user?.iconUrl || ""
+                )}
+            />
+
             <SideBar
                 selected="document"
                 projectDisplayId={projectDisplayId}
@@ -559,4 +568,4 @@ const Document = () => {
     );
 };
 
-export default Document;
+export default Documents;

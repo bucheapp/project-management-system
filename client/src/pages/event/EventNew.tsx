@@ -17,17 +17,14 @@ import { fetchWithAuth } from "../../utils/fetchWithAuth";
 import { getErrorMessage } from "../../utils/errorMessage";
 
 import styles from "./EventNew.module.css";
+import UserIcon from "../user/UserIcon";
+import { toResourceUrl } from "../../utils/resourceUrl";
 
 type EventPriority =
 	| "LOW"
 	| "MEDIUM"
 	| "HIGH"
 	| "URGENT";
-
-type EventProgress =
-	| "PREPARING"
-	| "STARTED"
-	| "FINISHED";
 
 type EventType =
 	| "TOURNAMENT"
@@ -47,7 +44,6 @@ type EventType =
 type EventRequest = {
 	title: string;
 	content: string;
-	progress: EventProgress;
 	type: EventType;
 	priority: EventPriority;
 	startDate: string | null;
@@ -104,9 +100,6 @@ const EventNew = () => {
 	const [title, setTitle] = useState("");
 	const [content, setContent] = useState("");
 
-	const [progress, setProgress] =
-		useState<EventProgress>("PREPARING");
-
 	const [type, setType] =
 		useState<EventType>("OTHER");
 
@@ -115,9 +108,6 @@ const EventNew = () => {
 
 	const [startDate, setStartDate] = useState("");
 	const [endDate, setEndDate] = useState("");
-
-	const [noStartDate, setNoStartDate] = useState(false);
-	const [noEndDate, setNoEndDate] = useState(false);
 
 	const [loading, setLoading] = useState(true);
 	const [saving, setSaving] = useState(false);
@@ -355,21 +345,18 @@ const EventNew = () => {
 			const eventRequest: EventRequest = {
 				title,
 				content,
-				progress,
 				type,
 				priority,
-				startDate:
-					noStartDate || !startDate
-						? null
-						: new Date(
+				startDate: startDate
+					? new Date(
 							startDate
-						).toISOString(),
-				endDate:
-					noEndDate || !endDate
-						? null
-						: new Date(
+						).toISOString()
+					: null,
+				endDate: endDate
+					? new Date(
 							endDate
-						).toISOString(),
+						).toISOString()
+					: null,
 			};
 
 			const response = await fetchWithAuth({
@@ -436,6 +423,13 @@ const EventNew = () => {
 
 	return (
 		<div className={styles.container}>
+			<UserIcon
+				iconUrl={toResourceUrl(
+					"public/icons/",
+					user?.iconUrl || ""
+				)}
+			/>
+
 			<div className={styles.formCard}>
 				<h1 className={styles.title}>
 					イベントを作成
@@ -524,87 +518,41 @@ const EventNew = () => {
 							<option value="TOURNAMENT">
 								トーナメント
 							</option>
-
 							<option value="COMPETITION">
 								競技
 							</option>
-
 							<option value="MATCH">
 								試合
 							</option>
-
 							<option value="CONFERENCE">
 								カンファレンス
 							</option>
-
 							<option value="SEMINAR">
 								セミナー
 							</option>
-
 							<option value="WORKSHOP">
 								ワークショップ
 							</option>
-
 							<option value="MEETING">
 								ミーティング
 							</option>
-
 							<option value="FESTIVAL">
 								フェスティバル
 							</option>
-
 							<option value="EXHIBITION">
 								展示会
 							</option>
-
 							<option value="CONCERT">
 								コンサート
 							</option>
-
 							<option value="CEREMONY">
 								式典
 							</option>
-
 							<option value="CAMPAIGN">
 								キャンペーン
 							</option>
-
 							<option value="OTHER">
 								その他
-							</option>
-						</select>
-					</div>
-
-					<div className={styles.field}>
-						<label
-							className={styles.label}
-							htmlFor="progress"
-						>
-							進捗
-						</label>
-
-						<select
-							id="progress"
-							className={styles.input}
-							value={progress}
-							onChange={(event) =>
-								setProgress(
-									event.target
-										.value as EventProgress
-								)
-							}
-							disabled={saving}
-						>
-							<option value="PREPARING">
-								準備中
-							</option>
-
-							<option value="STARTED">
-								開始
-							</option>
-
-							<option value="FINISHED">
-								終了
 							</option>
 						</select>
 					</div>
@@ -632,15 +580,12 @@ const EventNew = () => {
 							<option value="LOW">
 								低
 							</option>
-
 							<option value="MEDIUM">
 								中
 							</option>
-
 							<option value="HIGH">
 								高
 							</option>
-
 							<option value="URGENT">
 								緊急
 							</option>
@@ -665,39 +610,8 @@ const EventNew = () => {
 									event.target.value
 								)
 							}
-							disabled={
-								noStartDate ||
-								saving
-							}
+							disabled={saving}
 						/>
-
-						<label
-							className={
-								styles.checkboxLabel
-							}
-						>
-							<input
-								type="checkbox"
-								checked={noStartDate}
-								onChange={(event) => {
-									const checked =
-										event.target
-											.checked;
-
-									setNoStartDate(
-										checked
-									);
-
-									if (checked) {
-										setStartDate(
-											""
-										);
-									}
-								}}
-								disabled={saving}
-							/>
-							指定しない
-						</label>
 					</div>
 
 					<div className={styles.field}>
@@ -718,39 +632,8 @@ const EventNew = () => {
 									event.target.value
 								)
 							}
-							disabled={
-								noEndDate ||
-								saving
-							}
+							disabled={saving}
 						/>
-
-						<label
-							className={
-								styles.checkboxLabel
-							}
-						>
-							<input
-								type="checkbox"
-								checked={noEndDate}
-								onChange={(event) => {
-									const checked =
-										event.target
-											.checked;
-
-									setNoEndDate(
-										checked
-									);
-
-									if (checked) {
-										setEndDate(
-											""
-										);
-									}
-								}}
-								disabled={saving}
-							/>
-							指定しない
-						</label>
 					</div>
 
 					<div className={styles.buttons}>

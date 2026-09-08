@@ -3,7 +3,6 @@ package io.github.bucheapp.projectmanagementsystem.dto.request;
 import java.time.Instant;
 
 import io.github.bucheapp.projectmanagementsystem.models.EventPriority;
-import io.github.bucheapp.projectmanagementsystem.models.EventProgress;
 import io.github.bucheapp.projectmanagementsystem.models.EventType;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -13,7 +12,6 @@ import lombok.NoArgsConstructor;
 public class UpdateEventRequest {
 	private String title;
 	private String content;
-	private EventProgress progress;
 	private EventType type;
 	private EventPriority priority;
 	private Instant startDate;

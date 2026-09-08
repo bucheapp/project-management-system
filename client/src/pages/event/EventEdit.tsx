@@ -17,17 +17,14 @@ import { fetchWithAuth } from "../../utils/fetchWithAuth";
 import { getErrorMessage } from "../../utils/errorMessage";
 
 import styles from "./EventEdit.module.css";
+import UserIcon from "../user/UserIcon";
+import { toResourceUrl } from "../../utils/resourceUrl";
 
 type EventPriority =
 	| "LOW"
 	| "MEDIUM"
 	| "HIGH"
 	| "URGENT";
-
-type EventProgress =
-	| "PREPARING"
-	| "STARTED"
-	| "FINISHED";
 
 type EventType =
 	| "TOURNAMENT"
@@ -95,7 +92,6 @@ type ErrorResponse = {
 type EventRequest = {
 	title: string;
 	content: string;
-	progress: EventProgress;
 	type: EventType;
 	priority: EventPriority;
 	startDate: string | null;
@@ -146,6 +142,35 @@ const toProject = (
 	};
 };
 
+const toDateTimeLocalValue = (
+	date: Date
+): string => {
+	const year =
+		date.getFullYear();
+
+	const month =
+		String(
+			date.getMonth() + 1
+		).padStart(2, "0");
+
+	const day =
+		String(
+			date.getDate()
+		).padStart(2, "0");
+
+	const hours =
+		String(
+			date.getHours()
+		).padStart(2, "0");
+
+	const minutes =
+		String(
+			date.getMinutes()
+		).padStart(2, "0");
+
+	return `${year}-${month}-${day}T${hours}:${minutes}`;
+};
+
 const EventEdit = () => {
 	const navigate = useNavigate();
 
@@ -183,9 +208,6 @@ const EventEdit = () => {
 	const [content, setContent] =
 		useState("");
 
-	const [progress, setProgress] =
-		useState<EventProgress>("PREPARING");
-
 	const [type, setType] =
 		useState<EventType>("OTHER");
 
@@ -197,12 +219,6 @@ const EventEdit = () => {
 
 	const [endDate, setEndDate] =
 		useState("");
-
-	const [noStartDate, setNoStartDate] =
-		useState(false);
-
-	const [noEndDate, setNoEndDate] =
-		useState(false);
 
 	const [loading, setLoading] =
 		useState(true);
@@ -361,15 +377,16 @@ const EventEdit = () => {
 					event.displayId ===
 						eventDisplayId
 				) {
-					setTitle(event.title);
-					setContent(event.content);
+					setTitle(
+						event.title
+					);
+
+					setContent(
+						event.content
+					);
 
 					setType(
 						event.type as EventType
-					);
-
-					setProgress(
-						event.progress as EventProgress
 					);
 
 					setPriority(
@@ -387,15 +404,8 @@ const EventEdit = () => {
 								date
 							)
 						);
-
-						setNoStartDate(
-							false
-						);
 					} else {
 						setStartDate("");
-						setNoStartDate(
-							true
-						);
 					}
 
 					if (event.endDate) {
@@ -409,15 +419,8 @@ const EventEdit = () => {
 								date
 							)
 						);
-
-						setNoEndDate(
-							false
-						);
 					} else {
 						setEndDate("");
-						setNoEndDate(
-							true
-						);
 					}
 				} else {
 					const eventResponse =
@@ -525,10 +528,6 @@ const EventEdit = () => {
 						targetEvent.type as EventType
 					);
 
-					setProgress(
-						targetEvent.progress as EventProgress
-					);
-
 					setPriority(
 						targetEvent.priority as EventPriority
 					);
@@ -546,15 +545,8 @@ const EventEdit = () => {
 								date
 							)
 						);
-
-						setNoStartDate(
-							false
-						);
 					} else {
 						setStartDate("");
-						setNoStartDate(
-							true
-						);
 					}
 
 					if (
@@ -570,15 +562,8 @@ const EventEdit = () => {
 								date
 							)
 						);
-
-						setNoEndDate(
-							false
-						);
 					} else {
 						setEndDate("");
-						setNoEndDate(
-							true
-						);
 					}
 				}
 			} catch (error) {
@@ -704,25 +689,20 @@ const EventEdit = () => {
 			const eventRequest: EventRequest = {
 				title,
 				content,
-				progress,
 				type,
 				priority,
 
-				startDate:
-					noStartDate ||
-					!startDate
-						? null
-						: new Date(
-								startDate
-							).toISOString(),
+				startDate: startDate
+					? new Date(
+							startDate
+						).toISOString()
+					: null,
 
-				endDate:
-					noEndDate ||
-					!endDate
-						? null
-						: new Date(
-								endDate
-							).toISOString(),
+				endDate: endDate
+					? new Date(
+							endDate
+						).toISOString()
+					: null,
 			};
 
 			const response =
@@ -797,6 +777,13 @@ const EventEdit = () => {
 
 	return (
 		<div className={styles.container}>
+			<UserIcon
+				iconUrl={toResourceUrl(
+					"public/icons/",
+					user?.iconUrl || ""
+				)}
+			/>
+
 			<div className={styles.formCard}>
 				<h1 className={styles.title}>
 					イベントを編集
@@ -995,55 +982,6 @@ const EventEdit = () => {
 							className={
 								styles.label
 							}
-							htmlFor="progress"
-						>
-							進捗
-						</label>
-
-						<select
-							id="progress"
-							className={
-								styles.input
-							}
-							value={
-								progress
-							}
-							onChange={(
-								event
-							) =>
-								setProgress(
-									event
-										.target
-										.value as EventProgress
-								)
-							}
-							disabled={
-								saving
-							}
-						>
-							<option value="PREPARING">
-								準備中
-							</option>
-
-							<option value="STARTED">
-								開始
-							</option>
-
-							<option value="FINISHED">
-								終了
-							</option>
-						</select>
-					</div>
-
-					<div
-						className={
-							styles.field
-						}
-					>
-						<label
-							className={
-								styles.label
-							}
 							htmlFor="priority"
 						>
 							優先度
@@ -1121,48 +1059,9 @@ const EventEdit = () => {
 								)
 							}
 							disabled={
-								noStartDate ||
 								saving
 							}
 						/>
-
-						<label
-							className={
-								styles.checkboxLabel
-							}
-						>
-							<input
-								type="checkbox"
-								checked={
-									noStartDate
-								}
-								onChange={(
-									event
-								) => {
-									const checked =
-										event
-											.target
-											.checked;
-
-									setNoStartDate(
-										checked
-									);
-
-									if (
-										checked
-									) {
-										setStartDate(
-											""
-										);
-									}
-								}}
-								disabled={
-									saving
-								}
-							/>
-
-							指定しない
-						</label>
 					</div>
 
 					<div
@@ -1196,48 +1095,9 @@ const EventEdit = () => {
 								)
 							}
 							disabled={
-								noEndDate ||
 								saving
 							}
 						/>
-
-						<label
-							className={
-								styles.checkboxLabel
-							}
-						>
-							<input
-								type="checkbox"
-								checked={
-									noEndDate
-								}
-								onChange={(
-									event
-								) => {
-									const checked =
-										event
-											.target
-											.checked;
-
-									setNoEndDate(
-										checked
-									);
-
-									if (
-										checked
-									) {
-										setEndDate(
-											""
-										);
-									}
-								}}
-								disabled={
-									saving
-								}
-							/>
-
-							指定しない
-						</label>
 					</div>
 
 					<div
@@ -1278,35 +1138,6 @@ const EventEdit = () => {
 			</div>
 		</div>
 	);
-};
-
-const toDateTimeLocalValue = (
-	date: Date
-): string => {
-	const year =
-		date.getFullYear();
-
-	const month =
-		String(
-			date.getMonth() + 1
-		).padStart(2, "0");
-
-	const day =
-		String(
-			date.getDate()
-		).padStart(2, "0");
-
-	const hours =
-		String(
-			date.getHours()
-		).padStart(2, "0");
-
-	const minutes =
-		String(
-			date.getMinutes()
-		).padStart(2, "0");
-
-	return `${year}-${month}-${day}T${hours}:${minutes}`;
 };
 
 export default EventEdit;
