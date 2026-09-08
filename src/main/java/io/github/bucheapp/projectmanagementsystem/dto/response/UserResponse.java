@@ -13,6 +13,7 @@ public class UserResponse {
 	private String displayId;
 	private String displayName;
 	private String iconUrl;
+	private PermissionResponses permissions;
 	private Instant createdAt;
 	private Instant updatedAt;
 
@@ -21,6 +22,7 @@ public class UserResponse {
 		this.iconUrl = user.getIconUrl();
 		this.displayId = user.getDisplayId();
 		this.displayName = user.getDisplayName();
+		this.permissions = new PermissionResponses(user.getAllPermissions());
 		this.createdAt = user.getCreatedAt();
 		this.updatedAt = user.getUpdatedAt();
 	}

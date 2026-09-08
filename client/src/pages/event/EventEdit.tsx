@@ -47,7 +47,8 @@ type UserResponse = {
 	displayName: string;
 	iconUrl: string;
 	createdAt: string;
-	updatedAt: string
+	updatedAt: string;
+    permissions: Set<string>;
 };
 
 type ApiMemberResponse = {

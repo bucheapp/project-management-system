@@ -12,6 +12,7 @@ type User = {
     iconUrl: string;
     createdAt: string;
     updatedAt: string;
+    permissions: Set<string>;
 };
 
 type Member = {

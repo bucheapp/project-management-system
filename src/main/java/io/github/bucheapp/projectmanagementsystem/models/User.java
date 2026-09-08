@@ -98,6 +98,6 @@ public class User {
 		allPermissions.addAll(rolePermissions);
 		allPermissions.addAll(permissions);
 		
-		return permissions;
+		return allPermissions;
 	}
 }

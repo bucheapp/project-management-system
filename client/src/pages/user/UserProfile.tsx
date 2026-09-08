@@ -19,6 +19,7 @@ type UserResponse = {
     iconUrl: string;
     createdAt: string;
     updatedAt: string;
+    permissions: Set<string>;
 };
 
 type ErrorResponse = {
@@ -211,7 +212,7 @@ const UserProfile = () => {
 
     return (
         <div className={styles.page}>
-            <SideBar selected="profile" isMe={isMe}  />
+            <SideBar selected="profile" isMe={isMe} />
 
             <main className={styles.content}>
                 <h1 className={styles.title}>
@@ -222,7 +223,7 @@ const UserProfile = () => {
                     <div className={styles.header}>
                         <img
                             className={styles.icon}
-                            src={toResourceUrl("public/icons/",profileUser.iconUrl)}
+                            src={toResourceUrl("public/icons/", profileUser.iconUrl)}
                             alt={`${profileUser.displayName}のアイコン`}
                         />
 

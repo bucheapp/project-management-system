@@ -18,6 +18,7 @@ type UserResponse = {
     displayName: string;
     iconUrl: string;
     createAt: string;
+    permissions: Set<string>;
 };
 
 type MemberResponse = {
