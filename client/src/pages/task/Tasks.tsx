@@ -110,7 +110,7 @@ const Tasks = () => {
 		projectDisplayId: string;
 	}>();
 
-	const { user } = useUser();
+	const { user, setUser } = useUser();
 	const { accessToken, setAccessToken } = useAccessToken();
 
 	const [searchParams, setSearchParams] = useSearchParams();
@@ -154,6 +154,9 @@ const Tasks = () => {
 			? progressParam
 			: "TODO";
 
+	/**
+	 * URLパラメータが不足している場合はデフォルト値を設定
+	 */
 	useEffect(() => {
 		const hasAllParams =
 			pageParam !== null &&
@@ -185,6 +188,12 @@ const Tasks = () => {
 		setSearchParams,
 	]);
 
+	/**
+	 * タスクを取得
+	 *
+	 * user がまだ取得されていない場合は、
+	 * /api/users/me からユーザー情報を取得して setUser する。
+	 */
 	useEffect(() => {
 		const loadTasks = async () => {
 			if (!projectDisplayId) {
@@ -198,19 +207,9 @@ const Tasks = () => {
 
 			let nowAccessToken = accessToken;
 
-			if (user === null) {
-				nowAccessToken = await getAccessToken(
-					accessToken,
-					setAccessToken
-				);
-
-				if (nowAccessToken === null) {
-					setError("ログインしていません。");
-					setLoading(false);
-					return;
-				}
-			}
-
+			/**
+			 * アクセストークンがない場合は取得する
+			 */
 			if (nowAccessToken === null) {
 				nowAccessToken = await getAccessToken(
 					accessToken,
@@ -225,6 +224,41 @@ const Tasks = () => {
 			}
 
 			try {
+				/**
+				 * user が null の場合は /api/users/me から
+				 * 現在ログインしているユーザー情報を取得する
+				 */
+				if (user === null) {
+					const userResponse = await fetchWithAuth({
+						url: "http://localhost:8080/api/users/me",
+						method: "GET",
+						headers: {
+							"Content-Type": "application/json",
+						},
+						nowAccessToken,
+						setAccessToken,
+					});
+
+					if (!userResponse.ok) {
+						const errorResponse: ErrorResponse =
+							await userResponse.json();
+
+						setError(
+							getErrorMessage(errorResponse.code)
+						);
+						setLoading(false);
+						return;
+					}
+
+					const currentUser: UserResponse =
+						await userResponse.json();
+
+					setUser(currentUser);
+				}
+
+				/**
+				 * タスクを取得
+				 */
 				const response = await fetchWithAuth({
 					url:
 						`http://localhost:8080/api/projects/${projectDisplayId}/tasks` +
@@ -300,6 +334,7 @@ const Tasks = () => {
 		currentProgress,
 		user,
 		accessToken,
+		setUser,
 		setAccessToken,
 	]);
 
@@ -410,12 +445,12 @@ const Tasks = () => {
 
 	return (
 		<div className={styles.page}>
-            <UserIcon
-                iconUrl={toResourceUrl(
-                    "public/icons/",
-                    user?.iconUrl || ""
-                )}
-            />
+			<UserIcon
+				iconUrl={toResourceUrl(
+					"public/icons/",
+					user?.iconUrl || ""
+				)}
+			/>
 
 			<SideBar
 				selected="task"
@@ -527,14 +562,6 @@ const Tasks = () => {
 										>
 											{task.title}
 										</h2>
-
-										<p
-											className={
-												styles.taskDisplayId
-											}
-										>
-											@{task.displayId}
-										</p>
 
 										{task.content && (
 											<p

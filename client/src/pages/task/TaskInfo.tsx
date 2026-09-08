@@ -105,7 +105,7 @@ const TaskInfo = () => {
 		taskDisplayId: string;
 	}>();
 
-	const { user } = useUser();
+	const { user, setUser } = useUser();
 	const { accessToken, setAccessToken } =
 		useAccessToken();
 
@@ -133,19 +133,9 @@ const TaskInfo = () => {
 
 		let nowAccessToken = accessToken;
 
-		if (user === null) {
-			nowAccessToken = await getAccessToken(
-				accessToken,
-				setAccessToken
-			);
-
-			if (nowAccessToken === null) {
-				setError("ログインしていません。");
-				setLoading(false);
-				return;
-			}
-		}
-
+		/**
+		 * アクセストークンがない場合は取得する
+		 */
 		if (nowAccessToken === null) {
 			nowAccessToken = await getAccessToken(
 				accessToken,
@@ -160,6 +150,46 @@ const TaskInfo = () => {
 		}
 
 		try {
+			/**
+			 * user がまだ取得できていない場合は、
+			 * /api/users/me から現在ログインしている
+			 * ユーザー情報を取得する
+			 */
+			if (user === null) {
+				const userResponse =
+					await fetchWithAuth({
+						url: "http://localhost:8080/api/users/me",
+						method: "GET",
+						headers: {
+							"Content-Type": "application/json",
+						},
+						nowAccessToken,
+						setAccessToken,
+					});
+
+				if (!userResponse.ok) {
+					const errorResponse: ErrorResponse =
+						await userResponse.json();
+
+					setError(
+						getErrorMessage(
+							errorResponse.code
+						)
+					);
+
+					setLoading(false);
+					return;
+				}
+
+				const currentUser: UserResponse =
+					await userResponse.json();
+
+				setUser(currentUser);
+			}
+
+			/**
+			 * タスクを取得
+			 */
 			const response = await fetchWithAuth({
 				url:
 					`http://localhost:8080/api/projects/` +
@@ -177,7 +207,9 @@ const TaskInfo = () => {
 					await response.json();
 
 				setError(
-					getErrorMessage(errorResponse.code)
+					getErrorMessage(
+						errorResponse.code
+					)
 				);
 
 				setLoading(false);
@@ -204,6 +236,7 @@ const TaskInfo = () => {
 		taskDisplayId,
 		user,
 		accessToken,
+		setUser,
 		setAccessToken,
 	]);
 
@@ -246,18 +279,9 @@ const TaskInfo = () => {
 
 		let nowAccessToken = accessToken;
 
-		if (user === null) {
-			nowAccessToken = await getAccessToken(
-				accessToken,
-				setAccessToken
-			);
-
-			if (nowAccessToken === null) {
-				setError("ログインしていません。");
-				return;
-			}
-		}
-
+		/**
+		 * アクセストークンがない場合は取得する
+		 */
 		if (nowAccessToken === null) {
 			nowAccessToken = await getAccessToken(
 				accessToken,
@@ -298,7 +322,9 @@ const TaskInfo = () => {
 					await response.json();
 
 				setError(
-					getErrorMessage(errorResponse.code)
+					getErrorMessage(
+						errorResponse.code
+					)
 				);
 
 				setUpdatingProgress(false);
@@ -441,12 +467,12 @@ const TaskInfo = () => {
 
 	return (
 		<div className={styles.page}>
-            <UserIcon
-                iconUrl={toResourceUrl(
-                    "public/icons/",
-                    user?.iconUrl || ""
-                )}
-            />
+			<UserIcon
+				iconUrl={toResourceUrl(
+					"public/icons/",
+					user?.iconUrl || ""
+				)}
+			/>
 
 			<SideBar
 				selected="task"
@@ -544,11 +570,13 @@ const TaskInfo = () => {
 								}
 							>
 								<img
-									src={
-										task.creator
+									src={toResourceUrl(
+										"public/icons/",
+										task
+											.creator
 											.user
 											.iconUrl
-									}
+									)}
 									alt=""
 									className={
 										styles.avatar
@@ -609,11 +637,12 @@ const TaskInfo = () => {
 													}
 												>
 													<img
-														src={
+														src={toResourceUrl(
+															"public/icons/",
 															member
 																.user
 																.iconUrl
-														}
+														)}
 														alt=""
 														className={
 															styles.avatar

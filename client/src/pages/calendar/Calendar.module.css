@@ -1,0 +1,666 @@
+.page {
+	display: flex;
+	width: 100%;
+	min-height: 100vh;
+	background-color: #f8f8f8;
+}
+
+.content {
+	flex: 1;
+	width: auto;
+	min-width: 0;
+	padding: 40px 20px;
+	box-sizing: border-box;
+}
+
+.header {
+	position: relative;
+
+	width: 100%;
+	max-width: 1200px;
+
+	margin: 0 auto 24px;
+
+	min-height: 82px;
+
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+
+.createButton {
+	position: absolute;
+	left: 0;
+	top: 50%;
+
+	transform: translateY(-50%);
+
+	padding: 10px 18px;
+
+	border: none;
+	border-radius: 8px;
+
+	background-color: #2563eb;
+	color: #ffffff;
+
+	font-size: 14px;
+	font-weight: 600;
+
+	cursor: pointer;
+
+	transition:
+		background-color 0.2s ease,
+		transform 0.1s ease;
+}
+
+.createButton:hover {
+	background-color: #1d4ed8;
+}
+
+.createButton:active {
+	background-color: #1e40af;
+	transform: translateY(calc(-50% + 1px));
+}
+
+.calendarHeader {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+
+	gap: 24px;
+}
+
+.monthArea {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+
+	gap: 8px;
+}
+
+.monthTitle {
+	margin: 0;
+
+	font-size: 24px;
+	font-weight: 700;
+
+	color: #222222;
+
+	text-align: center;
+}
+
+.navigationButton {
+	width: 40px;
+	height: 40px;
+
+	display: flex;
+	justify-content: center;
+	align-items: center;
+
+	border: 1px solid #dddddd;
+	border-radius: 8px;
+
+	background-color: #ffffff;
+	color: #333333;
+
+	font-size: 28px;
+	line-height: 1;
+
+	cursor: pointer;
+
+	transition:
+		background-color 0.2s ease,
+		border-color 0.2s ease;
+}
+
+.navigationButton:hover {
+	background-color: #f2f2f2;
+	border-color: #cccccc;
+}
+
+.todayButton {
+	padding: 5px 12px;
+
+	border: 1px solid #dddddd;
+	border-radius: 6px;
+
+	background-color: #ffffff;
+	color: #555555;
+
+	font-size: 12px;
+
+	cursor: pointer;
+
+	transition:
+		background-color 0.2s ease,
+		border-color 0.2s ease;
+}
+
+.todayButton:hover {
+	background-color: #f3f3f3;
+	border-color: #cccccc;
+}
+
+.calendar {
+	width: 100%;
+	max-width: 1200px;
+
+	margin: 0 auto;
+
+	background-color: #ffffff;
+
+	border: 1px solid #dddddd;
+	border-radius: 12px;
+
+	overflow: hidden;
+
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.weekHeader {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+
+	border-bottom: 1px solid #dddddd;
+
+	background-color: #fafafa;
+}
+
+.weekHeader > div {
+	padding: 12px 8px;
+
+	text-align: center;
+
+	font-size: 13px;
+	font-weight: 600;
+
+	color: #555555;
+
+	border-right: 1px solid #eeeeee;
+}
+
+.weekHeader > div:last-child {
+	border-right: none;
+}
+
+.sunday {
+	color: #dc2626 !important;
+}
+
+.saturday {
+	color: #2563eb !important;
+}
+
+.calendarGrid {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+}
+
+.dayCell {
+	position: relative;
+
+	min-height: 150px;
+
+	padding: 8px;
+
+	box-sizing: border-box;
+
+	border-right: 1px solid #eeeeee;
+	border-bottom: 1px solid #eeeeee;
+
+	background-color: #ffffff;
+}
+
+.dayCell:nth-child(7n) {
+	border-right: none;
+}
+
+.dayCell:nth-last-child(-n + 7) {
+	border-bottom: none;
+}
+
+.otherMonth {
+	background-color: #fafafa;
+}
+
+.dayNumber {
+	width: 28px;
+	height: 28px;
+
+	display: flex;
+	align-items: center;
+	justify-content: center;
+
+	margin-bottom: 4px;
+
+	border-radius: 50%;
+
+	font-size: 13px;
+	font-weight: 500;
+
+	color: #444444;
+}
+
+.sundayText {
+	color: #dc2626;
+}
+
+.saturdayText {
+	color: #2563eb;
+}
+
+.today .dayNumber {
+	background-color: #222222;
+	color: #ffffff;
+	font-weight: 700;
+}
+
+.eventList {
+	display: flex;
+	flex-direction: column;
+
+	gap: 5px;
+
+	width: 100%;
+}
+
+.event {
+	width: 100%;
+
+	padding: 7px 8px;
+
+	box-sizing: border-box;
+
+	border: 1px solid transparent;
+	border-radius: 6px;
+
+	background-color: #f5f5f5;
+
+	text-align: left;
+
+	cursor: pointer;
+
+	transition:
+		transform 0.1s ease,
+		box-shadow 0.15s ease,
+		border-color 0.15s ease;
+}
+
+.event:hover {
+	transform: translateY(-1px);
+
+	box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+
+	border-color: #cccccc;
+}
+
+.eventTop {
+	display: flex;
+	align-items: center;
+
+	margin-bottom: 3px;
+}
+
+.eventType {
+	display: inline-flex;
+	align-items: center;
+
+	padding: 2px 5px;
+
+	border-radius: 4px;
+
+	font-size: 9px;
+	font-weight: 600;
+
+	line-height: 1.3;
+}
+
+.eventTitle {
+	width: 100%;
+
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.4;
+
+	color: #222222;
+}
+
+.eventTime {
+	margin-top: 2px;
+
+	font-size: 10px;
+	line-height: 1.4;
+
+	color: #666666;
+}
+
+.eventTypeTOURNAMENT {
+	background-color: #ede9fe;
+	color: #7c3aed;
+}
+
+.eventTypeCOMPETITION {
+	background-color: #dbeafe;
+	color: #2563eb;
+}
+
+.eventTypeMATCH {
+	background-color: #dcfce7;
+	color: #16a34a;
+}
+
+.eventTypeCONFERENCE {
+	background-color: #e0f2fe;
+	color: #0284c7;
+}
+
+.eventTypeSEMINAR {
+	background-color: #fef3c7;
+	color: #b45309;
+}
+
+.eventTypeWORKSHOP {
+	background-color: #ffedd5;
+	color: #ea580c;
+}
+
+.eventTypeMEETING {
+	background-color: #f3f4f6;
+	color: #4b5563;
+}
+
+.eventTypeFESTIVAL {
+	background-color: #fce7f3;
+	color: #db2777;
+}
+
+.eventTypeEXHIBITION {
+	background-color: #f3e8ff;
+	color: #9333ea;
+}
+
+.eventTypeCONCERT {
+	background-color: #e0e7ff;
+	color: #4f46e5;
+}
+
+.eventTypeCEREMONY {
+	background-color: #fef2f2;
+	color: #dc2626;
+}
+
+.eventTypeCAMPAIGN {
+	background-color: #ecfccb;
+	color: #65a30d;
+}
+
+.eventTypeOTHER {
+	background-color: #f3f4f6;
+	color: #6b7280;
+}
+
+.priorityLOW {
+	background-color: #f8fafc;
+	border-color: #e5e7eb;
+}
+
+.priorityMEDIUM {
+	background-color: #fffbeb;
+	border-color: #fde68a;
+}
+
+.priorityHIGH {
+	background-color: #fff7ed;
+	border-color: #fed7aa;
+}
+
+.priorityURGENT {
+	background-color: #fff1f2;
+	border-color: #fecdd3;
+}
+
+.legend {
+	width: 100%;
+	max-width: 1200px;
+
+	margin: 20px auto 0;
+	padding: 16px;
+
+	box-sizing: border-box;
+
+	background-color: #ffffff;
+
+	border: 1px solid #eeeeee;
+	border-radius: 10px;
+}
+
+.legendTitle {
+	margin-bottom: 12px;
+
+	font-size: 13px;
+	font-weight: 600;
+
+	color: #444444;
+}
+
+.legendItems {
+	display: flex;
+	flex-wrap: wrap;
+
+	gap: 10px 16px;
+}
+
+.legendItem {
+	display: flex;
+	align-items: center;
+
+	gap: 6px;
+
+	font-size: 11px;
+
+	color: #666666;
+}
+
+.legendMark {
+	width: 9px;
+	height: 9px;
+
+	display: block;
+
+	border-radius: 50%;
+}
+
+.message {
+	width: 100%;
+	max-width: 1200px;
+
+	margin: 0 auto;
+
+	color: #666666;
+
+	font-size: 15px;
+}
+
+.error {
+	width: 100%;
+	max-width: 1200px;
+
+	margin: 0 auto;
+
+	color: #d32f2f;
+
+	font-size: 15px;
+
+	text-align: center;
+}
+
+@media (max-width: 1000px) {
+	.content {
+		padding: 30px 16px;
+	}
+
+	.dayCell {
+		min-height: 130px;
+		padding: 6px;
+	}
+
+	.event {
+		padding: 6px;
+	}
+
+	.eventTitle {
+		font-size: 11px;
+	}
+
+	.eventTime {
+		font-size: 9px;
+	}
+}
+
+@media (max-width: 700px) {
+	.content {
+		padding: 20px 10px;
+	}
+
+	.header {
+		min-height: 110px;
+	}
+
+	.createButton {
+		left: 0;
+		top: 0;
+
+		transform: none;
+
+		padding: 8px 14px;
+
+		font-size: 13px;
+	}
+
+	.createButton:active {
+		transform: translateY(1px);
+	}
+
+	.calendarHeader {
+		gap: 12px;
+	}
+
+	.monthTitle {
+		font-size: 20px;
+	}
+
+	.navigationButton {
+		width: 36px;
+		height: 36px;
+
+		font-size: 24px;
+	}
+
+	.todayButton {
+		font-size: 11px;
+	}
+
+	.calendar {
+		border-radius: 8px;
+	}
+
+	.weekHeader > div {
+		padding: 9px 3px;
+
+		font-size: 11px;
+	}
+
+	.dayCell {
+		min-height: 110px;
+		padding: 4px;
+	}
+
+	.dayNumber {
+		width: 24px;
+		height: 24px;
+
+		margin-bottom: 3px;
+
+		font-size: 11px;
+	}
+
+	.eventList {
+		gap: 3px;
+	}
+
+	.event {
+		padding: 4px;
+
+		border-radius: 4px;
+	}
+
+	.eventTop {
+		margin-bottom: 2px;
+	}
+
+	.eventType {
+		max-width: 100%;
+
+		padding: 1px 3px;
+
+		font-size: 7px;
+
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.eventTitle {
+		font-size: 9px;
+	}
+
+	.eventTime {
+		font-size: 8px;
+	}
+
+	.legend {
+		padding: 12px;
+	}
+
+	.legendItems {
+		gap: 8px 12px;
+	}
+
+	.legendItem {
+		font-size: 10px;
+	}
+}
+
+@media (max-width: 500px) {
+	.content {
+		padding: 16px 6px;
+	}
+
+	.header {
+		min-height: 105px;
+	}
+
+	.monthTitle {
+		font-size: 18px;
+	}
+
+	.dayCell {
+		min-height: 90px;
+	}
+
+	.eventTime {
+		display: none;
+	}
+
+	.eventTitle {
+		font-size: 8px;
+	}
+
+	.eventProject {
+		display: none;
+	}
+}

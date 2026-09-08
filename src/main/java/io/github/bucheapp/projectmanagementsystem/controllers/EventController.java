@@ -7,6 +7,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.github.bucheapp.projectmanagementsystem.dto.request.EventRequest;
+import io.github.bucheapp.projectmanagementsystem.dto.request.SearchEventRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateEventRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.response.EventResponse;
 import io.github.bucheapp.projectmanagementsystem.dto.response.EventResponses;
@@ -47,13 +49,14 @@ public class EventController {
 	
 	@GetMapping
 	public ResponseEntity<EventResponses> getAll(
-			@PathVariable String projectDisplayId) {
+			@PathVariable String projectDisplayId,
+			@ModelAttribute SearchEventRequest searchEventRequest) {
 		Authentication authentication =
 				SecurityContextHolder.getContext().getAuthentication();
 
 		long userId = (Long) authentication.getPrincipal();
 
-		Set<Event> events = eventService.getAll(userId,projectDisplayId);
+		Set<Event> events = eventService.getAll(userId,projectDisplayId,searchEventRequest);
 		EventResponses eventResponses = new EventResponses(events);
 
 		return ResponseEntity.ok(eventResponses);

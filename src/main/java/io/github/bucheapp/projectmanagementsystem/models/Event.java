@@ -45,6 +45,7 @@ public class Event {
 	private Member creator;
 	
 	@Column
+	@NotNull
 	@Enumerated(EnumType.STRING)
 	private EventProgress progress;
 	
