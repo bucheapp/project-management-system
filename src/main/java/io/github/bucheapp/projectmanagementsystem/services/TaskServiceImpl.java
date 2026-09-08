@@ -15,6 +15,7 @@ import io.github.bucheapp.projectmanagementsystem.dto.request.TaskRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateTaskProgressRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateTaskRequest;
 import io.github.bucheapp.projectmanagementsystem.exception.ApiException;
+import io.github.bucheapp.projectmanagementsystem.models.ErrorCode;
 import io.github.bucheapp.projectmanagementsystem.models.Member;
 import io.github.bucheapp.projectmanagementsystem.models.Project;
 import io.github.bucheapp.projectmanagementsystem.models.ProjectPermission;
@@ -33,7 +34,7 @@ public class TaskServiceImpl implements TaskService {
 	final UserRepository userRepository;
 	final MemberRepository memberRepository;
 	final ProjectPermissionRepository projectPermissionRepository;
-	
+
 	public TaskServiceImpl(
 			TaskRepository taskRepository,
 			ProjectRepository projectRepository,
@@ -47,96 +48,164 @@ public class TaskServiceImpl implements TaskService {
 		this.memberRepository = memberRepository;
 		this.projectPermissionRepository = projectPermissionRepository;
 	}
-	
-	public Task get(long userId,String projectDisplayId,String taskDisplayId) {
+
+	@Override
+	public Task get(long userId, String projectDisplayId, String taskDisplayId) {
 		Project project = projectRepository
 				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow(
-						() -> new ApiException(HttpStatus.NOT_FOUND,"TASK_NOT_FOUND","Task not found")
-						);
-		
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.PROJECT_NOT_FOUND,
+								"Project not found"
+						)
+				);
+
 		User user = userRepository
 				.findById(userId)
 				.orElseThrow(
-						() -> new ApiException(HttpStatus.NOT_FOUND,"USER_NOT_FOUND","User not found")
-						);
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.USER_NOT_FOUND,
+								"User not found"
+						)
+				);
 
 		memberRepository
 				.findByUserAndProjectAndDeletedAtIsNull(user, project)
 				.orElseThrow(
-						() -> new ApiException(HttpStatus.NOT_FOUND,"MEMBER_NOT_FOUND","Member not found")
-						);
-		
-		return taskRepository.findByDisplayIdAndDeletedAtIsNull(taskDisplayId).orElseThrow(
-				() -> new ApiException(HttpStatus.NOT_FOUND,"TASK_NOT_FOUND","Task not found")
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.MEMBER_NOT_FOUND,
+								"Member not found"
+						)
+				);
+
+		return taskRepository
+				.findByDisplayIdAndDeletedAtIsNull(taskDisplayId)
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.TASK_NOT_FOUND,
+								"Task not found"
+						)
 				);
 	}
-	
-	public Page<Task> getAll(long userId,String projectDisplayId,SearchTaskRequest searchTaskRequest) {
+
+	@Override
+	public Page<Task> getAll(
+			long userId,
+			String projectDisplayId,
+			SearchTaskRequest searchTaskRequest
+			) {
 		Project project = projectRepository
 				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow(
-						() -> new ApiException(HttpStatus.NOT_FOUND,"PROJECT_NOT_FOUND","Project not found")
-						);
-		
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.PROJECT_NOT_FOUND,
+								"Project not found"
+						)
+				);
+
 		User user = userRepository
 				.findById(userId)
 				.orElseThrow(
-						() -> new ApiException(HttpStatus.NOT_FOUND,"USER_NOT_FOUND","User not found")
-						);
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.USER_NOT_FOUND,
+								"User not found"
+						)
+				);
 
 		memberRepository
 				.findByUserAndProjectAndDeletedAtIsNull(user, project)
 				.orElseThrow(
-						() -> new ApiException(HttpStatus.NOT_FOUND,"MEMBER_NOT_FOUND","Member not found")
-						);
-		
-		
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.MEMBER_NOT_FOUND,
+								"Member not found"
+						)
+				);
+
 		Pageable pageable = PageRequest.of(
 				searchTaskRequest.getPage(),
 				searchTaskRequest.getSize(),
 				Sort.by(
-					searchTaskRequest.getDirection(),
-					searchTaskRequest.getSortBy()
+						searchTaskRequest.getDirection(),
+						searchTaskRequest.getSortBy()
 				)
-			);
-		
-		return taskRepository.findByProjectAndProgressAndDeletedAtIsNull(project,searchTaskRequest.getProgress(),pageable);
+		);
+
+		return taskRepository.findByProjectAndProgressAndDeletedAtIsNull(
+				project,
+				searchTaskRequest.getProgress(),
+				pageable
+		);
 	}
-	
-	public Task create(long userId,String projectDisplayId,TaskRequest taskRequest) {
-		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
+
+	@Override
+	public Task create(
+			long userId,
+			String projectDisplayId,
+			TaskRequest taskRequest
+			) {
+		Project project = projectRepository
+				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow(
-						() -> new ApiException(HttpStatus.NOT_FOUND,"`RROJECT_NOT_FOUND","Project not found")
-						);
-		
-		if(project.getArchivedAt() != null) {
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.PROJECT_NOT_FOUND,
+								"Project not found"
+						)
+				);
+
+		if (project.getArchivedAt() != null) {
 			throw new ApiException(
 					HttpStatus.CONFLICT,
-					"PROJECT_ARCHIVED",
+					ErrorCode.PROJECT_ARCHIVED,
 					"Project is archived"
 			);
 		}
-		
-		User user = userRepository.findById(userId).orElseThrow(
-				() -> new ApiException(HttpStatus.NOT_FOUND,"USER_NOT_FOUND","User not found")
+
+		User user = userRepository
+				.findById(userId)
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.USER_NOT_FOUND,
+								"User not found"
+						)
 				);
-		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user,project).orElseThrow(
-				() -> new ApiException(HttpStatus.NOT_FOUND,"MEMBER_NOT_FOUND","Member not found")
+
+		Member member = memberRepository
+				.findByUserAndProjectAndDeletedAtIsNull(user, project)
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.MEMBER_NOT_FOUND,
+								"Member not found"
+						)
 				);
-		
-		ProjectPermission createTaskProjectPermission = projectPermissionRepository.findByName("CREATE_TASK").orElseThrow(
-				() -> new ApiException(HttpStatus.NOT_FOUND,"PROJECT_PERMISSION_NOT_FOUND","Project permission not found")
+
+		ProjectPermission createTaskProjectPermission = projectPermissionRepository
+				.findByName("CREATE_TASK")
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.PROJECT_PERMISSION_NOT_FOUND,
+								"Project permission not found"
+						)
 				);
-		
-		if(!member.getAllProjectPermissions().contains(createTaskProjectPermission)) {
+
+		if (!member.getAllProjectPermissions().contains(createTaskProjectPermission)) {
 			throw new ApiException(
 					HttpStatus.FORBIDDEN,
-					"PROJECT_PERMISSION_DENIED",
+					ErrorCode.PROJECT_PERMISSION_DENIED,
 					"You do not have permission to perform this action on this project."
-				);
+			);
 		}
-		
+
 		Task task = new Task();
 		task.setTitle(taskRequest.getTitle());
 		task.setContent(taskRequest.getContent());
@@ -145,165 +214,275 @@ public class TaskServiceImpl implements TaskService {
 		task.setType(taskRequest.getType());
 		task.setProgress(taskRequest.getProgress());
 		task.setPriority(taskRequest.getPriority());
-		if(task.getStartDate() == null) {
+
+		if (task.getStartDate() == null) {
 			task.setStartDate(Instant.now());
 		} else {
 			task.setStartDate(taskRequest.getStartDate());
 		}
+
 		task.setEndDate(taskRequest.getEndDate());
 		task.setCreatedAt(Instant.now());
 		task.setProject(project);
 		task.setDisplayId(UUID.randomUUID().toString());
-		
+
 		taskRepository.save(task);
-		
+
 		return task;
 	}
-	
-	public void update(long userId,String projectDisplayId,String taskDisplayId,UpdateTaskRequest updateTaskRequest) {
-		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
+
+	@Override
+	public void update(
+			long userId,
+			String projectDisplayId,
+			String taskDisplayId,
+			UpdateTaskRequest updateTaskRequest
+			) {
+		Project project = projectRepository
+				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow(
-						() -> new ApiException(HttpStatus.NOT_FOUND,"PROJECT_NOT_FOUND","Project not found")
-						);
-		
-		if(project.getArchivedAt() != null) {
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.PROJECT_NOT_FOUND,
+								"Project not found"
+						)
+				);
+
+		if (project.getArchivedAt() != null) {
 			throw new ApiException(
 					HttpStatus.CONFLICT,
-					"PROJECT_ARCHIVED",
+					ErrorCode.PROJECT_ARCHIVED,
 					"Project is archived"
 			);
 		}
-		
-		User user = userRepository.findById(userId).orElseThrow(
-				() -> new ApiException(HttpStatus.NOT_FOUND,"USER_NOT_FOUND","User not found")
+
+		User user = userRepository
+				.findById(userId)
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.USER_NOT_FOUND,
+								"User not found"
+						)
 				);
-		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user,project).orElseThrow(
-				() -> new ApiException(HttpStatus.NOT_FOUND,"MEMBER_NOT_FOUND","Member not found")
+
+		Member member = memberRepository
+				.findByUserAndProjectAndDeletedAtIsNull(user, project)
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.MEMBER_NOT_FOUND,
+								"Member not found"
+						)
 				);
-		
-		ProjectPermission editTaskProjectPermission = projectPermissionRepository.findByName("EDIT_TASK").orElseThrow(
-				() -> new ApiException(HttpStatus.NOT_FOUND,"PROJECT_PERMISSION_NOT_FOUND","Project permission not found")
+
+		ProjectPermission editTaskProjectPermission = projectPermissionRepository
+				.findByName("EDIT_TASK")
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.PROJECT_PERMISSION_NOT_FOUND,
+								"Project permission not found"
+						)
 				);
-		
-		if(!member.getAllProjectPermissions().contains(editTaskProjectPermission)) {
+
+		if (!member.getAllProjectPermissions().contains(editTaskProjectPermission)) {
 			throw new ApiException(
 					HttpStatus.FORBIDDEN,
-					"PROJECT_PERMISSION_DENIED",
+					ErrorCode.PROJECT_PERMISSION_DENIED,
 					"You do not have permission to perform this action on this project."
-				);
+			);
 		}
-		
-		Task task = taskRepository.findByDisplayIdAndDeletedAtIsNull(taskDisplayId).orElseThrow(
-				() -> new ApiException(HttpStatus.NOT_FOUND,"TASK_NOT_FOUND","Task not found")
+
+		Task task = taskRepository
+				.findByDisplayIdAndDeletedAtIsNull(taskDisplayId)
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.TASK_NOT_FOUND,
+								"Task not found"
+						)
 				);
-		
+
 		if (updateTaskRequest.getTitle() != null) {
 			task.setTitle(updateTaskRequest.getTitle());
 		}
-		
+
 		if (updateTaskRequest.getContent() != null) {
 			task.setContent(updateTaskRequest.getContent());
 		}
-		
+
 		if (updateTaskRequest.getAssigneeMembers() != null) {
 			task.setAssigneeMembers(updateTaskRequest.getAssigneeMembers());
 		}
-		
+
 		if (updateTaskRequest.getType() != null) {
 			task.setType(updateTaskRequest.getType());
 		}
-		
+
 		if (updateTaskRequest.getProgress() != null) {
 			task.setProgress(updateTaskRequest.getProgress());
 		}
-		
+
 		if (updateTaskRequest.getPriority() != null) {
 			task.setPriority(updateTaskRequest.getPriority());
 		}
-		
+
 		if (updateTaskRequest.getStartDate() != null) {
 			task.setStartDate(updateTaskRequest.getStartDate());
 		}
-		
+
 		if (updateTaskRequest.getEndDate() != null) {
 			task.setEndDate(updateTaskRequest.getEndDate());
 		}
-		
+
 		taskRepository.save(task);
 	}
-	
-	public void updateProgress(long userId,String projectDisplayId,String taskDisplayId,UpdateTaskProgressRequest updateTaskProgressRequest) {
-		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
+
+	@Override
+	public void updateProgress(
+			long userId,
+			String projectDisplayId,
+			String taskDisplayId,
+			UpdateTaskProgressRequest updateTaskProgressRequest
+			) {
+		Project project = projectRepository
+				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow(
-						() -> new ApiException(HttpStatus.NOT_FOUND,"PROJECT_NOT_FOUND","Project not found")
-						);
-		
-		Task task = taskRepository.findByDisplayIdAndDeletedAtIsNull(taskDisplayId).orElseThrow(
-				() -> new ApiException(HttpStatus.NOT_FOUND,"TASK_NOT_FOUND","Task not found")
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.PROJECT_NOT_FOUND,
+								"Project not found"
+						)
 				);
-		
-		User user = userRepository.findById(userId).orElseThrow(
-				() -> new ApiException(HttpStatus.NOT_FOUND,"USER_NOT_FOUND","User not found")
+
+		Task task = taskRepository
+				.findByDisplayIdAndDeletedAtIsNull(taskDisplayId)
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.TASK_NOT_FOUND,
+								"Task not found"
+						)
 				);
-		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user,project).orElseThrow(
-				() -> new ApiException(HttpStatus.NOT_FOUND,"MEMBER_NOT_FOUND","Member not found")
+
+		User user = userRepository
+				.findById(userId)
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.USER_NOT_FOUND,
+								"User not found"
+						)
 				);
-		
-		ProjectPermission editTaskProgressProjectPermission = projectPermissionRepository.findByName("EDIT_TASK_PROGRESS").orElseThrow(
-				() -> new ApiException(HttpStatus.NOT_FOUND,"PROJECT_PERMISSION_NOT_FOUND","Project permission not found")
+
+		Member member = memberRepository
+				.findByUserAndProjectAndDeletedAtIsNull(user, project)
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.MEMBER_NOT_FOUND,
+								"Member not found"
+						)
 				);
-		
-		if(!member.getAllProjectPermissions().contains(editTaskProgressProjectPermission)) {
+
+		ProjectPermission editTaskProgressProjectPermission = projectPermissionRepository
+				.findByName("EDIT_TASK_PROGRESS")
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.PROJECT_PERMISSION_NOT_FOUND,
+								"Project permission not found"
+						)
+				);
+
+		if (!member.getAllProjectPermissions().contains(editTaskProgressProjectPermission)) {
 			throw new ApiException(
 					HttpStatus.FORBIDDEN,
-					"PROJECT_PERMISSION_DENIED",
+					ErrorCode.PROJECT_PERMISSION_DENIED,
 					"You do not have permission to perform this action on this project."
-				);
+			);
 		}
-		
+
 		task.setProgress(updateTaskProgressRequest.getProgress());
-		
+
 		taskRepository.save(task);
 	}
-	
-	public void delete(long userId,String projectDisplayId,String taskDisplayId) {
-		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
+
+	@Override
+	public void delete(
+			long userId,
+			String projectDisplayId,
+			String taskDisplayId
+			) {
+		Project project = projectRepository
+				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow(
-						() -> new ApiException(HttpStatus.NOT_FOUND,"PROJECT_NOT_FOUND","Project not found")
-						);
-		
-		if(project.getArchivedAt() != null) {
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.PROJECT_NOT_FOUND,
+								"Project not found"
+						)
+				);
+
+		if (project.getArchivedAt() != null) {
 			throw new ApiException(
 					HttpStatus.CONFLICT,
-					"PROJECT_ARCHIVED",
+					ErrorCode.PROJECT_ARCHIVED,
 					"Project is archived"
 			);
 		}
-		
-		User user = userRepository.findById(userId).orElseThrow(
-				() -> new ApiException(HttpStatus.NOT_FOUND,"USER_NOT_FOUND","User not found")
+
+		User user = userRepository
+				.findById(userId)
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.USER_NOT_FOUND,
+								"User not found"
+						)
 				);
-		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user,project).orElseThrow(
-				() -> new ApiException(HttpStatus.NOT_FOUND,"MEMBER_NOT_FOUND","Member not found")
+
+		Member member = memberRepository
+				.findByUserAndProjectAndDeletedAtIsNull(user, project)
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.MEMBER_NOT_FOUND,
+								"Member not found"
+						)
 				);
-		
-		ProjectPermission deleteTaskProjectPermission = projectPermissionRepository.findByName("DELETE_TASK").orElseThrow(
-				() -> new ApiException(HttpStatus.NOT_FOUND,"PROJECT_PERMISSION_NOT_FOUND","Projct permission not found")
+
+		ProjectPermission deleteTaskProjectPermission = projectPermissionRepository
+				.findByName("DELETE_TASK")
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.PROJECT_PERMISSION_NOT_FOUND,
+								"Project permission not found"
+						)
 				);
-		
-		if(!member.getAllProjectPermissions().contains(deleteTaskProjectPermission)) {
+
+		if (!member.getAllProjectPermissions().contains(deleteTaskProjectPermission)) {
 			throw new ApiException(
 					HttpStatus.FORBIDDEN,
-					"PROJECT_PERMISSION_DENIED",
+					ErrorCode.PROJECT_PERMISSION_DENIED,
 					"You do not have permission to perform this action on this project."
-				);
+			);
 		}
-		
-		Task task = taskRepository.findByDisplayIdAndDeletedAtIsNull(taskDisplayId).orElseThrow(
-				() -> new ApiException(HttpStatus.NOT_FOUND,"TASK_NOT_FOUND","Task not found")
+
+		Task task = taskRepository
+				.findByDisplayIdAndDeletedAtIsNull(taskDisplayId)
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.TASK_NOT_FOUND,
+								"Task not found"
+						)
 				);
+
 		task.setDeletedAt(Instant.now());
-		
+
 		taskRepository.save(task);
 	}
 }

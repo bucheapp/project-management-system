@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import io.github.bucheapp.projectmanagementsystem.exception.ApiException;
+import io.github.bucheapp.projectmanagementsystem.models.ErrorCode;
 import io.github.bucheapp.projectmanagementsystem.repositories.UserRepository;
 
 @Service
@@ -42,8 +43,8 @@ public class DisplayNameServiceImpl implements DisplayNameService {
 		}
 		throw new ApiException(
 				HttpStatus.INTERNAL_SERVER_ERROR,
-				"DISPLAY_ID_GENERATION_FAILED",
-				"Failed to generate a display ID."
+				ErrorCode.DISPLAY_NAME_GENERATION_FAILED,
+				"Failed to generate a display name."
 			);
 
 	}

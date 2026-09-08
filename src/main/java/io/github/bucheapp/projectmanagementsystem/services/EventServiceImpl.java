@@ -13,6 +13,7 @@ import io.github.bucheapp.projectmanagementsystem.dto.request.EventRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.SearchEventRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateEventRequest;
 import io.github.bucheapp.projectmanagementsystem.exception.ApiException;
+import io.github.bucheapp.projectmanagementsystem.models.ErrorCode;
 import io.github.bucheapp.projectmanagementsystem.models.Event;
 import io.github.bucheapp.projectmanagementsystem.models.EventProgress;
 import io.github.bucheapp.projectmanagementsystem.models.Member;
@@ -32,7 +33,7 @@ public class EventServiceImpl implements EventService {
 	final UserRepository userRepository;
 	final MemberRepository memberRepository;
 	final ProjectPermissionRepository projectPermissionRepository;
-	
+
 	public EventServiceImpl(
 			EventRepository eventRepository,
 			ProjectRepository projectRepository,
@@ -46,51 +47,89 @@ public class EventServiceImpl implements EventService {
 		this.memberRepository = memberRepository;
 		this.projectPermissionRepository = projectPermissionRepository;
 	}
-	
+
 	@Override
-	public Event get(long userId,String projectDisplayId,String eventDisplayId) {
+	public Event get(
+			long userId,
+			String projectDisplayId,
+			String eventDisplayId
+			) {
 		Project project = projectRepository
 				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_NOT_FOUND", "Project not found"));
-		
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.PROJECT_NOT_FOUND,
+								"Project not found"
+						)
+				);
+
 		User user = userRepository
 				.findById(userId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found"));
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.USER_NOT_FOUND,
+								"User not found"
+						)
+				);
 
 		memberRepository
 				.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "MEMBER_NOT_FOUND", "Member not found"));
-		
-		return eventRepository.findByDisplayIdAndDeletedAtIsNull(eventDisplayId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "EVENT_NOT_FOUND", "Event not found"));
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.MEMBER_NOT_FOUND,
+								"Member not found"
+						)
+				);
+
+		return eventRepository
+				.findByDisplayIdAndDeletedAtIsNull(eventDisplayId)
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.EVENT_NOT_FOUND,
+								"Event not found"
+						)
+				);
 	}
 
 	@Override
 	public Set<Event> getAll(
 			long userId,
 			String projectDisplayId,
-			SearchEventRequest searchEventRequest) {
-
+			SearchEventRequest searchEventRequest
+			) {
 		Project project = projectRepository
 				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
-				.orElseThrow(() -> new ApiException(
-						HttpStatus.NOT_FOUND,
-						"PROJECT_NOT_FOUND",
-						"Project not found"));
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.PROJECT_NOT_FOUND,
+								"Project not found"
+						)
+				);
 
 		User user = userRepository
 				.findById(userId)
-				.orElseThrow(() -> new ApiException(
-						HttpStatus.NOT_FOUND,
-						"USER_NOT_FOUND",
-						"User not found"));
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.USER_NOT_FOUND,
+								"User not found"
+						)
+				);
 
 		memberRepository
 				.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow(() -> new ApiException(
-						HttpStatus.NOT_FOUND,
-						"MEMBER_NOT_FOUND",
-						"Member not found"));
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.MEMBER_NOT_FOUND,
+								"Member not found"
+						)
+				);
 
 		YearMonth yearMonth = YearMonth.of(
 				searchEventRequest.getYear(),
@@ -116,36 +155,70 @@ public class EventServiceImpl implements EventService {
 				);
 	}
 
-
 	@Override
-	public Event create(long userId, String projectDisplayId, EventRequest eventRequest) {
-		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_NOT_FOUND", "Project not found"));
-		
-		if(project.getArchivedAt() != null) {
+	public Event create(
+			long userId,
+			String projectDisplayId,
+			EventRequest eventRequest
+			) {
+		Project project = projectRepository
+				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.PROJECT_NOT_FOUND,
+								"Project not found"
+						)
+				);
+
+		if (project.getArchivedAt() != null) {
 			throw new ApiException(
 					HttpStatus.CONFLICT,
-					"PROJECT_ARCHIVED",
+					ErrorCode.PROJECT_ARCHIVED,
 					"Project is archived"
 			);
 		}
-		
-		User user = userRepository.findById(userId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found"));
-		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user,project)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "MEMBER_NOT_FOUND", "Member not found"));
-		
-		ProjectPermission createEventProjectPermission = projectPermissionRepository.findByName("CREATE_EVENT")
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
-		
-		if(!member.getAllProjectPermissions().contains(createEventProjectPermission)) {
+
+		User user = userRepository
+				.findById(userId)
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.USER_NOT_FOUND,
+								"User not found"
+						)
+				);
+
+		Member member = memberRepository
+				.findByUserAndProjectAndDeletedAtIsNull(user, project)
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.MEMBER_NOT_FOUND,
+								"Member not found"
+						)
+				);
+
+		ProjectPermission createEventProjectPermission =
+				projectPermissionRepository
+						.findByName("CREATE_EVENT")
+						.orElseThrow(
+								() -> new ApiException(
+										HttpStatus.NOT_FOUND,
+										ErrorCode.PROJECT_PERMISSION_NOT_FOUND,
+										"Project permission not found"
+								)
+						);
+
+		if (!member.getAllProjectPermissions()
+				.contains(createEventProjectPermission)) {
 			throw new ApiException(
 					HttpStatus.FORBIDDEN,
-					"PROJECT_PERMISSION_DENIED",
+					ErrorCode.PROJECT_PERMISSION_DENIED,
 					"You do not have permission to perform this action on this project."
-				);
+			);
 		}
-		
+
 		Event event = new Event();
 		event.setDisplayId(UUID.randomUUID().toString());
 		event.setTitle(eventRequest.getTitle());
@@ -158,46 +231,86 @@ public class EventServiceImpl implements EventService {
 		event.setEndDate(eventRequest.getEndDate());
 		event.setProject(project);
 		event.setCreatedAt(Instant.now());
-		
+
 		eventRepository.save(event);
-		
+
 		return event;
 	}
 
 	@Override
-	public void update(long userId, String projectDisplayId, String eventDisplayId,
-			UpdateEventRequest updateEventRequest) {
-		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_NOT_FOUND", "Project not found"));
+	public void update(
+			long userId,
+			String projectDisplayId,
+			String eventDisplayId,
+			UpdateEventRequest updateEventRequest
+			) {
+		Project project = projectRepository
+				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.PROJECT_NOT_FOUND,
+								"Project not found"
+						)
+				);
 
-		if(project.getArchivedAt() != null) {
+		if (project.getArchivedAt() != null) {
 			throw new ApiException(
 					HttpStatus.CONFLICT,
-					"PROJECT_ARCHIVED",
+					ErrorCode.PROJECT_ARCHIVED,
 					"Project is archived"
 			);
 		}
-		
-		User user = userRepository.findById(userId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found"));
 
-		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "MEMBER_NOT_FOUND", "Member not found"));
+		User user = userRepository
+				.findById(userId)
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.USER_NOT_FOUND,
+								"User not found"
+						)
+				);
 
-		ProjectPermission editEventProjectPermission = projectPermissionRepository
-				.findByName("EDIT_EVENT")
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
+		Member member = memberRepository
+				.findByUserAndProjectAndDeletedAtIsNull(user, project)
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.MEMBER_NOT_FOUND,
+								"Member not found"
+						)
+				);
 
-		if (!member.getAllProjectPermissions().contains(editEventProjectPermission)) {
+		ProjectPermission editEventProjectPermission =
+				projectPermissionRepository
+						.findByName("EDIT_EVENT")
+						.orElseThrow(
+								() -> new ApiException(
+										HttpStatus.NOT_FOUND,
+										ErrorCode.PROJECT_PERMISSION_NOT_FOUND,
+										"Project permission not found"
+								)
+						);
+
+		if (!member.getAllProjectPermissions()
+				.contains(editEventProjectPermission)) {
 			throw new ApiException(
 					HttpStatus.FORBIDDEN,
-					"PROJECT_PERMISSION_DENIED",
+					ErrorCode.PROJECT_PERMISSION_DENIED,
 					"You do not have permission to perform this action on this project."
-				);
+			);
 		}
 
-		Event event = eventRepository.findByDisplayIdAndDeletedAtIsNull(eventDisplayId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "EVENT_NOT_FOUND", "Event not found"));
+		Event event = eventRepository
+				.findByDisplayIdAndDeletedAtIsNull(eventDisplayId)
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.EVENT_NOT_FOUND,
+								"Event not found"
+						)
+				);
 
 		if (updateEventRequest.getTitle() != null) {
 			event.setTitle(updateEventRequest.getTitle());
@@ -222,46 +335,86 @@ public class EventServiceImpl implements EventService {
 		if (updateEventRequest.getEndDate() != null) {
 			event.setEndDate(updateEventRequest.getEndDate());
 		}
-		
+
 		eventRepository.save(event);
 	}
 
 	@Override
-	public void delete(long userId, String projectDisplayId, String eventDisplayId) {
-		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_NOT_FOUND", "Project not found"));
+	public void delete(
+			long userId,
+			String projectDisplayId,
+			String eventDisplayId
+			) {
+		Project project = projectRepository
+				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.PROJECT_NOT_FOUND,
+								"Project not found"
+						)
+				);
 
-		if(project.getArchivedAt() != null) {
+		if (project.getArchivedAt() != null) {
 			throw new ApiException(
 					HttpStatus.CONFLICT,
-					"PROJECT_ARCHIVED",
+					ErrorCode.PROJECT_ARCHIVED,
 					"Project is archived"
 			);
 		}
-		
-		User user = userRepository.findById(userId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found"));
 
-		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "MEMBER_NOT_FOUND", "Member not found"));
+		User user = userRepository
+				.findById(userId)
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.USER_NOT_FOUND,
+								"User not found"
+						)
+				);
 
-		ProjectPermission deleteEventProjectPermission = projectPermissionRepository
-				.findByName("DELETE_EVENT")
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
+		Member member = memberRepository
+				.findByUserAndProjectAndDeletedAtIsNull(user, project)
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.MEMBER_NOT_FOUND,
+								"Member not found"
+						)
+				);
 
-		if (!member.getAllProjectPermissions().contains(deleteEventProjectPermission)) {
+		ProjectPermission deleteEventProjectPermission =
+				projectPermissionRepository
+						.findByName("DELETE_EVENT")
+						.orElseThrow(
+								() -> new ApiException(
+										HttpStatus.NOT_FOUND,
+										ErrorCode.PROJECT_PERMISSION_NOT_FOUND,
+										"Project permission not found"
+								)
+						);
+
+		if (!member.getAllProjectPermissions()
+				.contains(deleteEventProjectPermission)) {
 			throw new ApiException(
 					HttpStatus.FORBIDDEN,
-					"PROJECT_PERMISSION_DENIED",
+					ErrorCode.PROJECT_PERMISSION_DENIED,
 					"You do not have permission to perform this action on this project."
-				);
+			);
 		}
 
-		Event event = eventRepository.findByDisplayIdAndDeletedAtIsNull(eventDisplayId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "EVENT_NOT_FOUND", "Event not found"));
-		
+		Event event = eventRepository
+				.findByDisplayIdAndDeletedAtIsNull(eventDisplayId)
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.EVENT_NOT_FOUND,
+								"Event not found"
+						)
+				);
+
 		event.setDeletedAt(Instant.now());
-		
+
 		eventRepository.save(event);
 	}
 }

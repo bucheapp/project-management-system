@@ -20,6 +20,7 @@ import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateUserRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateUserStateRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.UserRequest;
 import io.github.bucheapp.projectmanagementsystem.exception.ApiException;
+import io.github.bucheapp.projectmanagementsystem.models.ErrorCode;
 import io.github.bucheapp.projectmanagementsystem.models.Project;
 import io.github.bucheapp.projectmanagementsystem.models.User;
 import io.github.bucheapp.projectmanagementsystem.models.UserState;
@@ -51,16 +52,26 @@ public class UserServiceImpl implements UserService {
 	@Override
 	public User get(long userId) {
 		return userRepository.findById(userId).orElseThrow(
-				() -> new ApiException(HttpStatus.NOT_FOUND,"USER_NOT_FOUND","User not found")
-				);
+				() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.USER_NOT_FOUND,
+						"User not found"
+				)
+		);
 	}
 
 	@Override
 	public User get(String userDisplayId) {
-		return userRepository.findByDisplayIdAndStateAndDeletedAtIsNull(userDisplayId,UserState.ACTIVE)
-				.orElseThrow(
-						() -> new ApiException(HttpStatus.NOT_FOUND,"USER_NOT_FOUND","User not found")
-						);
+		return userRepository.findByDisplayIdAndStateAndDeletedAtIsNull(
+				userDisplayId,
+				UserState.ACTIVE
+		).orElseThrow(
+				() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.USER_NOT_FOUND,
+						"User not found"
+				)
+		);
 	}
 	
 	@Override
@@ -78,45 +89,45 @@ public class UserServiceImpl implements UserService {
 				searchRequest.getPage(),
 				searchRequest.getSize(),
 				Sort.by(
-					searchRequest.getDirection(),
-					"project." + sortBy
+						searchRequest.getDirection(),
+						"project." + sortBy
 				)
-			);
+		);
 
 		return projectRepository.findProjectsByUserIdAndDeletedAtIsNull(
-			userId,
-			pageable
+				userId,
+				pageable
 		);
 	}
 	
-	public User create(long userId,UserRequest userRequest) {
+	@Override
+	public User create(long userId, UserRequest userRequest) {
 		Optional<User> user = userRepository.findByDisplayName(
 				userRequest.getDisplayName()
 		);
 		
 		if (user.isPresent()) {
 			throw new ApiException(
-				HttpStatus.CONFLICT,
-				"DISPLAY_NAME_ALREADY_EXISTS",
-				"This display name is already in use."
+					HttpStatus.CONFLICT,
+					ErrorCode.DISPLAY_NAME_ALREADY_EXISTS,
+					"This display name is already in use."
 			);
 		}
 
 		if (userRequest.getEmail() != null) {
 			Optional<User> emailUser = userRepository.findByEmail(
-				userRequest.getEmail()
+					userRequest.getEmail()
 			);
 
 			if (emailUser.isPresent()) {
 				throw new ApiException(
-					HttpStatus.CONFLICT,
-					"EMAIL_ALREADY_EXISTS",
-					"This email address is already in use."
+						HttpStatus.CONFLICT,
+						ErrorCode.EMAIL_ALREADY_EXISTS,
+						"This email address is already in use."
 				);
 			}
 		}
 
-		
 		User newUser = new User();
 		newUser.setDisplayId(UUID.randomUUID().toString());
 		newUser.setDisplayName(displayNameService.generate(userRequest.getName()));
@@ -131,19 +142,38 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
-	public void update(long userId,UpdateUserRequest updateUserRequest) {
+	public void update(long userId, UpdateUserRequest updateUserRequest) {
 		User user = userRepository.findById(userId).orElseThrow(
-				() -> new ApiException(HttpStatus.NOT_FOUND,"USER_NOT_FOUND","User not found")
-				);
-		if(updateUserRequest.getName() != null) {
+				() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.USER_NOT_FOUND,
+						"User not found"
+				)
+		);
+
+		if (updateUserRequest.getName() != null) {
 			user.setName(updateUserRequest.getName());
 		}
 		
-		if(updateUserRequest.getDisplayName() != null) {
+		if (updateUserRequest.getDisplayName() != null) {
+			Optional<User> displayNameUser = userRepository.findByDisplayName(
+					updateUserRequest.getDisplayName()
+			);
+
+			if (displayNameUser.isPresent()
+					&& displayNameUser.get().getId() != user.getId()) {
+				throw new ApiException(
+						HttpStatus.CONFLICT,
+						ErrorCode.DISPLAY_NAME_ALREADY_EXISTS,
+						"This display name is already in use."
+				);
+			}
+
 			user.setDisplayName(updateUserRequest.getDisplayName());
 		}
+
 		
-		if(updateUserRequest.getIconFile() != null) {
+		if (updateUserRequest.getIconFile() != null) {
 			String ionUrl = fileService.createIcon(updateUserRequest.getIconFile());
 			user.setIconUrl(ionUrl);
 		}
@@ -153,20 +183,40 @@ public class UserServiceImpl implements UserService {
 	
 	@Override
 	public void update(String userDisplayId, UpdateUserRequest updateUserRequest) {
-		User user = userRepository.findByDisplayIdAndStateAndDeletedAtIsNull(userDisplayId,UserState.ACTIVE).orElseThrow(
-				() -> new ApiException(HttpStatus.NOT_FOUND,"USER_NOT_FOUND","User not found")
-				);
+		User user = userRepository.findByDisplayIdAndStateAndDeletedAtIsNull(
+				userDisplayId,
+				UserState.ACTIVE
+		).orElseThrow(
+				() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.USER_NOT_FOUND,
+						"User not found"
+				)
+		);
 		
-		if(updateUserRequest.getName() != null) {
+		if (updateUserRequest.getName() != null) {
 			user.setName(updateUserRequest.getName());
 		}
 		
-		
-		if(updateUserRequest.getDisplayName() != null) {
-			user.setEmail(updateUserRequest.getDisplayName());
+		if (updateUserRequest.getDisplayName() != null) {
+			Optional<User> displayNameUser = userRepository.findByDisplayName(
+					updateUserRequest.getDisplayName()
+			);
+
+			if (displayNameUser.isPresent()
+					&& displayNameUser.get().getId() != user.getId()) {
+				throw new ApiException(
+						HttpStatus.CONFLICT,
+						ErrorCode.DISPLAY_NAME_ALREADY_EXISTS,
+						"This display name is already in use."
+				);
+			}
+
+			user.setDisplayName(updateUserRequest.getDisplayName());
 		}
+
 		
-		if(updateUserRequest.getIconFile() != null) {
+		if (updateUserRequest.getIconFile() != null) {
 			String ionUrl = fileService.createIcon(updateUserRequest.getIconFile());
 			user.setIconUrl(ionUrl);
 		}
@@ -175,10 +225,18 @@ public class UserServiceImpl implements UserService {
 	}
 	
 	@Override
-	public void updateState(String userDisplayId, UpdateUserStateRequest updateUserStateRequest) {
+	public void updateState(
+			String userDisplayId,
+			UpdateUserStateRequest updateUserStateRequest
+			) {
 		User user = userRepository.findByDisplayId(userDisplayId).orElseThrow(
-				() -> new ApiException(HttpStatus.NOT_FOUND,"USER_NOT_FOUND","User not found")
-				);
+				() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.USER_NOT_FOUND,
+						"User not found"
+				)
+		);
+
 		user.setState(updateUserStateRequest.getState());
 		userRepository.save(user);
 	}
@@ -186,20 +244,31 @@ public class UserServiceImpl implements UserService {
 	@Override
 	public void delete(long userId) {		
 		User user = userRepository.findById(userId).orElseThrow(
-				() -> new ApiException(HttpStatus.NOT_FOUND,"USER_NOT_FOUND","User not found")
-				);
+				() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.USER_NOT_FOUND,
+						"User not found"
+				)
+		);
+
 		user.setDeletedAt(Instant.now());
-		
 		userRepository.save(user);
 	}
 	
 	@Override
 	public void delete(String userDisplayId) {
-		User user = userRepository.findByDisplayIdAndStateAndDeletedAtIsNull(userDisplayId,UserState.ACTIVE).orElseThrow(
-				() -> new ApiException(HttpStatus.NOT_FOUND,"USER_NOT_FOUND","User not found")
-				);
+		User user = userRepository.findByDisplayIdAndStateAndDeletedAtIsNull(
+				userDisplayId,
+				UserState.ACTIVE
+		).orElseThrow(
+				() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.USER_NOT_FOUND,
+						"User not found"
+				)
+		);
+
 		user.setDeletedAt(Instant.now());
-		
 		userRepository.save(user);
 	}
 

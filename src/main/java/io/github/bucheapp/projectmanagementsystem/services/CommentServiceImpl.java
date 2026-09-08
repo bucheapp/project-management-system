@@ -16,6 +16,7 @@ import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateCommentReque
 import io.github.bucheapp.projectmanagementsystem.exception.ApiException;
 import io.github.bucheapp.projectmanagementsystem.models.Comment;
 import io.github.bucheapp.projectmanagementsystem.models.CommentLocation;
+import io.github.bucheapp.projectmanagementsystem.models.ErrorCode;
 import io.github.bucheapp.projectmanagementsystem.models.Member;
 import io.github.bucheapp.projectmanagementsystem.models.Project;
 import io.github.bucheapp.projectmanagementsystem.models.ProjectPermission;
@@ -28,12 +29,13 @@ import io.github.bucheapp.projectmanagementsystem.repositories.UserRepository;
 
 @Service
 public class CommentServiceImpl implements CommentService {
-	final CommentRepository commentRepository;
-	final ProjectRepository projectRepository;
-	final UserRepository userRepository;
-	final MemberRepository memberRepository;
-	final ProjectPermissionRepository projectPermissionRepository;
-	
+
+	private final CommentRepository commentRepository;
+	private final ProjectRepository projectRepository;
+	private final UserRepository userRepository;
+	private final MemberRepository memberRepository;
+	private final ProjectPermissionRepository projectPermissionRepository;
+
 	public CommentServiceImpl(
 			CommentRepository commentRepository,
 			ProjectRepository projectRepository,
@@ -47,106 +49,34 @@ public class CommentServiceImpl implements CommentService {
 		this.memberRepository = memberRepository;
 		this.projectPermissionRepository = projectPermissionRepository;
 	}
-	
+
 	@Override
 	public Comment get(
 			long userId,
 			String projectDisplayId,
 			String commentDisplayId,
 			SearchCommentRequest searchCommentRequest
-	) {
-		Project project = projectRepository
-				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_NOT_FOUND", "Project not found"));
+			) {
 
-		User user = userRepository.findById(userId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found"));
-
-		Member member = memberRepository
-				.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "MEMBER_NOT_FOUND", "Member not found"));
+		Project project = getProject(projectDisplayId);
+		Member member = getMember(userId, project);
 
 		Comment comment = commentRepository
 				.findByDisplayIdAndDeletedAtIsNull(commentDisplayId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "COMMENT_NOT_FOUND", "Comment not found"));
+				.orElseThrow(() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.COMMENT_NOT_FOUND,
+						"Comment not found"
+				));
 
-		if (searchCommentRequest.getLocation().equals(CommentLocation.PROJECT)) {
-			ProjectPermission viewProjectCommentProjectPermission = projectPermissionRepository
-					.findByName("VIEW_PROJECT_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
-
-			if (!member.getAllProjectPermissions().contains(viewProjectCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		} else if (searchCommentRequest.getLocation().equals(CommentLocation.TASK)) {
-			ProjectPermission viewTaskCommentProjectPermission = projectPermissionRepository
-					.findByName("VIEW_TASK_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
-
-			if (!member.getAllProjectPermissions().contains(viewTaskCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		} else if (searchCommentRequest.getLocation().equals(CommentLocation.EVENT)) {
-			ProjectPermission viewEventCommentProjectPermission = projectPermissionRepository
-					.findByName("VIEW_EVENT_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
-
-			if (!member.getAllProjectPermissions().contains(viewEventCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		} else if (searchCommentRequest.getLocation().equals(CommentLocation.DOCUMENT)) {
-			ProjectPermission viewDocumentCommentProjectPermission = projectPermissionRepository
-					.findByName("VIEW_DOCUMENT_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
-
-			if (!member.getAllProjectPermissions().contains(viewDocumentCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		} else if (searchCommentRequest.getLocation().equals(CommentLocation.ANNOUNCEMENT)) {
-			ProjectPermission viewAnnouncementCommentProjectPermission = projectPermissionRepository
-					.findByName("VIEW_ANNOUNCEMENT_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
-
-			if (!member.getAllProjectPermissions().contains(viewAnnouncementCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		} else if (searchCommentRequest.getLocation().equals(CommentLocation.MEMBER)) {
-			ProjectPermission viewMemberCommentProjectPermission = projectPermissionRepository
-					.findByName("VIEW_MEMBER_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
-
-			if (!member.getAllProjectPermissions().contains(viewMemberCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		}
+		checkPermission(
+				member,
+				comment.getLocation(),
+				PermissionAction.VIEW
+		);
 
 		return comment;
 	}
-
 
 	@Override
 	public Page<Comment> getAll(
@@ -154,307 +84,82 @@ public class CommentServiceImpl implements CommentService {
 			String projectDisplayId,
 			SearchCommentRequest searchCommentRequest
 			) {
-		Project project = projectRepository
-				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_NOT_FOUND", "Project not found"));
 
-		User user = userRepository.findById(userId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found"));
+		Project project = getProject(projectDisplayId);
+		Member member = getMember(userId, project);
 
-		Member member = memberRepository
-				.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "MEMBER_NOT_FOUND", "Member not found"));
+		checkPermission(
+				member,
+				searchCommentRequest.getLocation(),
+				PermissionAction.VIEW
+		);
 
-		if (searchCommentRequest.getLocation().equals(CommentLocation.PROJECT)) {
-			ProjectPermission viewProjectCommentProjectPermission = projectPermissionRepository
-					.findByName("VIEW_PROJECT_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
-
-			if (!member.getAllProjectPermissions().contains(viewProjectCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		} else if (searchCommentRequest.getLocation().equals(CommentLocation.TASK)) {
-			ProjectPermission viewTaskCommentProjectPermission = projectPermissionRepository
-					.findByName("VIEW_TASK_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
-
-			if (!member.getAllProjectPermissions().contains(viewTaskCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		} else if (searchCommentRequest.getLocation().equals(CommentLocation.EVENT)) {
-			ProjectPermission viewEventCommentProjectPermission = projectPermissionRepository
-					.findByName("VIEW_EVENT_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
-
-			if (!member.getAllProjectPermissions().contains(viewEventCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		} else if (searchCommentRequest.getLocation().equals(CommentLocation.DOCUMENT)) {
-			ProjectPermission viewDocumentCommentProjectPermission = projectPermissionRepository
-					.findByName("VIEW_DOCUMENT_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
-
-			if (!member.getAllProjectPermissions().contains(viewDocumentCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		} else if (searchCommentRequest.getLocation().equals(CommentLocation.ANNOUNCEMENT)) {
-			ProjectPermission viewAnnouncementCommentProjectPermission = projectPermissionRepository
-					.findByName("VIEW_ANNOUNCEMENT_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
-
-			if (!member.getAllProjectPermissions().contains(viewAnnouncementCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		} else if (searchCommentRequest.getLocation().equals(CommentLocation.MEMBER)) {
-			ProjectPermission viewMemberCommentProjectPermission = projectPermissionRepository
-					.findByName("VIEW_MEMBER_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
-
-			if (!member.getAllProjectPermissions().contains(viewMemberCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		}
-		
 		Pageable pageable = PageRequest.of(
 				searchCommentRequest.getPage(),
 				searchCommentRequest.getSize(),
 				Sort.by(
-					searchCommentRequest.getDirection(),
-					searchCommentRequest.getSortBy()
+						searchCommentRequest.getDirection(),
+						searchCommentRequest.getSortBy()
 				)
-			);
-
-		Page<Comment> page = commentRepository.findByLocationAndDeletedAtIsNull(
-			searchCommentRequest.getLocation(),
-			pageable
 		);
-		
-		return page;
+
+		return commentRepository.findByLocationAndDeletedAtIsNull(
+				searchCommentRequest.getLocation(),
+				pageable
+		);
 	}
 
 	@Override
-	public Comment create(long userId, String projectDisplayId, CommentRequest commentRequest) {
-		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_NOT_FOUND", "Project not found"));
-		
-		if(project.getArchivedAt() != null) {
-			throw new ApiException(
-					HttpStatus.CONFLICT,
-					"PROJECT_ARCHIVED",
-					"Project is archived"
-			);
-		}
-		
-		User user = userRepository.findById(userId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found"));
-		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user,project)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "MEMBER_NOT_FOUND", "Member not found"));
-		
-		if (commentRequest.getLocation().equals(CommentLocation.PROJECT)) {
-			ProjectPermission createProjectCommentProjectPermission = projectPermissionRepository
-					.findByName("CREATE_PROJECT_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
+	public Comment create(
+			long userId,
+			String projectDisplayId,
+			CommentRequest commentRequest
+			) {
 
-			if (!member.getAllProjectPermissions().contains(createProjectCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		} else if (commentRequest.getLocation().equals(CommentLocation.TASK)) {
-			ProjectPermission createTaskCommentProjectPermission = projectPermissionRepository
-					.findByName("CREATE_TASK_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
+		Project project = getProject(projectDisplayId);
 
-			if (!member.getAllProjectPermissions().contains(createTaskCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		} else if (commentRequest.getLocation().equals(CommentLocation.EVENT)) {
-			ProjectPermission createEventCommentProjectPermission = projectPermissionRepository
-					.findByName("CREATE_EVENT_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
+		checkProjectArchived(project);
 
-			if (!member.getAllProjectPermissions().contains(createEventCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		} else if (commentRequest.getLocation().equals(CommentLocation.DOCUMENT)) {
-			ProjectPermission createDocumentCommentProjectPermission = projectPermissionRepository
-					.findByName("CREATE_DOCUMENT_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
+		Member member = getMember(userId, project);
 
-			if (!member.getAllProjectPermissions().contains(createDocumentCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		} else if (commentRequest.getLocation().equals(CommentLocation.ANNOUNCEMENT)) {
-			ProjectPermission createAnnouncementCommentProjectPermission = projectPermissionRepository
-					.findByName("CREATE_ANNOUNCEMENT_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
+		checkPermission(
+				member,
+				commentRequest.getLocation(),
+				PermissionAction.CREATE
+		);
 
-			if (!member.getAllProjectPermissions().contains(createAnnouncementCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		} else if (commentRequest.getLocation().equals(CommentLocation.MEMBER)) {
-			ProjectPermission createMemberCommentProjectPermission = projectPermissionRepository
-					.findByName("CREATE_MEMBER_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
-
-			if (!member.getAllProjectPermissions().contains(createMemberCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		}
-		
 		Comment comment = new Comment();
+
 		comment.setDisplayId(UUID.randomUUID().toString());
 		comment.setLocation(commentRequest.getLocation());
 		comment.setTargetMember(commentRequest.getTargetMember());
 		comment.setContent(commentRequest.getContent());
 		comment.setCreatedAt(Instant.now());
-		
-		commentRepository.save(comment);
-		
-		return comment;
+
+		return commentRepository.save(comment);
 	}
 
 	@Override
-	public void update(long userId, String projectDisplayId, String commentDisplayId,
-			UpdateCommentRequest updateCommentRequest) {
-		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_NOT_FOUND", "Project not found"));
-		
-		if(project.getArchivedAt() != null) {
-			throw new ApiException(
-					HttpStatus.CONFLICT,
-					"PROJECT_ARCHIVED",
-					"Project is archived"
-			);
-		}
+	public void update(
+			long userId,
+			String projectDisplayId,
+			String commentDisplayId,
+			UpdateCommentRequest updateCommentRequest
+			) {
 
-		User user = userRepository.findById(userId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found"));
-		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "MEMBER_NOT_FOUND", "Member not found"));
+		Project project = getProject(projectDisplayId);
 
-		Comment comment = commentRepository.findByDisplayIdAndDeletedAtIsNull(commentDisplayId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "COMMENT_NOT_FOUND", "Comment not found"));
+		checkProjectArchived(project);
 
-		if (comment.getLocation().equals(CommentLocation.PROJECT)) {
-			ProjectPermission updateProjectCommentProjectPermission = projectPermissionRepository
-					.findByName("UPDATE_PROJECT_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
+		Member member = getMember(userId, project);
 
-			if (!member.getAllProjectPermissions().contains(updateProjectCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		} else if (comment.getLocation().equals(CommentLocation.TASK)) {
-			ProjectPermission updateTaskCommentProjectPermission = projectPermissionRepository
-					.findByName("UPDATE_TASK_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
+		Comment comment = getComment(commentDisplayId);
 
-			if (!member.getAllProjectPermissions().contains(updateTaskCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		} else if (comment.getLocation().equals(CommentLocation.EVENT)) {
-			ProjectPermission updateEventCommentProjectPermission = projectPermissionRepository
-					.findByName("UPDATE_EVENT_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
-
-			if (!member.getAllProjectPermissions().contains(updateEventCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		} else if (comment.getLocation().equals(CommentLocation.DOCUMENT)) {
-			ProjectPermission updateDocumentCommentProjectPermission = projectPermissionRepository
-					.findByName("UPDATE_DOCUMENT_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
-
-			if (!member.getAllProjectPermissions().contains(updateDocumentCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		} else if (comment.getLocation().equals(CommentLocation.ANNOUNCEMENT)) {
-			ProjectPermission updateAnnouncementCommentProjectPermission = projectPermissionRepository
-					.findByName("UPDATE_ANNOUNCEMENT_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
-
-			if (!member.getAllProjectPermissions().contains(updateAnnouncementCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		} else if (comment.getLocation().equals(CommentLocation.MEMBER)) {
-			ProjectPermission updateMemberCommentProjectPermission = projectPermissionRepository
-					.findByName("UPDATE_MEMBER_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
-
-			if (!member.getAllProjectPermissions().contains(updateMemberCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		}
+		checkPermission(
+				member,
+				comment.getLocation(),
+				PermissionAction.UPDATE
+		);
 
 		comment.setContent(updateCommentRequest.getContent());
 
@@ -462,102 +167,158 @@ public class CommentServiceImpl implements CommentService {
 	}
 
 	@Override
-	public void delete(long userId, String projectDisplayId, String commentDisplayId) {
-		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_NOT_FOUND", "Project not found"));
-		
-		if(project.getArchivedAt() != null) {
-			throw new ApiException(
-					HttpStatus.CONFLICT,
-					"PROJECT_ARCHIVED",
-					"Project is archived"
-			);
-		}
+	public void delete(
+			long userId,
+			String projectDisplayId,
+			String commentDisplayId
+			) {
 
-		User user = userRepository.findById(userId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found"));
-		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "MEMBER_NOT_FOUND", "Member not found"));
+		Project project = getProject(projectDisplayId);
 
-		Comment comment = commentRepository.findByDisplayIdAndDeletedAtIsNull(commentDisplayId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "COMMENT_NOT_FOUND", "Comment not found"));
+		checkProjectArchived(project);
 
-		if (comment.getLocation().equals(CommentLocation.PROJECT)) {
-			ProjectPermission deleteProjectCommentProjectPermission = projectPermissionRepository
-					.findByName("DELETE_PROJECT_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
+		Member member = getMember(userId, project);
 
-			if (!member.getAllProjectPermissions().contains(deleteProjectCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		} else if (comment.getLocation().equals(CommentLocation.TASK)) {
-			ProjectPermission deleteTaskCommentProjectPermission = projectPermissionRepository
-					.findByName("DELETE_TASK_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
+		Comment comment = getComment(commentDisplayId);
 
-			if (!member.getAllProjectPermissions().contains(deleteTaskCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		} else if (comment.getLocation().equals(CommentLocation.EVENT)) {
-			ProjectPermission deleteEventCommentProjectPermission = projectPermissionRepository
-					.findByName("DELETE_EVENT_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
-
-			if (!member.getAllProjectPermissions().contains(deleteEventCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		} else if (comment.getLocation().equals(CommentLocation.DOCUMENT)) {
-			ProjectPermission deleteDocumentCommentProjectPermission = projectPermissionRepository
-					.findByName("DELETE_DOCUMENT_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
-
-			if (!member.getAllProjectPermissions().contains(deleteDocumentCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		} else if (comment.getLocation().equals(CommentLocation.ANNOUNCEMENT)) {
-			ProjectPermission deleteAnnouncementCommentProjectPermission = projectPermissionRepository
-					.findByName("DELETE_ANNOUNCEMENT_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
-
-			if (!member.getAllProjectPermissions().contains(deleteAnnouncementCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		} else if (comment.getLocation().equals(CommentLocation.MEMBER)) {
-			ProjectPermission deleteMemberCommentProjectPermission = projectPermissionRepository
-					.findByName("DELETE_MEMBER_COMMENT")
-					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
-
-			if (!member.getAllProjectPermissions().contains(deleteMemberCommentProjectPermission)) {
-				throw new ApiException(
-						HttpStatus.FORBIDDEN,
-						"PROJECT_PERMISSION_DENIED",
-						"You do not have permission to perform this action on this project."
-					);
-			}
-		}
+		checkPermission(
+				member,
+				comment.getLocation(),
+				PermissionAction.DELETE
+		);
 
 		comment.setDeletedAt(Instant.now());
 
 		commentRepository.save(comment);
+	}
+
+	private Project getProject(String projectDisplayId) {
+		return projectRepository
+				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
+				.orElseThrow(() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.PROJECT_NOT_FOUND,
+						"Project not found"
+				));
+	}
+
+	private Member getMember(long userId, Project project) {
+		User user = userRepository
+				.findById(userId)
+				.orElseThrow(() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.USER_NOT_FOUND,
+						"User not found"
+				));
+
+		return memberRepository
+				.findByUserAndProjectAndDeletedAtIsNull(user, project)
+				.orElseThrow(() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.MEMBER_NOT_FOUND,
+						"Member not found"
+				));
+	}
+
+	private Comment getComment(String commentDisplayId) {
+		return commentRepository
+				.findByDisplayIdAndDeletedAtIsNull(commentDisplayId)
+				.orElseThrow(() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.COMMENT_NOT_FOUND,
+						"Comment not found"
+				));
+	}
+
+	private void checkProjectArchived(Project project) {
+		if (project.getArchivedAt() != null) {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.PROJECT_ARCHIVED,
+					"Project is archived"
+			);
+		}
+	}
+
+	private void checkPermission(
+			Member member,
+			CommentLocation location,
+			PermissionAction action
+			) {
+
+		String permissionName = getPermissionName(location, action);
+
+		ProjectPermission permission = projectPermissionRepository
+				.findByName(permissionName)
+				.orElseThrow(() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.PROJECT_PERMISSION_NOT_FOUND,
+						"Project permission not found"
+				));
+
+		if (!member.getAllProjectPermissions().contains(permission)) {
+			throw new ApiException(
+					HttpStatus.FORBIDDEN,
+					ErrorCode.PROJECT_PERMISSION_DENIED,
+					"You do not have permission to perform this action on this project."
+			);
+		}
+	}
+
+	private String getPermissionName(
+			CommentLocation location,
+			PermissionAction action
+			) {
+
+		return switch (location) {
+			case PROJECT -> switch (action) {
+				case VIEW -> "VIEW_PROJECT_COMMENT";
+				case CREATE -> "CREATE_PROJECT_COMMENT";
+				case UPDATE -> "UPDATE_PROJECT_COMMENT";
+				case DELETE -> "DELETE_PROJECT_COMMENT";
+			};
+
+			case TASK -> switch (action) {
+				case VIEW -> "VIEW_TASK_COMMENT";
+				case CREATE -> "CREATE_TASK_COMMENT";
+				case UPDATE -> "UPDATE_TASK_COMMENT";
+				case DELETE -> "DELETE_TASK_COMMENT";
+			};
+
+			case EVENT -> switch (action) {
+				case VIEW -> "VIEW_EVENT_COMMENT";
+				case CREATE -> "CREATE_EVENT_COMMENT";
+				case UPDATE -> "UPDATE_EVENT_COMMENT";
+				case DELETE -> "DELETE_EVENT_COMMENT";
+			};
+
+			case DOCUMENT -> switch (action) {
+				case VIEW -> "VIEW_DOCUMENT_COMMENT";
+				case CREATE -> "CREATE_DOCUMENT_COMMENT";
+				case UPDATE -> "UPDATE_DOCUMENT_COMMENT";
+				case DELETE -> "DELETE_DOCUMENT_COMMENT";
+			};
+
+			case ANNOUNCEMENT -> switch (action) {
+				case VIEW -> "VIEW_ANNOUNCEMENT_COMMENT";
+				case CREATE -> "CREATE_ANNOUNCEMENT_COMMENT";
+				case UPDATE -> "UPDATE_ANNOUNCEMENT_COMMENT";
+				case DELETE -> "DELETE_ANNOUNCEMENT_COMMENT";
+			};
+
+			case MEMBER -> switch (action) {
+				case VIEW -> "VIEW_MEMBER_COMMENT";
+				case CREATE -> "CREATE_MEMBER_COMMENT";
+				case UPDATE -> "UPDATE_MEMBER_COMMENT";
+				case DELETE -> "DELETE_MEMBER_COMMENT";
+			};
+		};
+	}
+
+	private enum PermissionAction {
+		VIEW,
+		CREATE,
+		UPDATE,
+		DELETE
 	}
 }

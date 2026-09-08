@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import io.github.bucheapp.projectmanagementsystem.dto.request.AuthRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.response.LoginStatusResponse;
 import io.github.bucheapp.projectmanagementsystem.exception.ApiException;
+import io.github.bucheapp.projectmanagementsystem.models.ErrorCode;
 import io.github.bucheapp.projectmanagementsystem.models.RefreshToken;
 import io.github.bucheapp.projectmanagementsystem.models.User;
 import io.github.bucheapp.projectmanagementsystem.repositories.RefreshTokenRepository;
@@ -54,7 +55,7 @@ public class AuthController {
 				.findByToken(refreshToken)
 				.orElseThrow(() -> new ApiException(
 						HttpStatus.UNAUTHORIZED,
-						"REFRESH_TOKEN_NOT_FOUND",
+						ErrorCode.REFRESH_TOKEN_NOT_FOUND,
 						"Refresh token not found"
 				));
 

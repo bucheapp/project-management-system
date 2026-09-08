@@ -7,7 +7,7 @@ type SideBarProps = {
         | "info"
         | "task"
         | "calendar"
-        | "comment"
+        | "member"
         | "document";
     projectDisplayId?: string;
 };
@@ -42,11 +42,11 @@ const SideBar = ({
         );
     };
 
-    const handleComment = () => {
+    const handleMember = () => {
         if (!projectDisplayId) return;
 
         navigate(
-            `/projects/${projectDisplayId}/comments`
+            `/projects/${projectDisplayId}/members`
         );
     };
 
@@ -96,13 +96,13 @@ const SideBar = ({
 
                 <button
                     className={`${styles.menuItem} ${
-                        selected === "comment"
+                        selected === "member"
                             ? styles.active
                             : ""
                     }`}
-                    onClick={handleComment}
+                    onClick={handleMember}
                 >
-                    コメント
+                    メンバー
                 </button>
 
                 <button

@@ -1,17 +1,20 @@
 package io.github.bucheapp.projectmanagementsystem.controllers;
 
+import java.util.HashSet;
 import java.util.Set;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import io.github.bucheapp.projectmanagementsystem.dto.request.SearchRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.response.MemberResponse;
 import io.github.bucheapp.projectmanagementsystem.dto.response.MemberResponses;
 import io.github.bucheapp.projectmanagementsystem.models.Member;
@@ -28,12 +31,13 @@ public class MemberController {
 	
 	@GetMapping
 	public ResponseEntity<MemberResponses> getAll(
-			@PathVariable String projectDisplayId
+			@PathVariable String projectDisplayId,
+			@ModelAttribute SearchRequest searchRequest
 			) {
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 		long userId = (Long) authentication.getPrincipal();
 		
-		Set<Member> members = memberService.getAll(userId,projectDisplayId);
+		Set<Member> members = new HashSet<>(memberService.getAll(userId,projectDisplayId,searchRequest).getContent());
 		MemberResponses memberResponses = new MemberResponses(members);
 		
 		return ResponseEntity.ok(memberResponses);

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import io.github.bucheapp.projectmanagementsystem.dto.response.AccessTokenResponse;
 import io.github.bucheapp.projectmanagementsystem.exception.ApiException;
+import io.github.bucheapp.projectmanagementsystem.models.ErrorCode;
 import io.github.bucheapp.projectmanagementsystem.models.RefreshToken;
 import io.github.bucheapp.projectmanagementsystem.models.User;
 import io.github.bucheapp.projectmanagementsystem.repositories.RefreshTokenRepository;
@@ -40,13 +41,13 @@ public class TokenController {
 		RefreshToken refreshToken = refreshTokenRepository
 									.findByToken(refreshTokenText)
 									.orElseThrow(
-											() -> new ApiException(HttpStatus.NOT_FOUND, "REFRESHTOKEN_NOT_FOUND", "RefreshToken not found")
+											() -> new ApiException(HttpStatus.NOT_FOUND,ErrorCode.REFRESH_TOKEN_NOT_FOUND, "RefreshToken not found")
 											);
 		
 		if (refreshToken.getExpiryDate().isBefore(Instant.now())) {
 			throw new ApiException(
 					HttpStatus.UNAUTHORIZED,
-					"REFRESH_TOKEN_EXPIRED",
+					ErrorCode.REFRESH_TOKEN_NOT_FOUND,
 					"Refresh token has expired."
 				);
 		}
@@ -68,7 +69,7 @@ public class TokenController {
 
 			throw new ApiException(
 				HttpStatus.INTERNAL_SERVER_ERROR,
-				"ACCESS_TOKEN_GENERATION_FAILED",
+				ErrorCode.ACCESS_TOKEN_GENERATION_FAILED,
 				"Failed to generate access token."
 			);
 		}

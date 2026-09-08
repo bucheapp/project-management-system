@@ -14,6 +14,7 @@ import io.github.bucheapp.projectmanagementsystem.dto.request.DocumentRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.SearchRequest;
 import io.github.bucheapp.projectmanagementsystem.exception.ApiException;
 import io.github.bucheapp.projectmanagementsystem.models.Document;
+import io.github.bucheapp.projectmanagementsystem.models.ErrorCode;
 import io.github.bucheapp.projectmanagementsystem.models.Member;
 import io.github.bucheapp.projectmanagementsystem.models.Project;
 import io.github.bucheapp.projectmanagementsystem.models.ProjectPermission;
@@ -52,7 +53,11 @@ public class DocumentServiceImpl implements DocumentService {
 	@Override
 	public Page<Document> getAll(long userId,String projectDisplayId,SearchRequest searchRequest) {
 		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_NOT_FOUND", "Project not found"));
+				.orElseThrow(() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.PROJECT_NOT_FOUND,
+						"Project not found"
+						));
 		
 		Pageable pageable = PageRequest.of(
 				searchRequest.getPage(),
@@ -66,19 +71,32 @@ public class DocumentServiceImpl implements DocumentService {
 		Page<Document> documents = documentRepository.findByProjectAndDeletedAtIsNull(project,pageable);
 		
 		User user = userRepository.findById(userId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found"));
+				.orElseThrow(() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.USER_NOT_FOUND,
+						"User not found"
+						));
+		
 		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "MEMBER_NOT_FOUND", "Member not found"));
+				.orElseThrow(() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.MEMBER_NOT_FOUND,
+						"Member not found"
+						));
 		
 		ProjectPermission viewDocumentProjectPermission = projectPermissionRepository.findByName("VIEW_DOCUMENT")
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
+				.orElseThrow(() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.PROJECT_PERMISSION_NOT_FOUND,
+						"Project permission not found"
+						));
 		
 		if(!member.getAllProjectPermissions().contains(viewDocumentProjectPermission)) {
 			throw new ApiException(
 					HttpStatus.FORBIDDEN,
-					"PROJECT_PERMISSION_DENIED",
+					ErrorCode.PROJECT_PERMISSION_DENIED,
 					"You do not have permission to perform this action on this project."
-				);
+					);
 		}
 		
 		return documents;
@@ -87,33 +105,51 @@ public class DocumentServiceImpl implements DocumentService {
 	@Override
 	public Document create(long userId, String projectDisplayId,DocumentRequest documentRequest) {
 		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_NOT_FOUND", "Project not found"));
+				.orElseThrow(() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.PROJECT_NOT_FOUND,
+						"Project not found"
+						));
 		
 		if(project.getArchivedAt() != null) {
 			throw new ApiException(
 					HttpStatus.CONFLICT,
-					"PROJECT_ARCHIVED",
+					ErrorCode.PROJECT_ARCHIVED,
 					"Project is archived"
-			);
+					);
 		}
 		
 		User user = userRepository.findById(userId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found"));
+				.orElseThrow(() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.USER_NOT_FOUND,
+						"User not found"
+						));
+		
 		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "MEMBER_NOT_FOUND", "Member not found"));
+				.orElseThrow(() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.MEMBER_NOT_FOUND,
+						"Member not found"
+						));
 		
 		ProjectPermission createDocumentProjectPermission = projectPermissionRepository.findByName("CREATE_DOCUMENT")
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
+				.orElseThrow(() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.PROJECT_PERMISSION_NOT_FOUND,
+						"Project permission not found"
+						));
 		
 		if(!member.getAllProjectPermissions().contains(createDocumentProjectPermission)) {
 			throw new ApiException(
 					HttpStatus.FORBIDDEN,
-					"PROJECT_PERMISSION_DENIED",
+					ErrorCode.PROJECT_PERMISSION_DENIED,
 					"You do not have permission to perform this action on this project."
-				);
+					);
 		}
 		
 		String url = fileService.uploadDocument(documentRequest.getDocumentFile());
+		
 		Document document = new Document();
 		document.setCreatedAt(Instant.now());
 		document.setProject(project);
@@ -127,34 +163,55 @@ public class DocumentServiceImpl implements DocumentService {
 	@Override
 	public void delete(long userId, String projectDisplayId,DeleteDocumentRequest deleteDocumentRequest) {
 		Project project = projectRepository.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_NOT_FOUND", "Project not found"));
+				.orElseThrow(() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.PROJECT_NOT_FOUND,
+						"Project not found"
+						));
 		
 		if(project.getArchivedAt() != null) {
 			throw new ApiException(
 					HttpStatus.CONFLICT,
-					"PROJECT_ARCHIVED",
+					ErrorCode.PROJECT_ARCHIVED,
 					"Project is archived"
-			);
+					);
 		}
 		
 		User user = userRepository.findById(userId)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found"));
+				.orElseThrow(() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.USER_NOT_FOUND,
+						"User not found"
+						));
+		
 		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "MEMBER_NOT_FOUND", "Member not found"));
+				.orElseThrow(() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.MEMBER_NOT_FOUND,
+						"Member not found"
+						));
 		
 		ProjectPermission deleteDocumentProjectPermission = projectPermissionRepository.findByName("DELETE_DOCUMENT")
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROJECT_PERMISSION_NOT_FOUND", "Project permission not found"));
+				.orElseThrow(() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.PROJECT_PERMISSION_NOT_FOUND,
+						"Project permission not found"
+						));
 		
 		if(!member.getAllProjectPermissions().contains(deleteDocumentProjectPermission)) {
 			throw new ApiException(
 					HttpStatus.FORBIDDEN,
-					"PROJECT_PERMISSION_DENIED",
+					ErrorCode.PROJECT_PERMISSION_DENIED,
 					"You do not have permission to perform this action on this project."
-				);
+					);
 		}
 		
 		Document document = documentRepository.findByUrlAndDeletedAtIsNull(deleteDocumentRequest.getUrl())
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "DOCUMENT_NOT_FOUND", "Document not found"));
+				.orElseThrow(() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.DOCUMENT_NOT_FOUND,
+						"Document not found"
+						));
 		
 		document.setDeletedAt(Instant.now());
 		
