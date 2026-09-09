@@ -66,8 +66,8 @@ const ProjectInfo = () => {
     const [currentProject, setCurrentProject] =
         useState<Project | null>(null);
 
-    const [showProjectRequest, setShowProjectRequest] =
-        useState(false);
+    const [errorCode, setErrorCode] =
+        useState("");
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -82,7 +82,6 @@ const ProjectInfo = () => {
 
             setLoading(true);
             setError(null);
-            setShowProjectRequest(false);
 
             let loadedProject: Project | null = null;
 
@@ -152,8 +151,9 @@ const ProjectInfo = () => {
                         if (
                             errorResponse.code ===
                             "MEMBER_NOT_FOUND"
+                            || "MEMBER_PENDING"
                         ) {
-                            setShowProjectRequest(true);
+                            setErrorCode(errorResponse.code);
                             setLoading(false);
                             return;
                         }
@@ -249,8 +249,10 @@ const ProjectInfo = () => {
         navigate(`/projects/${projectDisplayId}/edit`);
     };
 
-    if (showProjectRequest) {
+    if (errorCode == "MEMBER_NOT_FOUND") {
         return <ProjectRequest />;
+    } else if(errorCode == "MEMBER_PENDING") {
+        return <ProjectRequest pending={true} />;
     }
 
     if (loading) {

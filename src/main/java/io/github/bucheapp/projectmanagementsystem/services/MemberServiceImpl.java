@@ -10,15 +10,18 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import io.github.bucheapp.projectmanagementsystem.dto.request.MemberStateRequest;
 import io.github.bucheapp.projectmanagementsystem.dto.request.SearchRequest;
 import io.github.bucheapp.projectmanagementsystem.exception.ApiException;
 import io.github.bucheapp.projectmanagementsystem.models.ErrorCode;
 import io.github.bucheapp.projectmanagementsystem.models.Member;
 import io.github.bucheapp.projectmanagementsystem.models.MemberState;
 import io.github.bucheapp.projectmanagementsystem.models.Project;
+import io.github.bucheapp.projectmanagementsystem.models.ProjectPermission;
 import io.github.bucheapp.projectmanagementsystem.models.ProjectRole;
 import io.github.bucheapp.projectmanagementsystem.models.User;
 import io.github.bucheapp.projectmanagementsystem.repositories.MemberRepository;
+import io.github.bucheapp.projectmanagementsystem.repositories.ProjectPermissionRepository;
 import io.github.bucheapp.projectmanagementsystem.repositories.ProjectRepository;
 import io.github.bucheapp.projectmanagementsystem.repositories.ProjectRoleRepository;
 import io.github.bucheapp.projectmanagementsystem.repositories.UserRepository;
@@ -28,18 +31,21 @@ public class MemberServiceImpl implements MemberService {
 	final UserRepository userRepository;
 	final ProjectRepository projectRepository;
 	final MemberRepository memberRepository;
+	final ProjectPermissionRepository projectPermissionRepository;
 	final ProjectRoleRepository projectRoleRepository;
 
 	public MemberServiceImpl(
 			UserRepository userRepository,
 			ProjectRepository projectRepository,
 			MemberRepository memberRepository,
-			ProjectRoleRepository projectRoleRepository
+			ProjectRoleRepository projectRoleRepository,
+			ProjectPermissionRepository projectPermissionRepository
 			) {
 		this.userRepository = userRepository;
 		this.projectRepository = projectRepository;
 		this.memberRepository = memberRepository;
 		this.projectRoleRepository = projectRoleRepository;
+		this.projectPermissionRepository = projectPermissionRepository;
 	}
 
 	@Override
@@ -115,6 +121,14 @@ public class MemberServiceImpl implements MemberService {
 								"Project not found"
 						)
 				);
+		
+		Member nowMember = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project).orElseThrow(
+				() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.MEMBER_NOT_FOUND,
+						"Member not found"
+				)
+				);
 
 		if (project.getArchivedAt() != null) {
 			throw new ApiException(
@@ -123,26 +137,146 @@ public class MemberServiceImpl implements MemberService {
 					"Project is archived"
 			);
 		}
+		
+		Member newMember = null;
+		
+		if(nowMember == null) {
+			newMember = new Member();
+			newMember.setProject(project);
+			newMember.setUser(user);
+			newMember.setCreatedAt(Instant.now());
+			newMember.setState(MemberState.PENDING);
+			newMember.setDisplayId(UUID.randomUUID().toString());
 
-		Member member = new Member();
-		member.setProject(project);
-		member.setUser(user);
-		member.setCreatedAt(Instant.now());
-		member.setState(MemberState.JOINING);
-		member.setDisplayId(UUID.randomUUID().toString());
+			ProjectRole userProjectRole = projectRoleRepository
+					.findByName("USER")
+					.orElseThrow(
+							() -> new ApiException(
+									HttpStatus.NOT_FOUND,
+									ErrorCode.PROJECT_ROLE_NOT_FOUND,
+									"Project role not found"
+							)
+					);
 
-		ProjectRole userProjectRole = projectRoleRepository
-				.findByName("USER")
+			newMember.getProjectRoles().add(userProjectRole);
+		} else {
+			newMember = nowMember;
+			
+			if(newMember.getState() == MemberState.BANNED) {
+				throw new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.MEMBER_NOT_FOUND,
+						"Member not found"
+				);
+			}
+			
+			if(newMember.getState() == MemberState.PENDING) {
+				throw new ApiException(
+						HttpStatus.CONFLICT,
+						ErrorCode.MEMBER_PENDING,
+						"Member approval is pending"
+				);
+			}
+			
+			if(newMember.getState() != MemberState.JOINING) {
+				newMember.setState(MemberState.JOINING);
+			} else {
+				throw new ApiException(
+						HttpStatus.CONFLICT,
+						ErrorCode.MEMBER_ALREADY_EXISTS,
+						"Member already exists"
+				);
+			}
+		}
+
+		return memberRepository.save(newMember);
+	}
+	
+	@Override
+	public void updateState(long userId,String projectDisplayId,String memberDisplayId,MemberStateRequest memberStateRequest) {
+		Project project = projectRepository
+				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow(
 						() -> new ApiException(
 								HttpStatus.NOT_FOUND,
-								ErrorCode.PROJECT_ROLE_NOT_FOUND,
-								"Project role not found"
+								ErrorCode.PROJECT_NOT_FOUND,
+								"Project not found"
 						)
 				);
 
-		member.getProjectRoles().add(userProjectRole);
+		User user = userRepository
+				.findById(userId)
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.USER_NOT_FOUND,
+								"User not found"
+						)
+				);
 
-		return memberRepository.save(member);
+		Member nowMember = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project).orElseThrow(
+				() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.MEMBER_NOT_FOUND,
+						"Member not found"
+				)
+				);
+		
+		if(nowMember.getState() == MemberState.BANNED) {
+			throw new ApiException(
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
+			);
+		}
+		
+		if(nowMember.getState() == MemberState.PENDING) {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_PENDING,
+					"Member approval is pending"
+			);
+		}
+		
+		if(nowMember.getState() != MemberState.JOINING) {
+			nowMember.setState(MemberState.JOINING);
+		} else {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_ALREADY_EXISTS,
+					"Member already exists"
+			);
+		}
+
+
+		ProjectPermission memberApprovalProjectPermission = projectPermissionRepository
+				.findByName("MEMBER_APPROVAL")
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.PROJECT_PERMISSION_NOT_FOUND,
+								"Project permission not found"
+						)
+				);
+		
+		Member targetMember = memberRepository.findByDisplayIdAndDeletedAtIsNull(memberDisplayId).orElseThrow(
+				() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.MEMBER_NOT_FOUND,
+						"Member not found"
+				)
+				);
+		
+		if(memberStateRequest.getState() == MemberState.PENDING) {
+			if (!nowMember.getAllProjectPermissions().contains(memberApprovalProjectPermission)) {
+				throw new ApiException(
+						HttpStatus.FORBIDDEN,
+						ErrorCode.PROJECT_PERMISSION_DENIED,
+						"You do not have permission to perform this action on this project."
+				);
+			}
+			
+			targetMember.setState(MemberState.JOINING);
+		}
 	}
 }

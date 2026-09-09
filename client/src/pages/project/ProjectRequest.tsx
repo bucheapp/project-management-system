@@ -13,7 +13,13 @@ type ErrorResponse = {
     code: string;
 };
 
-const ProjectRequest = () => {
+type ProjectRequestProps = {
+    pending?: boolean;
+};
+
+const ProjectRequest = ({
+    pending = false,
+}: ProjectRequestProps) => {
     const navigate = useNavigate();
 
     const { projectDisplayId } = useParams<{
@@ -82,6 +88,8 @@ const ProjectRequest = () => {
         navigate("/users/me/profile");
     };
 
+    const isLoading = loading || pending;
+
     return (
         <div className={styles.page}>
             <main className={styles.content}>
@@ -95,7 +103,9 @@ const ProjectRequest = () => {
                     </p>
 
                     <p className={styles.question}>
-                        プロジェクトの参加をリクエストしますか?
+                        {pending
+                            ? "プロジェクトへの参加をリクエスト中です。"
+                            : "プロジェクトの参加をリクエストしますか?"}
                     </p>
 
                     {error && (
@@ -109,9 +119,9 @@ const ProjectRequest = () => {
                             type="button"
                             className={styles.yesButton}
                             onClick={handleJoin}
-                            disabled={loading}
+                            disabled={isLoading || pending}
                         >
-                            {loading
+                            {isLoading
                                 ? "リクエスト中..."
                                 : "はい"}
                         </button>
@@ -120,7 +130,7 @@ const ProjectRequest = () => {
                             type="button"
                             className={styles.noButton}
                             onClick={handleCancel}
-                            disabled={loading}
+                            disabled={isLoading || pending}
                         >
                             いいえ
                         </button>

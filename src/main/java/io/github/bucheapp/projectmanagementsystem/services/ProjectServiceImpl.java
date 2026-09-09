@@ -75,15 +75,47 @@ public class ProjectServiceImpl implements ProjectService {
 						)
 				);
 
-		memberRepository
-				.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow(
-						() -> new ApiException(
-								HttpStatus.NOT_FOUND,
-								ErrorCode.MEMBER_NOT_FOUND,
-								"Member not found"
-						)
+		Member nowMember = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project).orElseThrow(
+				() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.MEMBER_NOT_FOUND,
+						"Member not found"
+				)
 				);
+		
+		if(nowMember.getState() == MemberState.BANNED) {
+			throw new ApiException(
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
+			);
+		}
+		
+		if(nowMember.getState() == MemberState.PENDING) {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_PENDING,
+					"Member approval is pending"
+			);
+		}
+		
+		if(nowMember.getState() != MemberState.JOINING) {
+			nowMember.setState(MemberState.JOINING);
+		} else {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_ALREADY_EXISTS,
+					"Member already exists"
+			);
+		}
+		
+		if(nowMember.getState() == MemberState.PENDING) {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_PENDING,
+					"Member approval is pending"
+			);
+		}
 
 		return projectRepository
 				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
@@ -114,6 +146,7 @@ public class ProjectServiceImpl implements ProjectService {
 						project,
 						TaskProgress.DONE
 				);
+		
 		Set<Member> members = memberRepository
 				.findByProjectAndStateAndDeletedAtIsNull(
 						project,
@@ -150,15 +183,39 @@ public class ProjectServiceImpl implements ProjectService {
 						)
 				);
 
-		memberRepository
-				.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow(
-						() -> new ApiException(
-								HttpStatus.NOT_FOUND,
-								ErrorCode.MEMBER_NOT_FOUND,
-								"Member not found"
-						)
+		Member nowMember = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project).orElseThrow(
+				() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.MEMBER_NOT_FOUND,
+						"Member not found"
+				)
 				);
+		
+		if(nowMember.getState() == MemberState.BANNED) {
+			throw new ApiException(
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
+			);
+		}
+		
+		if(nowMember.getState() == MemberState.PENDING) {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_PENDING,
+					"Member approval is pending"
+			);
+		}
+		
+		if(nowMember.getState() != MemberState.JOINING) {
+			nowMember.setState(MemberState.JOINING);
+		} else {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_ALREADY_EXISTS,
+					"Member already exists"
+			);
+		}
 
 		return new HashSet<>(projectRepository.findAll());
 	}
@@ -243,15 +300,39 @@ public class ProjectServiceImpl implements ProjectService {
 						)
 				);
 
-		Member member = memberRepository
-				.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow(
-						() -> new ApiException(
-								HttpStatus.NOT_FOUND,
-								ErrorCode.MEMBER_NOT_FOUND,
-								"Member not found"
-						)
+		Member nowMember = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project).orElseThrow(
+				() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.MEMBER_NOT_FOUND,
+						"Member not found"
+				)
 				);
+		
+		if(nowMember.getState() == MemberState.BANNED) {
+			throw new ApiException(
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
+			);
+		}
+		
+		if(nowMember.getState() == MemberState.PENDING) {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_PENDING,
+					"Member approval is pending"
+			);
+		}
+		
+		if(nowMember.getState() != MemberState.JOINING) {
+			nowMember.setState(MemberState.JOINING);
+		} else {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_ALREADY_EXISTS,
+					"Member already exists"
+			);
+		}
 
 		ProjectPermission editProjectPermission = projectPermissionRepository
 				.findByName("EDIT")
@@ -263,7 +344,7 @@ public class ProjectServiceImpl implements ProjectService {
 						)
 				);
 
-		if (!member.getAllProjectPermissions().contains(editProjectPermission)) {
+		if (!nowMember.getAllProjectPermissions().contains(editProjectPermission)) {
 			throw new ApiException(
 					HttpStatus.FORBIDDEN,
 					ErrorCode.PROJECT_PERMISSION_DENIED,
@@ -318,15 +399,39 @@ public class ProjectServiceImpl implements ProjectService {
 						)
 				);
 
-		Member member = memberRepository
-				.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow(
-						() -> new ApiException(
-								HttpStatus.NOT_FOUND,
-								ErrorCode.MEMBER_NOT_FOUND,
-								"Member not found"
-						)
+		Member nowMember = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project).orElseThrow(
+				() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.MEMBER_NOT_FOUND,
+						"Member not found"
+				)
 				);
+		
+		if(nowMember.getState() == MemberState.BANNED) {
+			throw new ApiException(
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
+			);
+		}
+		
+		if(nowMember.getState() == MemberState.PENDING) {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_PENDING,
+					"Member approval is pending"
+			);
+		}
+		
+		if(nowMember.getState() != MemberState.JOINING) {
+			nowMember.setState(MemberState.JOINING);
+		} else {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_ALREADY_EXISTS,
+					"Member already exists"
+			);
+		}
 
 		ProjectPermission deleteProjectPermission = projectPermissionRepository
 				.findByName("DELETE")
@@ -338,7 +443,7 @@ public class ProjectServiceImpl implements ProjectService {
 						)
 				);
 
-		if (!member.getAllProjectPermissions().contains(deleteProjectPermission)) {
+		if (!nowMember.getAllProjectPermissions().contains(deleteProjectPermission)) {
 			throw new ApiException(
 					HttpStatus.FORBIDDEN,
 					ErrorCode.PROJECT_PERMISSION_DENIED,

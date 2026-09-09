@@ -17,6 +17,7 @@ import io.github.bucheapp.projectmanagementsystem.exception.ApiException;
 import io.github.bucheapp.projectmanagementsystem.models.Announcement;
 import io.github.bucheapp.projectmanagementsystem.models.ErrorCode;
 import io.github.bucheapp.projectmanagementsystem.models.Member;
+import io.github.bucheapp.projectmanagementsystem.models.MemberState;
 import io.github.bucheapp.projectmanagementsystem.models.Project;
 import io.github.bucheapp.projectmanagementsystem.models.ProjectPermission;
 import io.github.bucheapp.projectmanagementsystem.models.User;
@@ -58,7 +59,33 @@ public class AnnouncementServiceImpl implements AnnouncementService {
 
 		Project project = getProject(projectDisplayId);
 
-		getMember(userId, project);
+		Member member = getMember(userId, project);
+		
+		if(member.getState() == MemberState.BANNED) {
+			throw new ApiException(
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
+			);
+		}
+		
+		if(member.getState() == MemberState.PENDING) {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_PENDING,
+					"Member approval is pending"
+			);
+		}
+		
+		if(member.getState() != MemberState.JOINING) {
+			member.setState(MemberState.JOINING);
+		} else {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_ALREADY_EXISTS,
+					"Member already exists"
+			);
+		}
 
 		return getAnnouncement(announcementDisplayId);
 	}
@@ -74,7 +101,33 @@ public class AnnouncementServiceImpl implements AnnouncementService {
 
 		checkProjectArchived(project);
 
-		getMember(userId, project);
+		Member member = getMember(userId, project);
+		
+		if(member.getState() == MemberState.BANNED) {
+			throw new ApiException(
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
+			);
+		}
+		
+		if(member.getState() == MemberState.PENDING) {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_PENDING,
+					"Member approval is pending"
+			);
+		}
+		
+		if(member.getState() != MemberState.JOINING) {
+			member.setState(MemberState.JOINING);
+		} else {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_ALREADY_EXISTS,
+					"Member already exists"
+			);
+		}
 
 		Pageable pageable = PageRequest.of(
 				searchRequest.getPage(),
@@ -101,6 +154,32 @@ public class AnnouncementServiceImpl implements AnnouncementService {
 		Project project = getProject(projectDisplayId);
 
 		Member member = getMember(userId, project);
+		
+		if(member.getState() == MemberState.BANNED) {
+			throw new ApiException(
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
+			);
+		}
+		
+		if(member.getState() == MemberState.PENDING) {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_PENDING,
+					"Member approval is pending"
+			);
+		}
+		
+		if(member.getState() != MemberState.JOINING) {
+			member.setState(MemberState.JOINING);
+		} else {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_ALREADY_EXISTS,
+					"Member already exists"
+			);
+		}
 
 		checkPermission(
 				member,
@@ -129,6 +208,32 @@ public class AnnouncementServiceImpl implements AnnouncementService {
 		Project project = getProject(projectDisplayId);
 
 		Member member = getMember(userId, project);
+		
+		if(member.getState() == MemberState.BANNED) {
+			throw new ApiException(
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
+			);
+		}
+		
+		if(member.getState() == MemberState.PENDING) {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_PENDING,
+					"Member approval is pending"
+			);
+		}
+		
+		if(member.getState() != MemberState.JOINING) {
+			member.setState(MemberState.JOINING);
+		} else {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_ALREADY_EXISTS,
+					"Member already exists"
+			);
+		}
 
 		checkPermission(
 				member,
@@ -160,6 +265,32 @@ public class AnnouncementServiceImpl implements AnnouncementService {
 		Project project = getProject(projectDisplayId);
 
 		Member member = getMember(userId, project);
+		
+		if(member.getState() == MemberState.BANNED) {
+			throw new ApiException(
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
+			);
+		}
+		
+		if(member.getState() == MemberState.PENDING) {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_PENDING,
+					"Member approval is pending"
+			);
+		}
+		
+		if(member.getState() != MemberState.JOINING) {
+			member.setState(MemberState.JOINING);
+		} else {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_ALREADY_EXISTS,
+					"Member already exists"
+			);
+		}
 
 		checkPermission(
 				member,

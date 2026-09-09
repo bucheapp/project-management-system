@@ -17,6 +17,7 @@ import io.github.bucheapp.projectmanagementsystem.models.ErrorCode;
 import io.github.bucheapp.projectmanagementsystem.models.Event;
 import io.github.bucheapp.projectmanagementsystem.models.EventProgress;
 import io.github.bucheapp.projectmanagementsystem.models.Member;
+import io.github.bucheapp.projectmanagementsystem.models.MemberState;
 import io.github.bucheapp.projectmanagementsystem.models.Project;
 import io.github.bucheapp.projectmanagementsystem.models.ProjectPermission;
 import io.github.bucheapp.projectmanagementsystem.models.User;
@@ -74,15 +75,39 @@ public class EventServiceImpl implements EventService {
 						)
 				);
 
-		memberRepository
-				.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow(
-						() -> new ApiException(
-								HttpStatus.NOT_FOUND,
-								ErrorCode.MEMBER_NOT_FOUND,
-								"Member not found"
-						)
+		Member nowMember = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project).orElseThrow(
+				() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.MEMBER_NOT_FOUND,
+						"Member not found"
+				)
 				);
+		
+		if(nowMember.getState() == MemberState.BANNED) {
+			throw new ApiException(
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
+			);
+		}
+		
+		if(nowMember.getState() == MemberState.PENDING) {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_PENDING,
+					"Member approval is pending"
+			);
+		}
+		
+		if(nowMember.getState() != MemberState.JOINING) {
+			nowMember.setState(MemberState.JOINING);
+		} else {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_ALREADY_EXISTS,
+					"Member already exists"
+			);
+		}
 
 		return eventRepository
 				.findByDisplayIdAndDeletedAtIsNull(eventDisplayId)
@@ -121,15 +146,39 @@ public class EventServiceImpl implements EventService {
 						)
 				);
 
-		memberRepository
-				.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow(
-						() -> new ApiException(
-								HttpStatus.NOT_FOUND,
-								ErrorCode.MEMBER_NOT_FOUND,
-								"Member not found"
-						)
+		Member nowMember = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project).orElseThrow(
+				() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.MEMBER_NOT_FOUND,
+						"Member not found"
+				)
 				);
+		
+		if(nowMember.getState() == MemberState.BANNED) {
+			throw new ApiException(
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
+			);
+		}
+		
+		if(nowMember.getState() == MemberState.PENDING) {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_PENDING,
+					"Member approval is pending"
+			);
+		}
+		
+		if(nowMember.getState() != MemberState.JOINING) {
+			nowMember.setState(MemberState.JOINING);
+		} else {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_ALREADY_EXISTS,
+					"Member already exists"
+			);
+		}
 
 		YearMonth yearMonth = YearMonth.of(
 				searchEventRequest.getYear(),
@@ -189,15 +238,39 @@ public class EventServiceImpl implements EventService {
 						)
 				);
 
-		Member member = memberRepository
-				.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow(
-						() -> new ApiException(
-								HttpStatus.NOT_FOUND,
-								ErrorCode.MEMBER_NOT_FOUND,
-								"Member not found"
-						)
+		Member nowMember = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project).orElseThrow(
+				() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.MEMBER_NOT_FOUND,
+						"Member not found"
+				)
 				);
+		
+		if(nowMember.getState() == MemberState.BANNED) {
+			throw new ApiException(
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
+			);
+		}
+		
+		if(nowMember.getState() == MemberState.PENDING) {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_PENDING,
+					"Member approval is pending"
+			);
+		}
+		
+		if(nowMember.getState() != MemberState.JOINING) {
+			nowMember.setState(MemberState.JOINING);
+		} else {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_ALREADY_EXISTS,
+					"Member already exists"
+			);
+		}
 
 		ProjectPermission createEventProjectPermission =
 				projectPermissionRepository
@@ -210,7 +283,7 @@ public class EventServiceImpl implements EventService {
 								)
 						);
 
-		if (!member.getAllProjectPermissions()
+		if (!nowMember.getAllProjectPermissions()
 				.contains(createEventProjectPermission)) {
 			throw new ApiException(
 					HttpStatus.FORBIDDEN,
@@ -223,7 +296,7 @@ public class EventServiceImpl implements EventService {
 		event.setDisplayId(UUID.randomUUID().toString());
 		event.setTitle(eventRequest.getTitle());
 		event.setContent(eventRequest.getContent());
-		event.setCreator(member);
+		event.setCreator(nowMember);
 		event.setType(eventRequest.getType());
 		event.setPriority(eventRequest.getPriority());
 		event.setProgress(EventProgress.STARTED);
@@ -272,15 +345,39 @@ public class EventServiceImpl implements EventService {
 						)
 				);
 
-		Member member = memberRepository
-				.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow(
-						() -> new ApiException(
-								HttpStatus.NOT_FOUND,
-								ErrorCode.MEMBER_NOT_FOUND,
-								"Member not found"
-						)
+		Member nowMember = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project).orElseThrow(
+				() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.MEMBER_NOT_FOUND,
+						"Member not found"
+				)
 				);
+		
+		if(nowMember.getState() == MemberState.BANNED) {
+			throw new ApiException(
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
+			);
+		}
+		
+		if(nowMember.getState() == MemberState.PENDING) {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_PENDING,
+					"Member approval is pending"
+			);
+		}
+		
+		if(nowMember.getState() != MemberState.JOINING) {
+			nowMember.setState(MemberState.JOINING);
+		} else {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_ALREADY_EXISTS,
+					"Member already exists"
+			);
+		}
 
 		ProjectPermission editEventProjectPermission =
 				projectPermissionRepository
@@ -293,7 +390,7 @@ public class EventServiceImpl implements EventService {
 								)
 						);
 
-		if (!member.getAllProjectPermissions()
+		if (!nowMember.getAllProjectPermissions()
 				.contains(editEventProjectPermission)) {
 			throw new ApiException(
 					HttpStatus.FORBIDDEN,
@@ -373,15 +470,39 @@ public class EventServiceImpl implements EventService {
 						)
 				);
 
-		Member member = memberRepository
-				.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow(
-						() -> new ApiException(
-								HttpStatus.NOT_FOUND,
-								ErrorCode.MEMBER_NOT_FOUND,
-								"Member not found"
-						)
+		Member nowMember = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project).orElseThrow(
+				() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.MEMBER_NOT_FOUND,
+						"Member not found"
+				)
 				);
+		
+		if(nowMember.getState() == MemberState.BANNED) {
+			throw new ApiException(
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
+			);
+		}
+		
+		if(nowMember.getState() == MemberState.PENDING) {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_PENDING,
+					"Member approval is pending"
+			);
+		}
+		
+		if(nowMember.getState() != MemberState.JOINING) {
+			nowMember.setState(MemberState.JOINING);
+		} else {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_ALREADY_EXISTS,
+					"Member already exists"
+			);
+		}
 
 		ProjectPermission deleteEventProjectPermission =
 				projectPermissionRepository
@@ -394,7 +515,7 @@ public class EventServiceImpl implements EventService {
 								)
 						);
 
-		if (!member.getAllProjectPermissions()
+		if (!nowMember.getAllProjectPermissions()
 				.contains(deleteEventProjectPermission)) {
 			throw new ApiException(
 					HttpStatus.FORBIDDEN,

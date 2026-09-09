@@ -16,6 +16,7 @@ import io.github.bucheapp.projectmanagementsystem.exception.ApiException;
 import io.github.bucheapp.projectmanagementsystem.models.Document;
 import io.github.bucheapp.projectmanagementsystem.models.ErrorCode;
 import io.github.bucheapp.projectmanagementsystem.models.Member;
+import io.github.bucheapp.projectmanagementsystem.models.MemberState;
 import io.github.bucheapp.projectmanagementsystem.models.Project;
 import io.github.bucheapp.projectmanagementsystem.models.ProjectPermission;
 import io.github.bucheapp.projectmanagementsystem.models.User;
@@ -77,12 +78,39 @@ public class DocumentServiceImpl implements DocumentService {
 						"User not found"
 						));
 		
-		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow(() -> new ApiException(
+		Member nowMember = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project).orElseThrow(
+				() -> new ApiException(
 						HttpStatus.NOT_FOUND,
 						ErrorCode.MEMBER_NOT_FOUND,
 						"Member not found"
-						));
+				)
+				);
+		
+		if(nowMember.getState() == MemberState.BANNED) {
+			throw new ApiException(
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
+			);
+		}
+		
+		if(nowMember.getState() == MemberState.PENDING) {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_PENDING,
+					"Member approval is pending"
+			);
+		}
+		
+		if(nowMember.getState() != MemberState.JOINING) {
+			nowMember.setState(MemberState.JOINING);
+		} else {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_ALREADY_EXISTS,
+					"Member already exists"
+			);
+		}
 		
 		ProjectPermission viewDocumentProjectPermission = projectPermissionRepository.findByName("VIEW_DOCUMENT")
 				.orElseThrow(() -> new ApiException(
@@ -91,7 +119,7 @@ public class DocumentServiceImpl implements DocumentService {
 						"Project permission not found"
 						));
 		
-		if(!member.getAllProjectPermissions().contains(viewDocumentProjectPermission)) {
+		if(!nowMember.getAllProjectPermissions().contains(viewDocumentProjectPermission)) {
 			throw new ApiException(
 					HttpStatus.FORBIDDEN,
 					ErrorCode.PROJECT_PERMISSION_DENIED,
@@ -126,12 +154,39 @@ public class DocumentServiceImpl implements DocumentService {
 						"User not found"
 						));
 		
-		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow(() -> new ApiException(
+		Member nowMember = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project).orElseThrow(
+				() -> new ApiException(
 						HttpStatus.NOT_FOUND,
 						ErrorCode.MEMBER_NOT_FOUND,
 						"Member not found"
-						));
+				)
+				);
+		
+		if(nowMember.getState() == MemberState.BANNED) {
+			throw new ApiException(
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
+			);
+		}
+		
+		if(nowMember.getState() == MemberState.PENDING) {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_PENDING,
+					"Member approval is pending"
+			);
+		}
+		
+		if(nowMember.getState() != MemberState.JOINING) {
+			nowMember.setState(MemberState.JOINING);
+		} else {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_ALREADY_EXISTS,
+					"Member already exists"
+			);
+		}
 		
 		ProjectPermission createDocumentProjectPermission = projectPermissionRepository.findByName("CREATE_DOCUMENT")
 				.orElseThrow(() -> new ApiException(
@@ -140,7 +195,7 @@ public class DocumentServiceImpl implements DocumentService {
 						"Project permission not found"
 						));
 		
-		if(!member.getAllProjectPermissions().contains(createDocumentProjectPermission)) {
+		if(!nowMember.getAllProjectPermissions().contains(createDocumentProjectPermission)) {
 			throw new ApiException(
 					HttpStatus.FORBIDDEN,
 					ErrorCode.PROJECT_PERMISSION_DENIED,
@@ -153,7 +208,7 @@ public class DocumentServiceImpl implements DocumentService {
 		Document document = new Document();
 		document.setCreatedAt(Instant.now());
 		document.setProject(project);
-		document.setCreator(member);
+		document.setCreator(nowMember);
 		document.setUrl(url);
 		document.setFilename(documentRequest.getDocumentFile().getOriginalFilename());
 		
@@ -184,12 +239,39 @@ public class DocumentServiceImpl implements DocumentService {
 						"User not found"
 						));
 		
-		Member member = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project)
-				.orElseThrow(() -> new ApiException(
+		Member nowMember = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project).orElseThrow(
+				() -> new ApiException(
 						HttpStatus.NOT_FOUND,
 						ErrorCode.MEMBER_NOT_FOUND,
 						"Member not found"
-						));
+				)
+				);
+		
+		if(nowMember.getState() == MemberState.BANNED) {
+			throw new ApiException(
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
+			);
+		}
+		
+		if(nowMember.getState() == MemberState.PENDING) {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_PENDING,
+					"Member approval is pending"
+			);
+		}
+		
+		if(nowMember.getState() != MemberState.JOINING) {
+			nowMember.setState(MemberState.JOINING);
+		} else {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_ALREADY_EXISTS,
+					"Member already exists"
+			);
+		}
 		
 		ProjectPermission deleteDocumentProjectPermission = projectPermissionRepository.findByName("DELETE_DOCUMENT")
 				.orElseThrow(() -> new ApiException(
@@ -198,7 +280,7 @@ public class DocumentServiceImpl implements DocumentService {
 						"Project permission not found"
 						));
 		
-		if(!member.getAllProjectPermissions().contains(deleteDocumentProjectPermission)) {
+		if(!nowMember.getAllProjectPermissions().contains(deleteDocumentProjectPermission)) {
 			throw new ApiException(
 					HttpStatus.FORBIDDEN,
 					ErrorCode.PROJECT_PERMISSION_DENIED,
