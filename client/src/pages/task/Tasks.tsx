@@ -27,6 +27,10 @@ export type TaskPriority =
 	| "HIGH"
 	| "URGENT";
 
+type Permission = {
+	name: string;
+};
+
 type UserResponse = {
 	name: string;
 	displayId: string;
@@ -34,13 +38,15 @@ type UserResponse = {
 	iconUrl: string;
 	createdAt: string;
 	updatedAt: string;
-    permissions: Set<string>;
+    permissions: {
+        permissions: Permission[];
+    };
 };
 
 type MemberResponse = {
 	user: UserResponse;
 	projectPermissions?: Set<string> | string[];
-	
+
 };
 
 type MemberResponses = {
@@ -80,23 +86,23 @@ const progressTabs: {
 	value: TaskProgress;
 	label: string;
 }[] = [
-	{
-		value: "TODO",
-		label: "TODO",
-	},
-	{
-		value: "IN_PROGRESS",
-		label: "進行中",
-	},
-	{
-		value: "REVIEW",
-		label: "レビュー",
-	},
-	{
-		value: "DONE",
-		label: "完了",
-	},
-];
+		{
+			value: "TODO",
+			label: "TODO",
+		},
+		{
+			value: "IN_PROGRESS",
+			label: "進行中",
+		},
+		{
+			value: "REVIEW",
+			label: "レビュー",
+		},
+		{
+			value: "DONE",
+			label: "完了",
+		},
+	];
 
 const priorityOrder: Record<TaskPriority, number> = {
 	URGENT: 0,
@@ -151,8 +157,8 @@ const Tasks = () => {
 
 	const currentProgress: TaskProgress =
 		progressParam === "IN_PROGRESS" ||
-		progressParam === "REVIEW" ||
-		progressParam === "DONE"
+			progressParam === "REVIEW" ||
+			progressParam === "DONE"
 			? progressParam
 			: "TODO";
 
@@ -463,11 +469,10 @@ const Tasks = () => {
 						<button
 							key={tab.value}
 							type="button"
-							className={`${styles.tab} ${
-								currentProgress === tab.value
+							className={`${styles.tab} ${currentProgress === tab.value
 									? styles.activeTab
 									: ""
-							}`}
+								}`}
 							onClick={() =>
 								handleProgressChange(
 									tab.value
@@ -508,12 +513,11 @@ const Tasks = () => {
 										}
 									>
 										<span
-											className={`${styles.type} ${
-												task.type ===
-												"FEATURE"
+											className={`${styles.type} ${task.type ===
+													"FEATURE"
 													? styles.feature
 													: styles.issue
-											}`}
+												}`}
 										>
 											{getTypeLabel(
 												task.type
@@ -521,11 +525,10 @@ const Tasks = () => {
 										</span>
 
 										<span
-											className={`${styles.priority} ${
-												styles[
-													`priority${task.priority}`
+											className={`${styles.priority} ${styles[
+												`priority${task.priority}`
 												]
-											}`}
+												}`}
 										>
 											{getPriorityLabel(
 												task.priority

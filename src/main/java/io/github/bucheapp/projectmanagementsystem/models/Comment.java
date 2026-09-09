@@ -54,7 +54,6 @@ public class Comment {
 	private String content;
 	
 	@Column
-	@NotNull
 	Set<String> filePaths = new HashSet<>();
 	
 	@Column

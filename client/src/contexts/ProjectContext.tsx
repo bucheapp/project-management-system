@@ -14,6 +14,10 @@ type Member = {
     updatedAt: string;
 };
 
+type Permission = {
+    name: string;
+};
+
 type User = {
     name: string;
     displayId: string;
@@ -21,7 +25,9 @@ type User = {
     iconUrl: string;
     createdAt: string;
     updatedAt: string;
-    permissions: Set<string>;
+	permissions: {
+		permissions: Permission[];
+	};
 };
 
 export type Project = {

@@ -83,7 +83,6 @@ public class AuthController {
 						authRequest.getPassword()
 					)
 				);
-
 		CustomUserDetails userDetails =
 				(CustomUserDetails) authentication.getPrincipal();
 

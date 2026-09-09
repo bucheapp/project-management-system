@@ -17,15 +17,22 @@ import { toResourceUrl } from "../../utils/resourceUrl";
 import UserIcon from "../user/UserIcon";
 import Comment from "../comment/Comment";
 import { useUser } from "../../contexts/UserContext";
+import ProjectRequest from "./ProjectRequest";
+
+type Permission = {
+    name: string;
+};
 
 type UserResponse = {
-	name: string;
-	displayId: string;
-	displayName: string;
-	iconUrl: string;
-	createdAt: string;
-	updatedAt: string;
-    permissions: Set<string>;
+    name: string;
+    displayId: string;
+    displayName: string;
+    iconUrl: string;
+    createdAt: string;
+    updatedAt: string;
+    permissions: {
+        permissions: Permission[];
+    };
 };
 
 type ProjectInfoResponse = {
@@ -59,6 +66,9 @@ const ProjectInfo = () => {
     const [currentProject, setCurrentProject] =
         useState<Project | null>(null);
 
+    const [showProjectRequest, setShowProjectRequest] =
+        useState(false);
+
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -72,6 +82,7 @@ const ProjectInfo = () => {
 
             setLoading(true);
             setError(null);
+            setShowProjectRequest(false);
 
             let loadedProject: Project | null = null;
 
@@ -109,8 +120,11 @@ const ProjectInfo = () => {
                                 await userResponse.json();
 
                             setError(
-                                getErrorMessage(errorResponse.code)
+                                getErrorMessage(
+                                    errorResponse.code
+                                )
                             );
+
                             setLoading(false);
                             return;
                         }
@@ -135,8 +149,19 @@ const ProjectInfo = () => {
                         const errorResponse: ErrorResponse =
                             await response.json();
 
+                        if (
+                            errorResponse.code ===
+                            "MEMBER_NOT_FOUND"
+                        ) {
+                            setShowProjectRequest(true);
+                            setLoading(false);
+                            return;
+                        }
+
                         setError(
-                            getErrorMessage(errorResponse.code)
+                            getErrorMessage(
+                                errorResponse.code
+                            )
                         );
 
                         setLoading(false);
@@ -150,6 +175,7 @@ const ProjectInfo = () => {
                     setError(
                         "プロジェクト情報の取得に失敗しました。"
                     );
+
                     setLoading(false);
                     return;
                 }
@@ -184,7 +210,9 @@ const ProjectInfo = () => {
                         await response.json();
 
                     setError(
-                        getErrorMessage(errorResponse.code)
+                        getErrorMessage(
+                            errorResponse.code
+                        )
                     );
 
                     setLoading(false);
@@ -220,6 +248,10 @@ const ProjectInfo = () => {
 
         navigate(`/projects/${projectDisplayId}/edit`);
     };
+
+    if (showProjectRequest) {
+        return <ProjectRequest />;
+    }
 
     if (loading) {
         return (
@@ -315,7 +347,11 @@ const ProjectInfo = () => {
                             {currentProject.title}
                         </h2>
 
-                        <p className={styles.projectDisplayId}>
+                        <p
+                            className={
+                                styles.projectDisplayId
+                            }
+                        >
                             @{currentProject.displayId}
                         </p>
                     </div>
@@ -326,7 +362,11 @@ const ProjectInfo = () => {
                                 説明
                             </span>
 
-                            <p className={styles.descriptionText}>
+                            <p
+                                className={
+                                    styles.descriptionText
+                                }
+                            >
                                 {currentProject.description}
                             </p>
                         </div>
@@ -334,32 +374,59 @@ const ProjectInfo = () => {
 
                     <div className={styles.statistics}>
                         <div className={styles.stat}>
-                            <span className={styles.statLabel}>
+                            <span
+                                className={
+                                    styles.statLabel
+                                }
+                            >
                                 全タスク数
                             </span>
 
-                            <span className={styles.statValue}>
-                                {projectInfo?.totalTaskCount ?? 0}
+                            <span
+                                className={
+                                    styles.statValue
+                                }
+                            >
+                                {projectInfo?.totalTaskCount ??
+                                    0}
                             </span>
                         </div>
 
                         <div className={styles.stat}>
-                            <span className={styles.statLabel}>
+                            <span
+                                className={
+                                    styles.statLabel
+                                }
+                            >
                                 完了タスク数
                             </span>
 
-                            <span className={styles.statValue}>
-                                {projectInfo?.completedTaskCount ?? 0}
+                            <span
+                                className={
+                                    styles.statValue
+                                }
+                            >
+                                {projectInfo?.completedTaskCount ??
+                                    0}
                             </span>
                         </div>
 
                         <div className={styles.stat}>
-                            <span className={styles.statLabel}>
+                            <span
+                                className={
+                                    styles.statLabel
+                                }
+                            >
                                 参加人数
                             </span>
 
-                            <span className={styles.statValue}>
-                                {projectInfo?.totalMemberCount ?? 0}
+                            <span
+                                className={
+                                    styles.statValue
+                                }
+                            >
+                                {projectInfo?.totalMemberCount ??
+                                    0}
                             </span>
                         </div>
                     </div>
@@ -371,10 +438,13 @@ const ProjectInfo = () => {
 
                         <div className={styles.ownerUser}>
                             <img
-                                className={styles.ownerIcon}
+                                className={
+                                    styles.ownerIcon
+                                }
                                 src={toResourceUrl(
                                     "public/icons/",
-                                    currentProject.owner.user.iconUrl
+                                    currentProject.owner
+                                        .user.iconUrl
                                 )}
                                 alt={`${currentProject.owner.user.name}のアイコン`}
                             />
@@ -386,8 +456,8 @@ const ProjectInfo = () => {
                                     }
                                 >
                                     {
-                                        currentProject.owner.user
-                                            .name
+                                        currentProject.owner
+                                            .user.name
                                     }
                                 </span>
 
@@ -398,8 +468,8 @@ const ProjectInfo = () => {
                                 >
                                     @
                                     {
-                                        currentProject.owner.user
-                                            .displayName
+                                        currentProject.owner
+                                            .user.displayName
                                     }
                                 </span>
                             </div>

@@ -70,7 +70,7 @@ public class UserController {
 	
 	@PostMapping
 	public ResponseEntity<UserResponse> createUser(
-			@ModelAttribute UserRequest userRequest
+			@RequestBody UserRequest userRequest
 			) {
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 		long userId = (Long) authentication.getPrincipal();
@@ -96,7 +96,7 @@ public class UserController {
 	@PutMapping("{userDisplayId}")
 	public ResponseEntity<Void> updateUser(
 			@PathVariable String userDisplayId,
-			@RequestBody UpdateUserRequest updateUserRequest
+			@ModelAttribute UpdateUserRequest updateUserRequest
 	) {
 		userService.update(userDisplayId, updateUserRequest);
 		return ResponseEntity.ok().build();

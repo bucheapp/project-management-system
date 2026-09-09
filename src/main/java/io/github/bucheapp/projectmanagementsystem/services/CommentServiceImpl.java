@@ -142,7 +142,10 @@ public class CommentServiceImpl implements CommentService {
 		comment.setTargetMember(commentRequest.getTargetMember());
 		comment.setContent(commentRequest.getContent());
 		comment.setCreatedAt(Instant.now());
-		Set<String> filePaths = fileService.createCommentFile(commentRequest.getCommentFiles());
+		Set<String> filePaths = null;
+		if(commentRequest.getCommentFiles() != null) {
+			filePaths = fileService.createCommentFile(commentRequest.getCommentFiles());
+		}
 		comment.setFilePaths(filePaths);
 
 		return commentRepository.save(comment);

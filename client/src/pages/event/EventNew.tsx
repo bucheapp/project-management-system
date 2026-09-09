@@ -50,6 +50,10 @@ type EventRequest = {
 	endDate: string | null;
 };
 
+type Permission = {
+    name: string;
+};
+
 type UserResponse = {
 	name: string;
 	displayId: string;
@@ -57,7 +61,9 @@ type UserResponse = {
 	iconUrl: string;
 	createdAt: string;
 	updatedAt: string;
-    permissions: Set<string>;
+    permissions: {
+        permissions: Permission[];
+    };
 };
 
 type ApiMemberResponse = {

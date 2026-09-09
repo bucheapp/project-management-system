@@ -22,6 +22,7 @@ import io.github.bucheapp.projectmanagementsystem.dto.request.UserRequest;
 import io.github.bucheapp.projectmanagementsystem.exception.ApiException;
 import io.github.bucheapp.projectmanagementsystem.models.ErrorCode;
 import io.github.bucheapp.projectmanagementsystem.models.Project;
+import io.github.bucheapp.projectmanagementsystem.models.Provider;
 import io.github.bucheapp.projectmanagementsystem.models.User;
 import io.github.bucheapp.projectmanagementsystem.models.UserState;
 import io.github.bucheapp.projectmanagementsystem.repositories.ProjectRepository;
@@ -114,7 +115,7 @@ public class UserServiceImpl implements UserService {
 			);
 		}
 
-		if (userRequest.getEmail() != null) {
+		if (userRequest.getEmail() != null && !userRequest.getEmail().isEmpty()) {
 			Optional<User> emailUser = userRepository.findByEmail(
 					userRequest.getEmail()
 			);
@@ -130,9 +131,14 @@ public class UserServiceImpl implements UserService {
 
 		User newUser = new User();
 		newUser.setDisplayId(UUID.randomUUID().toString());
-		newUser.setDisplayName(displayNameService.generate(userRequest.getName()));
-		newUser.setEmail(userRequest.getEmail());
+		newUser.setDisplayName(userRequest.getDisplayName());
+		if(userRequest.getEmail() != null && !userRequest.getEmail().isEmpty()) {
+			newUser.setEmail(userRequest.getEmail());
+		}
 		newUser.setName(userRequest.getName());
+		newUser.setState(UserState.ACTIVE);
+		newUser.setProvider(Provider.GITHUB);
+		newUser.setProviderId(UUID.randomUUID().toString());
 		newUser.setPassword(passwordEncoder.encode(userRequest.getPassword()));
 		newUser.setCreatedAt(Instant.now());
 		

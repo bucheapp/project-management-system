@@ -12,6 +12,10 @@ import styles from "./UserProfile.module.css";
 import SideBar from "./SideBar";
 import { toResourceUrl } from "../../utils/resourceUrl";
 
+type Permission = {
+    name: string;
+};
+
 type UserResponse = {
     name: string;
     displayId: string;
@@ -19,7 +23,9 @@ type UserResponse = {
     iconUrl: string;
     createdAt: string;
     updatedAt: string;
-    permissions: Set<string>;
+    permissions: {
+        permissions: Permission[];
+    };
 };
 
 type ErrorResponse = {
@@ -195,7 +201,11 @@ const UserProfile = () => {
     if (!profileUser) {
         return (
             <div className={styles.page}>
-                <SideBar selected="profile" />
+                <SideBar selected="profile" isMe={isMe} displayCreateUser={
+                    user?.permissions.permissions.some(
+                        (permission) => permission.name === "CREATE_USER"
+                    )
+                    || false} />
 
                 <main className={styles.content}>
                     <div className={styles.message}>
@@ -212,7 +222,11 @@ const UserProfile = () => {
 
     return (
         <div className={styles.page}>
-            <SideBar selected="profile" isMe={isMe} />
+                <SideBar selected="profile" isMe={isMe} displayCreateUser={
+                    user?.permissions.permissions.some(
+                        (permission) => permission.name === "CREATE_USER"
+                    )
+                    || false} />
 
             <main className={styles.content}>
                 <h1 className={styles.title}>

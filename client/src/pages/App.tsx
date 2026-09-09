@@ -19,16 +19,20 @@ import TaskInfo from "./task/TaskInfo"
 import Calendar from "./calendar/Calendar"
 import EventInfo from "./event/EventInfo"
 import Members from "./member/Members"
+import UserLogin from "./user/UserLogin"
+import UserNew from "./user/UserNew"
 
 function App() {
   return (
     <>
     <BrowserRouter>
       <Routes>
+        <Route path="/login" element={<UserLogin />} />
         <Route path="/oauth/callback" element={<Callback />} />
         <Route path="/users/me/profile" element={<UserProfile />} />
-        <Route path="/users/me/projects" element={<UserProjects />} />
         <Route path="/users/me/profile/edit" element={<UserProfileEdit />} />
+        <Route path="/users/me/projects" element={<UserProjects />} />
+        <Route path="/users/new" element={<UserNew />} />
         <Route path="/users/:displayId/profile" element={<UserProfile />} />
         <Route path="/projects/new" element={<ProjectNew />} />
         <Route path="/projects/:projectDisplayId" element={<ProjectInfo />} />

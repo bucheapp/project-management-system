@@ -34,6 +34,10 @@ export type EventType =
 	| "CAMPAIGN"
 	| "OTHER";
 
+type Permission = {
+	name: string;
+};
+
 type UserResponse = {
 	name: string;
 	displayId: string;
@@ -41,28 +45,30 @@ type UserResponse = {
 	iconUrl: string;
 	createdAt: string;
 	updatedAt: string;
-    permissions: Set<string>;
+	permissions: {
+		permissions: Permission[];
+	};
 };
 
 type MemberResponse = {
 	user: UserResponse;
 	projectPermissions?: Set<string> | string[];
-    state: string;
-    createdAt: string;
-    updatedAt: string;
+	state: string;
+	createdAt: string;
+	updatedAt: string;
 };
 
 type ProjectResponse = {
 	displayId: string;
 	title: string;
-    description: string;
-    creator: MemberResponse;
-    owner: MemberResponse;
-    startDate: string;
-    endDate: string;
-    createdAt: string;
-    archivedAt: string | null;
-    updatedAt: string;
+	description: string;
+	creator: MemberResponse;
+	owner: MemberResponse;
+	startDate: string;
+	endDate: string;
+	createdAt: string;
+	archivedAt: string | null;
+	updatedAt: string;
 };
 
 export type EventResponse = {
@@ -626,11 +632,11 @@ const Calendar = () => {
 
 		return (
 			date.getFullYear() ===
-				today.getFullYear() &&
+			today.getFullYear() &&
 			date.getMonth() ===
-				today.getMonth() &&
+			today.getMonth() &&
 			date.getDate() ===
-				today.getDate()
+			today.getDate()
 		);
 	};
 
@@ -752,7 +758,7 @@ const Calendar = () => {
 								年{" "}
 								{
 									currentDate.getMonth() +
-										1
+									1
 								}
 								月
 							</h1>
@@ -833,30 +839,26 @@ const Calendar = () => {
 								return (
 									<div
 										key={dateKey}
-										className={`${styles.dayCell} ${
-											!calendarDay.isCurrentMonth
+										className={`${styles.dayCell} ${!calendarDay.isCurrentMonth
 												? styles.otherMonth
 												: ""
-										} ${
-											isToday(
+											} ${isToday(
 												calendarDay.date
 											)
 												? styles.today
 												: ""
-										}`}
+											}`}
 									>
 										<div
-											className={`${styles.dayNumber} ${
-												weekday ===
-												0
+											className={`${styles.dayNumber} ${weekday ===
+													0
 													? styles.sundayText
 													: ""
-											} ${
-												weekday ===
-												6
+												} ${weekday ===
+													6
 													? styles.saturdayText
 													: ""
-											}`}
+												}`}
 										>
 											{
 												calendarDay.day
@@ -898,8 +900,8 @@ const Calendar = () => {
 															>
 																{
 																	eventTypeLabels[
-																		event
-																			.type
+																	event
+																		.type
 																	]
 																}
 															</span>

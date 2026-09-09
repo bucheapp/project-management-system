@@ -20,6 +20,10 @@ import styles from "./EventDelete.module.css";
 import UserIcon from "../user/UserIcon";
 import { toResourceUrl } from "../../utils/resourceUrl";
 
+type Permission = {
+    name: string;
+};
+
 type UserResponse = {
     name: string;
     displayId: string;
@@ -27,7 +31,9 @@ type UserResponse = {
     iconUrl: string;
     createdAt: string;
     updatedAt: string;
-    permissions: Set<string>;
+    permissions: {
+        permissions: Permission[];
+    };
 };
 
 type ApiMemberResponse = {

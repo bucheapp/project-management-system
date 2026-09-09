@@ -16,6 +16,10 @@ import { toResourceUrl } from "../../utils/resourceUrl";
 
 import styles from "./Comment.module.css";
 
+type Permission = {
+    name: string;
+};
+
 type CommentUser = {
 	name: string;
 	displayId: string;
@@ -23,6 +27,9 @@ type CommentUser = {
 	iconUrl: string;
 	createdAt: string;
 	updatedAt: string;
+    permissions: {
+        permissions: Permission[];
+    };
 };
 
 type CommentMember = {
@@ -1417,7 +1424,7 @@ const Comment = ({
 											}
 										>
 											{formatDate(
-												comment.updatedAt
+												comment.createdAt
 											)}
 										</span>
 									</div>

@@ -12,7 +12,8 @@ public class WebConfig implements WebMvcConfigurer {
 		registry.addResourceHandler("/resource/public/**")
 		.addResourceLocations(
 			"file:app/resource/public/",
-			"file:resource/public/"
+			"file:resource/public/",
+			"classpath:/static/resource/public/"
 		);
 		registry.addResourceHandler("/resource/private/**")
 		.addResourceLocations(

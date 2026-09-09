@@ -15,6 +15,10 @@ import UserIcon from "../user/UserIcon";
 
 type MemberState = string;
 
+type Permission = {
+    name: string;
+};
+
 type UserResponse = {
     name: string;
     displayId: string;
@@ -22,7 +26,9 @@ type UserResponse = {
     iconUrl: string;
     createdAt: string;
     updatedAt: string;
-    permissions: Set<string>;
+    permissions: {
+        permissions: Permission[];
+    };
 };
 
 type MemberResponse = {
@@ -203,7 +209,6 @@ const Members = () => {
                 const newMembers =
                     memberResponses.members ?? [];
 
-                // API側のソート結果に依存せず、加入日の古い順に並べる
                 const sortedMembers = [...newMembers].sort(
                     (a, b) =>
                         new Date(a.createdAt).getTime() -
