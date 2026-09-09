@@ -83,12 +83,10 @@ public class CommentServiceImpl implements CommentService {
 		}
 		
 		if(member.getState() != MemberState.JOINING) {
-			member.setState(MemberState.JOINING);
-		} else {
 			throw new ApiException(
-					HttpStatus.CONFLICT,
-					ErrorCode.MEMBER_ALREADY_EXISTS,
-					"Member already exists"
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
 			);
 		}
 
@@ -136,12 +134,10 @@ public class CommentServiceImpl implements CommentService {
 		}
 		
 		if(member.getState() != MemberState.JOINING) {
-			member.setState(MemberState.JOINING);
-		} else {
 			throw new ApiException(
-					HttpStatus.CONFLICT,
-					ErrorCode.MEMBER_ALREADY_EXISTS,
-					"Member already exists"
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
 			);
 		}
 
@@ -197,12 +193,10 @@ public class CommentServiceImpl implements CommentService {
 		}
 		
 		if(member.getState() != MemberState.JOINING) {
-			member.setState(MemberState.JOINING);
-		} else {
 			throw new ApiException(
-					HttpStatus.CONFLICT,
-					ErrorCode.MEMBER_ALREADY_EXISTS,
-					"Member already exists"
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
 			);
 		}
 
@@ -261,12 +255,10 @@ public class CommentServiceImpl implements CommentService {
 		}
 		
 		if(member.getState() != MemberState.JOINING) {
-			member.setState(MemberState.JOINING);
-		} else {
 			throw new ApiException(
-					HttpStatus.CONFLICT,
-					ErrorCode.MEMBER_ALREADY_EXISTS,
-					"Member already exists"
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
 			);
 		}
 
@@ -307,12 +299,10 @@ public class CommentServiceImpl implements CommentService {
 		}
 		
 		if(member.getState() != MemberState.JOINING) {
-			member.setState(MemberState.JOINING);
-		} else {
 			throw new ApiException(
-					HttpStatus.CONFLICT,
-					ErrorCode.MEMBER_ALREADY_EXISTS,
-					"Member already exists"
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
 			);
 		}
 

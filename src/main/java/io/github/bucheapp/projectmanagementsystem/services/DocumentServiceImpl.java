@@ -103,12 +103,10 @@ public class DocumentServiceImpl implements DocumentService {
 		}
 		
 		if(nowMember.getState() != MemberState.JOINING) {
-			nowMember.setState(MemberState.JOINING);
-		} else {
 			throw new ApiException(
-					HttpStatus.CONFLICT,
-					ErrorCode.MEMBER_ALREADY_EXISTS,
-					"Member already exists"
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
 			);
 		}
 		
@@ -179,12 +177,10 @@ public class DocumentServiceImpl implements DocumentService {
 		}
 		
 		if(nowMember.getState() != MemberState.JOINING) {
-			nowMember.setState(MemberState.JOINING);
-		} else {
 			throw new ApiException(
-					HttpStatus.CONFLICT,
-					ErrorCode.MEMBER_ALREADY_EXISTS,
-					"Member already exists"
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
 			);
 		}
 		
@@ -264,12 +260,10 @@ public class DocumentServiceImpl implements DocumentService {
 		}
 		
 		if(nowMember.getState() != MemberState.JOINING) {
-			nowMember.setState(MemberState.JOINING);
-		} else {
 			throw new ApiException(
-					HttpStatus.CONFLICT,
-					ErrorCode.MEMBER_ALREADY_EXISTS,
-					"Member already exists"
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
 			);
 		}
 		

@@ -1,6 +1,7 @@
 package io.github.bucheapp.projectmanagementsystem.services;
 
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
@@ -10,8 +11,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-import io.github.bucheapp.projectmanagementsystem.dto.request.MemberStateRequest;
-import io.github.bucheapp.projectmanagementsystem.dto.request.SearchRequest;
+import io.github.bucheapp.projectmanagementsystem.dto.request.SearchMemberRequest;
+import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateMemberStateRequest;
 import io.github.bucheapp.projectmanagementsystem.exception.ApiException;
 import io.github.bucheapp.projectmanagementsystem.models.ErrorCode;
 import io.github.bucheapp.projectmanagementsystem.models.Member;
@@ -52,7 +53,7 @@ public class MemberServiceImpl implements MemberService {
 	public Page<Member> getAll(
 			long userId,
 			String projectDisplayId,
-			SearchRequest searchRequest
+			SearchMemberRequest searchMemberRequest
 			) {
 		Project project = projectRepository
 				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
@@ -85,17 +86,17 @@ public class MemberServiceImpl implements MemberService {
 				);
 
 		Pageable pageable = PageRequest.of(
-				searchRequest.getPage(),
-				searchRequest.getSize(),
+				searchMemberRequest.getPage(),
+				searchMemberRequest.getSize(),
 				Sort.by(
-						searchRequest.getDirection(),
-						searchRequest.getSortBy()
+						searchMemberRequest.getDirection(),
+						searchMemberRequest.getSortBy()
 				)
 		);
 		
 		return memberRepository.findByProjectAndStateAndDeletedAtIsNull(
 				project,
-				MemberState.JOINING,
+				searchMemberRequest.getState(),
 				pageable
 		);
 	}
@@ -122,13 +123,7 @@ public class MemberServiceImpl implements MemberService {
 						)
 				);
 		
-		Member nowMember = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project).orElseThrow(
-				() -> new ApiException(
-						HttpStatus.NOT_FOUND,
-						ErrorCode.MEMBER_NOT_FOUND,
-						"Member not found"
-				)
-				);
+		Optional<Member> nowMember = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project);
 
 		if (project.getArchivedAt() != null) {
 			throw new ApiException(
@@ -140,7 +135,7 @@ public class MemberServiceImpl implements MemberService {
 		
 		Member newMember = null;
 		
-		if(nowMember == null) {
+		if(!nowMember.isPresent()) {
 			newMember = new Member();
 			newMember.setProject(project);
 			newMember.setUser(user);
@@ -160,7 +155,7 @@ public class MemberServiceImpl implements MemberService {
 
 			newMember.getProjectRoles().add(userProjectRole);
 		} else {
-			newMember = nowMember;
+			newMember = nowMember.get();
 			
 			if(newMember.getState() == MemberState.BANNED) {
 				throw new ApiException(
@@ -188,12 +183,12 @@ public class MemberServiceImpl implements MemberService {
 				);
 			}
 		}
-
+		
 		return memberRepository.save(newMember);
 	}
 	
 	@Override
-	public void updateState(long userId,String projectDisplayId,String memberDisplayId,MemberStateRequest memberStateRequest) {
+	public void updateState(long userId,String projectDisplayId,String memberDisplayId,UpdateMemberStateRequest updateMemberStateRequest) {
 		Project project = projectRepository
 				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
 				.orElseThrow(
@@ -239,12 +234,10 @@ public class MemberServiceImpl implements MemberService {
 		}
 		
 		if(nowMember.getState() != MemberState.JOINING) {
-			nowMember.setState(MemberState.JOINING);
-		} else {
 			throw new ApiException(
-					HttpStatus.CONFLICT,
-					ErrorCode.MEMBER_ALREADY_EXISTS,
-					"Member already exists"
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
 			);
 		}
 
@@ -267,7 +260,7 @@ public class MemberServiceImpl implements MemberService {
 				)
 				);
 		
-		if(memberStateRequest.getState() == MemberState.PENDING) {
+		if(targetMember.getState() == MemberState.PENDING) {
 			if (!nowMember.getAllProjectPermissions().contains(memberApprovalProjectPermission)) {
 				throw new ApiException(
 						HttpStatus.FORBIDDEN,
@@ -277,6 +270,8 @@ public class MemberServiceImpl implements MemberService {
 			}
 			
 			targetMember.setState(MemberState.JOINING);
+			
+			memberRepository.save(targetMember);
 		}
 	}
 }

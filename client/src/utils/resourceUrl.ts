@@ -1,5 +1,5 @@
 export const toResourceUrl = (dir: string, url: string): string => {
-  if(url == null) {
+  if(url == null || url == "") {
     return " http://localhost:8080/resource/public/icons/default.jpg";
   }
 

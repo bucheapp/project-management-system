@@ -278,7 +278,11 @@ const UserProject = () => {
 
     return (
         <div className={styles.page}>
-            <SideBar selected="project" />
+            <SideBar selected="project" displayCreateUser={
+                    user?.permissions.permissions.some(
+                        (permission) => permission.name === "CREATE_USER"
+                    )
+                    || false} />
 
             <div className={styles.container}>
                 <div className={styles.content}>

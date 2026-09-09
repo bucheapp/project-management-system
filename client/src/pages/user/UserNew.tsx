@@ -17,6 +17,10 @@ type UserRequest = {
     password: string;
 };
 
+type UserResponse = {
+    displayId: string;
+};
+
 type ErrorResponse = {
     status: number;
     code: string;
@@ -64,7 +68,7 @@ const UserNew = () => {
             setError("表示名を入力してください。");
             return;
         }
-        
+
         if (!form.password) {
             setError("パスワードを入力してください。");
             return;
@@ -105,7 +109,12 @@ const UserNew = () => {
                 return;
             }
 
-            navigate("/users");
+            const userResponse: UserResponse =
+                await response.json();
+
+            navigate(
+                `/users/${userResponse.displayId}/profile`
+            );
         } catch {
             setError(
                 "ユーザーの作成に失敗しました。"

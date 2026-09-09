@@ -1,0 +1,376 @@
+.overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 1000;
+
+	display: flex;
+	justify-content: center;
+	align-items: center;
+
+	padding: 24px;
+
+	box-sizing: border-box;
+
+	background-color: rgba(0, 0, 0, 0.45);
+
+	overflow-y: auto;
+}
+
+.card {
+	width: 100%;
+	max-width: 720px;
+	max-height: calc(100vh - 48px);
+
+	display: flex;
+	flex-direction: column;
+
+	background-color: #ffffff;
+
+	border-radius: 14px;
+
+	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+
+	overflow: hidden;
+}
+
+.header {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+
+	padding: 22px 24px 18px;
+
+	border-bottom: 1px solid #eeeeee;
+
+	flex-shrink: 0;
+}
+
+.title {
+	margin: 0;
+
+	color: #222222;
+
+	font-size: 20px;
+	font-weight: 700;
+}
+
+.description {
+	margin: 6px 0 0;
+
+	color: #888888;
+
+	font-size: 12px;
+	line-height: 1.6;
+}
+
+.closeButton {
+	width: 32px;
+	height: 32px;
+
+	display: flex;
+	align-items: center;
+	justify-content: center;
+
+	padding: 0;
+
+	border: none;
+	border-radius: 6px;
+
+	background-color: transparent;
+	color: #777777;
+
+	font-size: 24px;
+	line-height: 1;
+
+	cursor: pointer;
+
+	transition:
+		background-color 0.15s ease,
+		color 0.15s ease;
+}
+
+.closeButton:hover {
+	background-color: #f5f5f5;
+	color: #333333;
+}
+
+.memberList {
+	padding: 20px 24px;
+
+	display: flex;
+	flex-direction: column;
+
+	gap: 12px;
+
+	overflow-y: auto;
+}
+
+.memberCard {
+	display: grid;
+	grid-template-columns: minmax(220px, 1fr) 100px 120px auto;
+
+	align-items: center;
+
+	gap: 20px;
+
+	padding: 16px 18px;
+
+	border: 1px solid #eeeeee;
+	border-radius: 10px;
+
+	background-color: #ffffff;
+
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+
+	transition:
+		border-color 0.15s ease,
+		box-shadow 0.15s ease;
+}
+
+.memberCard:hover {
+	border-color: #dddddd;
+
+	box-shadow: 0 3px 10px rgba(0, 0, 0, 0.07);
+}
+
+.memberInfo {
+	min-width: 0;
+
+	display: flex;
+	align-items: center;
+
+	gap: 12px;
+}
+
+.icon {
+	width: 44px;
+	height: 44px;
+
+	flex-shrink: 0;
+
+	overflow: hidden;
+
+	border-radius: 50%;
+
+	background-color: #f3f3f3;
+}
+
+.memberIcon {
+	width: 100%;
+	height: 100%;
+
+	display: block;
+
+	object-fit: cover;
+}
+
+.userInfo {
+	min-width: 0;
+
+	display: flex;
+	flex-direction: column;
+
+	gap: 3px;
+}
+
+.name {
+	min-width: 0;
+
+	color: #222222;
+
+	font-size: 14px;
+	font-weight: 600;
+
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.displayName {
+	min-width: 0;
+
+	color: #888888;
+
+	font-size: 12px;
+
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.detail {
+	display: flex;
+	flex-direction: column;
+
+	gap: 4px;
+
+	min-width: 0;
+}
+
+.label {
+	color: #999999;
+
+	font-size: 10px;
+	font-weight: 600;
+}
+
+.date {
+	color: #555555;
+
+	font-size: 12px;
+
+	white-space: nowrap;
+}
+
+.pending {
+	display: inline-flex;
+	align-items: center;
+
+	width: fit-content;
+
+	padding: 4px 7px;
+
+	border-radius: 5px;
+
+	background-color: #fff7ed;
+	color: #c2410c;
+
+	font-size: 11px;
+	font-weight: 600;
+
+	white-space: nowrap;
+}
+
+.actions {
+	display: flex;
+	justify-content: flex-end;
+}
+
+.approveButton {
+	min-width: 72px;
+
+	padding: 8px 14px;
+
+	border: 1px solid #86efac;
+	border-radius: 6px;
+
+	background-color: #f0fdf4;
+	color: #16a34a;
+
+	font-size: 12px;
+	font-weight: 600;
+
+	cursor: pointer;
+
+	transition:
+		background-color 0.15s ease,
+		border-color 0.15s ease,
+		color 0.15s ease;
+}
+
+.approveButton:hover:not(:disabled) {
+	background-color: #dcfce7;
+	border-color: #4ade80;
+}
+
+.approveButton:disabled {
+	opacity: 0.6;
+
+	cursor: not-allowed;
+}
+
+.message {
+	padding: 40px 24px;
+
+	color: #666666;
+
+	font-size: 14px;
+
+	text-align: center;
+}
+
+.empty {
+	padding: 40px 24px;
+
+	color: #888888;
+
+	font-size: 14px;
+
+	text-align: center;
+}
+
+.error {
+	margin: 16px 24px 0;
+	padding: 10px 12px;
+
+	border-radius: 6px;
+
+	background-color: #fff1f2;
+	color: #dc2626;
+
+	font-size: 13px;
+}
+
+@media (max-width: 700px) {
+	.overlay {
+		align-items: flex-start;
+
+		padding: 16px;
+	}
+
+	.card {
+		max-height: calc(100vh - 32px);
+	}
+
+	.header {
+		padding: 18px;
+	}
+
+	.memberList {
+		padding: 16px;
+	}
+
+	.memberCard {
+		grid-template-columns: 1fr auto;
+
+		gap: 14px;
+
+		padding: 16px;
+	}
+
+	.memberInfo {
+		grid-column: 1 / -1;
+	}
+
+	.detail {
+		grid-column: auto;
+	}
+
+	.actions {
+		grid-column: 1 / -1;
+
+		width: 100%;
+	}
+
+	.approveButton {
+		width: 100%;
+	}
+}
+
+@media (max-width: 400px) {
+	.memberCard {
+		grid-template-columns: 1fr;
+	}
+
+	.memberInfo {
+		grid-column: auto;
+	}
+
+	.detail {
+		grid-column: auto;
+	}
+
+	.actions {
+		grid-column: auto;
+	}
+}

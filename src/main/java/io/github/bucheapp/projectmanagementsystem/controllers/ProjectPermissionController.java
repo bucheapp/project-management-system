@@ -31,7 +31,10 @@ public class ProjectPermissionController {
 			@PathVariable String projectDisplayId,
 			@PathVariable String memberDisplayId
 			) {
-		Set<String> projectPermissions = projectPermissionService.getAll(memberDisplayId, projectDisplayId);
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		long userId = (Long) authentication.getPrincipal();
+		
+		Set<String> projectPermissions = projectPermissionService.getAll(userId,memberDisplayId, projectDisplayId);
 		ProjectPermissionResponses projectPermissionResposes = new ProjectPermissionResponses(projectPermissions);
 		
 		return ResponseEntity.ok(projectPermissionResposes);

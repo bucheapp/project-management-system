@@ -12,6 +12,7 @@ import styles from "./Members.module.css";
 import SideBar from "../project/SideBar";
 import { toResourceUrl } from "../../utils/resourceUrl";
 import UserIcon from "../user/UserIcon";
+import MemberApproval from "./MemberApproval";
 
 type MemberState = string;
 
@@ -43,6 +44,19 @@ type MemberResponses = {
     members: MemberResponse[];
 };
 
+type ProjectResponse = {
+    displayId: string;
+    title: string;
+    description: string;
+    creator: MemberResponse;
+    owner: MemberResponse;
+    startDate: string;
+    endDate: string;
+    createdAt: string;
+    archivedAt: string;
+    updatedAt: string;
+};
+
 type ErrorResponse = {
     status: number;
     code: string;
@@ -66,9 +80,15 @@ const Members = () => {
     const [searchParams, setSearchParams] = useSearchParams();
 
     const [members, setMembers] = useState<MemberResponse[]>([]);
+    const [ownerDisplayId, setOwnerDisplayId] =
+        useState<string | null>(null);
+
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [hasNext, setHasNext] = useState(true);
+
+    const [showMemberApproval, setShowMemberApproval] =
+        useState(false);
 
     const pageParam = searchParams.get("page");
     const sizeParam = searchParams.get("size");
@@ -123,6 +143,68 @@ const Members = () => {
     ]);
 
     useEffect(() => {
+        const loadProject = async () => {
+            if (!projectDisplayId) {
+                return;
+            }
+
+            let nowAccessToken = accessToken;
+
+            try {
+                if (nowAccessToken === null) {
+                    nowAccessToken = await getAccessToken(
+                        accessToken,
+                        setAccessToken
+                    );
+
+                    if (nowAccessToken === null) {
+                        setError("ログインしていません。");
+                        return;
+                    }
+                }
+
+                const response = await fetchWithAuth({
+                    url: `http://localhost:8080/api/projects/${projectDisplayId}`,
+                    method: "GET",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    nowAccessToken,
+                    setAccessToken,
+                });
+
+                if (!response.ok) {
+                    const errorResponse: ErrorResponse =
+                        await response.json();
+
+                    setError(
+                        getErrorMessage(errorResponse.code)
+                    );
+
+                    return;
+                }
+
+                const projectResponse: ProjectResponse =
+                    await response.json();
+
+                setOwnerDisplayId(
+                    projectResponse.owner?.user?.displayId ?? null
+                );
+            } catch {
+                setError(
+                    "プロジェクト情報の取得に失敗しました。"
+                );
+            }
+        };
+
+        loadProject();
+    }, [
+        projectDisplayId,
+        accessToken,
+        setAccessToken,
+    ]);
+
+    useEffect(() => {
         const loadMembers = async () => {
             if (!projectDisplayId) {
                 setError("プロジェクトが指定されていません。");
@@ -135,20 +217,20 @@ const Members = () => {
 
             let nowAccessToken = accessToken;
 
-            if (nowAccessToken === null) {
-                nowAccessToken = await getAccessToken(
-                    accessToken,
-                    setAccessToken
-                );
-
-                if (nowAccessToken === null) {
-                    setError("ログインしていません。");
-                    setLoading(false);
-                    return;
-                }
-            }
-
             try {
+                if (nowAccessToken === null) {
+                    nowAccessToken = await getAccessToken(
+                        accessToken,
+                        setAccessToken
+                    );
+
+                    if (nowAccessToken === null) {
+                        setError("ログインしていません。");
+                        setLoading(false);
+                        return;
+                    }
+                }
+
                 if (user === null) {
                     const userResponse = await fetchWithAuth({
                         url: "http://localhost:8080/api/users/me",
@@ -167,6 +249,7 @@ const Members = () => {
                         setError(
                             getErrorMessage(errorResponse.code)
                         );
+
                         setLoading(false);
                         return;
                     }
@@ -183,7 +266,8 @@ const Members = () => {
                         `?page=${currentPage}` +
                         `&size=${pageSize}` +
                         `&sortBy=${encodeURIComponent(sortBy)}` +
-                        `&direction=${direction}`,
+                        `&direction=${direction}` +
+                        `&state=JOINING`,
                     method: "GET",
                     headers: {
                         "Content-Type": "application/json",
@@ -199,6 +283,7 @@ const Members = () => {
                     setError(
                         getErrorMessage(errorResponse.code)
                     );
+
                     setLoading(false);
                     return;
                 }
@@ -261,7 +346,6 @@ const Members = () => {
     const handleKick = (
         memberDisplayId: string
     ) => {
-        // TODO: キック処理を実装する
         console.log(
             "kick member:",
             memberDisplayId
@@ -294,8 +378,69 @@ const Members = () => {
         });
     };
 
-    const isOwner = (member: MemberResponse) => {
-        return member.user.displayId === user?.displayId;
+    const isOwner = (
+        member: MemberResponse
+    ) => {
+        return (
+            ownerDisplayId !== null &&
+            member.user.displayId === ownerDisplayId
+        );
+    };
+
+    const currentUserMember = members.find(
+        (member) =>
+            user !== null &&
+            member.user.displayId === user.displayId
+    );
+
+    const currentUserProjectPermissions =
+        currentUserMember?.projectPermissions;
+
+    const hasCurrentUserProjectPermission = (
+        permission: string
+    ) => {
+        if (!currentUserProjectPermissions) {
+            return false;
+        }
+
+        if (
+            currentUserProjectPermissions instanceof Set
+        ) {
+            return currentUserProjectPermissions.has(
+                permission
+            );
+        }
+
+        return currentUserProjectPermissions.includes(
+            permission
+        );
+    };
+
+    const canChangePermission =
+        hasCurrentUserProjectPermission(
+            "GRANT_PERMISSION"
+        ) ||
+        hasCurrentUserProjectPermission(
+            "REVOKE_PERMISSION"
+        );
+
+    const canKick =
+        hasCurrentUserProjectPermission(
+            "KICK_MEMBER"
+        );
+
+    const canMemberApproval =
+        hasCurrentUserProjectPermission(
+            "MEMBER_APPROVAL"
+        );
+
+    const isCurrentUser = (
+        member: MemberResponse
+    ) => {
+        return (
+            user !== null &&
+            member.user.displayId === user.displayId
+        );
     };
 
     if (loading) {
@@ -351,6 +496,22 @@ const Members = () => {
                     <h1 className={styles.title}>
                         メンバー
                     </h1>
+
+                    {canMemberApproval && (
+                        <button
+                            type="button"
+                            className={
+                                styles.approvalButton
+                            }
+                            onClick={() =>
+                                setShowMemberApproval(
+                                    true
+                                )
+                            }
+                        >
+                            加入申請
+                        </button>
+                    )}
                 </div>
 
                 {error && (
@@ -411,17 +572,24 @@ const Members = () => {
                                             styles.memberInfo
                                         }
                                     >
-                                        <div className={styles.icon}>
+                                        <div
+                                            className={
+                                                styles.icon
+                                            }
+                                        >
                                             <img
                                                 src={toResourceUrl(
                                                     "public/icons/",
-                                                    member.user.iconUrl || ""
+                                                    member.user
+                                                        .iconUrl ||
+                                                        ""
                                                 )}
                                                 alt={`${member.user.displayName}のアイコン`}
-                                                className={styles.memberIcon}
+                                                className={
+                                                    styles.memberIcon
+                                                }
                                             />
                                         </div>
-
 
                                         <div
                                             className={
@@ -445,7 +613,8 @@ const Members = () => {
                                                     styles.displayName
                                                 }
                                             >
-                                                @{
+                                                @
+                                                {
                                                     member
                                                         .user
                                                         .displayName
@@ -456,14 +625,14 @@ const Members = () => {
                                         {isOwner(
                                             member
                                         ) && (
-                                                <span
-                                                    className={
-                                                        styles.owner
-                                                    }
-                                                >
-                                                    オーナー
-                                                </span>
-                                            )}
+                                            <span
+                                                className={
+                                                    styles.owner
+                                                }
+                                            >
+                                                オーナー
+                                            </span>
+                                        )}
                                     </div>
 
                                     <div
@@ -499,37 +668,47 @@ const Members = () => {
                                             プロフィール
                                         </button>
 
-                                        <button
-                                            type="button"
-                                            className={
-                                                styles.permissionButton
-                                            }
-                                            onClick={() =>
-                                                handlePermissionClick(
-                                                    member
-                                                        .user
-                                                        .displayId
-                                                )
-                                            }
-                                        >
-                                            権限変更
-                                        </button>
+                                        {canChangePermission &&
+                                            !isCurrentUser(
+                                                member
+                                            ) && (
+                                                <button
+                                                    type="button"
+                                                    className={
+                                                        styles.permissionButton
+                                                    }
+                                                    onClick={() =>
+                                                        handlePermissionClick(
+                                                            member
+                                                                .user
+                                                                .displayId
+                                                        )
+                                                    }
+                                                >
+                                                    権限変更
+                                                </button>
+                                            )}
 
-                                        <button
-                                            type="button"
-                                            className={
-                                                styles.kickButton
-                                            }
-                                            onClick={() =>
-                                                handleKick(
-                                                    member
-                                                        .user
-                                                        .displayId
-                                                )
-                                            }
-                                        >
-                                            キック
-                                        </button>
+                                        {canKick &&
+                                            !isCurrentUser(
+                                                member
+                                            ) && (
+                                                <button
+                                                    type="button"
+                                                    className={
+                                                        styles.kickButton
+                                                    }
+                                                    onClick={() =>
+                                                        handleKick(
+                                                            member
+                                                                .user
+                                                                .displayId
+                                                        )
+                                                    }
+                                                >
+                                                    キック
+                                                </button>
+                                            )}
                                     </div>
                                 </div>
                             ))}
@@ -573,6 +752,20 @@ const Members = () => {
                     </>
                 )}
             </main>
+
+            {showMemberApproval &&
+                projectDisplayId && (
+                    <MemberApproval
+                        projectDisplayId={
+                            projectDisplayId
+                        }
+                        onClose={() =>
+                            setShowMemberApproval(
+                                false
+                            )
+                        }
+                    />
+                )}
         </div>
     );
 };
