@@ -5,7 +5,7 @@ type CardProps = {
     document: DocumentResponse;
     deleting: boolean;
     onClick: (document: DocumentResponse) => void;
-    onDelete: (document: DocumentResponse) => void;
+    onDelete?: (document: DocumentResponse) => void;
 };
 
 const Card = ({
@@ -27,7 +27,7 @@ const Card = ({
     ) => {
         event.stopPropagation();
 
-        if (deleting) {
+        if (deleting || !onDelete) {
             return;
         }
 
@@ -50,15 +50,17 @@ const Card = ({
                 }
             }}
         >
-            <button
-                type="button"
-                className={styles.deleteButton}
-                onClick={handleDeleteClick}
-                disabled={deleting}
-                aria-label={`${document.filename}を削除`}
-            >
-                ×
-            </button>
+            {onDelete && (
+                <button
+                    type="button"
+                    className={styles.deleteButton}
+                    onClick={handleDeleteClick}
+                    disabled={deleting}
+                    aria-label={`${document.filename}を削除`}
+                >
+                    ×
+                </button>
+            )}
 
             <div className={styles.documentIcon}>
                 📄

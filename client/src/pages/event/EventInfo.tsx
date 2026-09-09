@@ -38,6 +38,10 @@ export type EventPriority =
 	| "HIGH"
 	| "URGENT";
 
+type Permission = {
+	name: string;
+};
+
 type UserResponse = {
 	name: string;
 	displayId: string;
@@ -45,13 +49,9 @@ type UserResponse = {
 	iconUrl: string;
 	createdAt: string;
 	updatedAt: string;
-    permissions: {
-        permissions: Permission[];
-    };
-};
-
-type Permission = {
-    name: string;
+	permissions: {
+		permissions: Permission[];
+	};
 };
 
 type MemberResponse = {
@@ -81,6 +81,10 @@ type EventResponse = {
 	createdAt: string;
 	updatedAt: string | null;
 	deletedAt: string | null;
+};
+
+type ProjectPermissionResponses = {
+	projectPermissions: string[];
 };
 
 type TimeResponse = {
@@ -135,8 +139,19 @@ const EventInfo = () => {
 	const [error, setError] =
 		useState<string | null>(null);
 
+	const [commentOpen, setCommentOpen] =
+		useState(false);
 
-	const [commentOpen, setCommentOpen] = useState(false);
+	const [projectPermissions, setProjectPermissions] =
+		useState<string[]>([]);
+
+	const hasEditEventPermission =
+		projectPermissions.includes("EDIT_EVENT");
+
+	const hasViewEventCommentPermission =
+		projectPermissions.includes(
+			"VIEW_EVENT_COMMENT"
+		);
 
 	const loadEvent = async () => {
 		if (!projectDisplayId || !eventDisplayId) {
@@ -195,6 +210,40 @@ const EventInfo = () => {
 
 				setUser(currentUser);
 			}
+
+			const permissionResponse =
+				await fetchWithAuth({
+					url:
+						`http://localhost:8080/api/projects/` +
+						`${projectDisplayId}/members/me/permissions`,
+					method: "GET",
+					headers: {
+						"Content-Type": "application/json",
+					},
+					nowAccessToken,
+					setAccessToken,
+				});
+
+			if (!permissionResponse.ok) {
+				const errorResponse: ErrorResponse =
+					await permissionResponse.json();
+
+				setError(
+					getErrorMessage(
+						errorResponse.code
+					)
+				);
+
+				setLoading(false);
+				return;
+			}
+
+			const permissionData: ProjectPermissionResponses =
+				await permissionResponse.json();
+
+			setProjectPermissions(
+				permissionData.projectPermissions ?? []
+			);
 
 			const eventResponse =
 				await fetchWithAuth({
@@ -397,29 +446,47 @@ const EventInfo = () => {
 				}
 			/>
 
-			<button
-				type="button"
-				className={styles.commentButton}
-				onClick={() => setCommentOpen(true)}
-				aria-label="コメント"
-			>
-				<span className={styles.commentIcon}>
-					💬
-				</span>
-			</button>
+			{hasViewEventCommentPermission && (
+				<>
+					<button
+						type="button"
+						className={
+							styles.commentButton
+						}
+						onClick={() =>
+							setCommentOpen(true)
+						}
+						aria-label="コメント"
+					>
+						<span
+							className={
+								styles.commentIcon
+							}
+						>
+							💬
+						</span>
+					</button>
 
-			<Comment
-				open={commentOpen}
-				onClose={() => setCommentOpen(false)}
-				commentLocation={"TASK"}
-				locationDisplayId={eventDisplayId || ""}
-			/>
+					<Comment
+						open={commentOpen}
+						onClose={() =>
+							setCommentOpen(false)
+						}
+						commentLocation={"EVENT"}
+						locationDisplayId={
+							eventDisplayId || ""
+						}
+					/>
+				</>
+			)}
 
 			<main className={styles.content}>
 				<div className={styles.header}>
 					<button
 						type="button"
-						className={styles.backButton}
+						className={
+							styles.backButton
+						}
 						onClick={handleBack}
 					>
 						← カレンダー
@@ -431,24 +498,33 @@ const EventInfo = () => {
 				</div>
 
 				{error && (
-					<div className={styles.errorMessage}>
+					<div
+						className={
+							styles.errorMessage
+						}
+					>
 						{error}
 					</div>
 				)}
 
 				<div className={styles.eventInfo}>
-					<div className={styles.eventHeader}>
+					<div
+						className={
+							styles.eventHeader
+						}
+					>
 						<div
 							className={
 								styles.eventHeaderLeft
 							}
 						>
 							<span
-								className={`${styles.type} ${event.type ===
+								className={`${styles.type} ${
+									event.type ===
 									"MEETING"
-									? styles.meeting
-									: styles.other
-									}`}
+										? styles.meeting
+										: styles.other
+								}`}
 							>
 								{getTypeLabel(
 									event.type
@@ -456,10 +532,11 @@ const EventInfo = () => {
 							</span>
 
 							<span
-								className={`${styles.priority} ${styles[
-									`priority${event.priority}`
-								]
-									}`}
+								className={`${styles.priority} ${
+									styles[
+										`priority${event.priority}`
+									]
+								}`}
 							>
 								{getPriorityLabel(
 									event.priority
@@ -486,18 +563,34 @@ const EventInfo = () => {
 						</span>
 					</div>
 
-					<h2 className={styles.eventTitle}>
+					<h2
+						className={
+							styles.eventTitle
+						}
+					>
 						{event.title}
 					</h2>
 
 					{event.content && (
-						<p className={styles.eventContent}>
+						<p
+							className={
+								styles.eventContent
+							}
+						>
 							{event.content}
 						</p>
 					)}
 
-					<div className={styles.details}>
-						<div className={styles.detail}>
+					<div
+						className={
+							styles.details
+						}
+					>
+						<div
+							className={
+								styles.detail
+							}
+						>
 							<span
 								className={
 									styles.detailLabel
@@ -537,8 +630,16 @@ const EventInfo = () => {
 							</div>
 						</div>
 
-						<div className={styles.dateArea}>
-							<div className={styles.date}>
+						<div
+							className={
+								styles.dateArea
+							}
+						>
+							<div
+								className={
+									styles.date
+								}
+							>
 								<span
 									className={
 										styles.detailLabel
@@ -550,15 +651,19 @@ const EventInfo = () => {
 								<span>
 									{event.startDate
 										? new Date(
-											event.startDate
-										).toLocaleString(
-											"ja-JP"
-										)
+												event.startDate
+											).toLocaleString(
+												"ja-JP"
+											)
 										: "未設定"}
 								</span>
 							</div>
 
-							<div className={styles.date}>
+							<div
+								className={
+									styles.date
+								}
+							>
 								<span
 									className={
 										styles.detailLabel
@@ -570,16 +675,20 @@ const EventInfo = () => {
 								<span>
 									{event.endDate
 										? new Date(
-											event.endDate
-										).toLocaleString(
-											"ja-JP"
-										)
+												event.endDate
+											).toLocaleString(
+												"ja-JP"
+											)
 										: "未設定"}
 								</span>
 							</div>
 						</div>
 
-						<div className={styles.detail}>
+						<div
+							className={
+								styles.detail
+							}
+						>
 							<span
 								className={
 									styles.detailLabel
@@ -602,18 +711,32 @@ const EventInfo = () => {
 						</div>
 					</div>
 
-					<div className={styles.editSection}>
-						<button
-							type="button"
-							className={styles.editButton}
-							onClick={handleEventEdit}
+					{hasEditEventPermission && (
+						<div
+							className={
+								styles.editSection
+							}
 						>
-							イベントを編集
-						</button>
-					</div>
+							<button
+								type="button"
+								className={
+									styles.editButton
+								}
+								onClick={
+									handleEventEdit
+								}
+							>
+								イベントを編集
+							</button>
+						</div>
+					)}
 				</div>
 
-				<div className={styles.createdInfo}>
+				<div
+					className={
+						styles.createdInfo
+					}
+				>
 					作成日時：
 					{new Date(
 						event.createdAt

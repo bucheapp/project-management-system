@@ -32,7 +32,7 @@ export type TaskPriority =
 	| "URGENT";
 
 type Permission = {
-    name: string;
+	name: string;
 };
 
 type UserResponse = {
@@ -42,9 +42,9 @@ type UserResponse = {
 	iconUrl: string;
 	createdAt: string;
 	updatedAt: string;
-    permissions: {
-        permissions: Permission[];
-    };
+	permissions: {
+		permissions: Permission[];
+	};
 };
 
 type MemberResponse = {
@@ -57,6 +57,10 @@ type MemberResponse = {
 
 type MemberResponses = {
 	members: MemberResponse[];
+};
+
+type ProjectPermissionResponses = {
+	projectPermissions: string[];
 };
 
 type TaskResponse = {
@@ -88,23 +92,23 @@ const progressColumns: {
 	value: TaskProgress;
 	label: string;
 }[] = [
-		{
-			value: "TODO",
-			label: "TODO",
-		},
-		{
-			value: "IN_PROGRESS",
-			label: "進行中",
-		},
-		{
-			value: "REVIEW",
-			label: "レビュー",
-		},
-		{
-			value: "DONE",
-			label: "完了",
-		},
-	];
+	{
+		value: "TODO",
+		label: "TODO",
+	},
+	{
+		value: "IN_PROGRESS",
+		label: "進行中",
+	},
+	{
+		value: "REVIEW",
+		label: "レビュー",
+	},
+	{
+		value: "DONE",
+		label: "完了",
+	},
+];
 
 const TaskInfo = () => {
 	const navigate = useNavigate();
@@ -134,6 +138,15 @@ const TaskInfo = () => {
 
 	const [error, setError] =
 		useState<string | null>(null);
+
+	const [hasEditTaskPermission, setHasEditTaskPermission] =
+		useState(false);
+
+	const [hasViewTaskCommentPermission, setHasViewTaskCommentPermission] =
+		useState(false);
+
+	const [hasEditTaskProgressPermission, setHasEditTaskProgressPermission] =
+		useState(false);
 
 	const loadTask = async () => {
 		if (!projectDisplayId || !taskDisplayId) {
@@ -193,6 +206,46 @@ const TaskInfo = () => {
 				setUser(currentUser);
 			}
 
+			const permissionResponse = await fetchWithAuth({
+				url:
+					`http://localhost:8080/api/projects/` +
+					`${projectDisplayId}/members/me/permissions`,
+				method: "GET",
+				headers: {
+					"Content-Type": "application/json",
+				},
+				nowAccessToken,
+				setAccessToken,
+			});
+
+			if (permissionResponse.ok) {
+				const permissionResponses: ProjectPermissionResponses =
+					await permissionResponse.json();
+
+				const projectPermissions =
+					permissionResponses.projectPermissions ?? [];
+
+				setHasEditTaskPermission(
+					projectPermissions.includes("EDIT_TASK")
+				);
+
+				setHasViewTaskCommentPermission(
+					projectPermissions.includes(
+						"VIEW_TASK_COMMENT"
+					)
+				);
+
+				setHasEditTaskProgressPermission(
+					projectPermissions.includes(
+						"EDIT_TASK_PROGRESS"
+					)
+				);
+			} else {
+				setHasEditTaskPermission(false);
+				setHasViewTaskCommentPermission(false);
+				setHasEditTaskProgressPermission(false);
+			}
+
 			const response = await fetchWithAuth({
 				url:
 					`http://localhost:8080/api/projects/` +
@@ -246,6 +299,11 @@ const TaskInfo = () => {
 	const handleDragStart = (
 		event: React.DragEvent<HTMLDivElement>
 	) => {
+		if (!hasEditTaskProgressPermission) {
+			event.preventDefault();
+			return;
+		}
+
 		event.dataTransfer.setData(
 			"taskProgress",
 			task?.progress ?? ""
@@ -257,6 +315,10 @@ const TaskInfo = () => {
 	const handleDragOver = (
 		event: React.DragEvent<HTMLDivElement>
 	) => {
+		if (!hasEditTaskProgressPermission) {
+			return;
+		}
+
 		event.preventDefault();
 
 		event.dataTransfer.dropEffect = "move";
@@ -267,6 +329,10 @@ const TaskInfo = () => {
 		progress: TaskProgress
 	) => {
 		event.preventDefault();
+
+		if (!hasEditTaskProgressPermission) {
+			return;
+		}
 
 		if (
 			task === null ||
@@ -281,6 +347,7 @@ const TaskInfo = () => {
 		}
 
 		let nowAccessToken = accessToken;
+
 		if (nowAccessToken === null) {
 			nowAccessToken = await getAccessToken(
 				accessToken,
@@ -297,8 +364,7 @@ const TaskInfo = () => {
 		setError(null);
 
 		try {
-			const requestBody: UpdateTaskProgressRequest =
-			{
+			const requestBody: UpdateTaskProgressRequest = {
 				progress,
 			};
 
@@ -480,23 +546,39 @@ const TaskInfo = () => {
 				}
 			/>
 
-			<button
-				type="button"
-				className={styles.commentButton}
-				onClick={() => setCommentOpen(true)}
-				aria-label="コメント"
-			>
-				<span className={styles.commentIcon}>
-					💬
-				</span>
-			</button>
+			{hasViewTaskCommentPermission && (
+				<>
+					<button
+						type="button"
+						className={
+							styles.commentButton
+						}
+						onClick={() =>
+							setCommentOpen(true)
+						}
+						aria-label="コメント"
+					>
+						<span
+							className={
+								styles.commentIcon
+							}
+						>
+							💬
+						</span>
+					</button>
 
-			<Comment
-				open={commentOpen}
-				onClose={() => setCommentOpen(false)}
-				commentLocation={"TASK"}
-				locationDisplayId={taskDisplayId || ""}
-			/>
+					<Comment
+						open={commentOpen}
+						onClose={() =>
+							setCommentOpen(false)
+						}
+						commentLocation={"TASK"}
+						locationDisplayId={
+							taskDisplayId || ""
+						}
+					/>
+				</>
+			)}
 
 			<main className={styles.content}>
 				<div className={styles.header}>
@@ -527,11 +609,12 @@ const TaskInfo = () => {
 							}
 						>
 							<span
-								className={`${styles.type} ${task.type ===
+								className={`${styles.type} ${
+									task.type ===
 									"FEATURE"
-									? styles.feature
-									: styles.issue
-									}`}
+										? styles.feature
+										: styles.issue
+								}`}
 							>
 								{getTypeLabel(
 									task.type
@@ -539,10 +622,11 @@ const TaskInfo = () => {
 							</span>
 
 							<span
-								className={`${styles.priority} ${styles[
-									`priority${task.priority}`
-								]
-									}`}
+								className={`${styles.priority} ${
+									styles[
+										`priority${task.priority}`
+									]
+								}`}
 							>
 								{getPriorityLabel(
 									task.priority
@@ -599,7 +683,8 @@ const TaskInfo = () => {
 								/>
 
 								<span>
-									@{
+									@
+									{
 										task
 											.creator
 											.user
@@ -691,10 +776,10 @@ const TaskInfo = () => {
 								<span>
 									{task.startDate
 										? new Date(
-											task.startDate
-										).toLocaleString(
-											"ja-JP"
-										)
+												task.startDate
+											).toLocaleString(
+												"ja-JP"
+											)
 										: "未設定"}
 								</span>
 							</div>
@@ -711,25 +796,31 @@ const TaskInfo = () => {
 								<span>
 									{task.endDate
 										? new Date(
-											task.endDate
-										).toLocaleString(
-											"ja-JP"
-										)
+												task.endDate
+											).toLocaleString(
+												"ja-JP"
+											)
 										: "未設定"}
 								</span>
 							</div>
 						</div>
 					</div>
 
-					<div className={styles.editSection}>
-						<button
-							type="button"
-							className={styles.editButton}
-							onClick={handleTaskEdit}
-						>
-							タスクを編集
-						</button>
-					</div>
+					{hasEditTaskPermission && (
+						<div className={styles.editSection}>
+							<button
+								type="button"
+								className={
+									styles.editButton
+								}
+								onClick={
+									handleTaskEdit
+								}
+							>
+								タスクを編集
+							</button>
+						</div>
+					)}
 				</div>
 
 				<div className={styles.progressTitle}>
@@ -749,19 +840,25 @@ const TaskInfo = () => {
 								key={
 									column.value
 								}
-								className={`${styles.progressColumn} ${task.progress ===
+								className={`${styles.progressColumn} ${
+									task.progress ===
 									column.value
-									? styles.currentColumn
-									: ""
-									}`}
+										? styles.currentColumn
+										: ""
+								}`}
 								onDragOver={
-									handleDragOver
+									hasEditTaskProgressPermission
+										? handleDragOver
+										: undefined
 								}
-								onDrop={(event) =>
-									handleDrop(
-										event,
-										column.value
-									)
+								onDrop={
+									hasEditTaskProgressPermission
+										? (event) =>
+												handleDrop(
+													event,
+													column.value
+												)
+										: undefined
 								}
 							>
 								<div
@@ -777,63 +874,66 @@ const TaskInfo = () => {
 
 									{task.progress ===
 										column.value && (
-											<span
-												className={
-													styles.currentLabel
-												}
-											>
-												現在
-											</span>
-										)}
+										<span
+											className={
+												styles.currentLabel
+											}
+										>
+											現在
+										</span>
+									)}
 								</div>
 
 								{task.progress ===
 									column.value && (
+									<div
+										draggable={
+											hasEditTaskProgressPermission &&
+											!updatingProgress
+										}
+										onDragStart={
+											hasEditTaskProgressPermission
+												? handleDragStart
+												: undefined
+										}
+										className={
+											styles.dragTask
+										}
+									>
 										<div
-											draggable={
-												!updatingProgress
-											}
-											onDragStart={
-												handleDragStart
-											}
 											className={
-												styles.dragTask
+												styles.dragTaskTitle
 											}
 										>
-											<div
-												className={
-													styles.dragTaskTitle
-												}
-											>
-												{
-													task.title
-												}
-											</div>
-
-											<div
-												className={
-													styles.dragTaskId
-												}
-											>
-												@
-												{
-													task.displayId
-												}
-											</div>
-
-											<div
-												className={
-													styles.dragTaskProgress
-												}
-											>
-												{
-													getProgressLabel(
-														task.progress
-													)
-												}
-											</div>
+											{
+												task.title
+											}
 										</div>
-									)}
+
+										<div
+											className={
+												styles.dragTaskId
+											}
+										>
+											@
+											{
+												task.displayId
+											}
+										</div>
+
+										<div
+											className={
+												styles.dragTaskProgress
+											}
+										>
+											{
+												getProgressLabel(
+													task.progress
+												)
+											}
+										</div>
+									</div>
+								)}
 							</div>
 						)
 					)}

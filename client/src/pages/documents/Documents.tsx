@@ -15,7 +15,17 @@ import DocumentViewer from "./DocumentViewer";
 import UserIcon from "../user/UserIcon";
 import { toResourceUrl } from "../../utils/resourceUrl";
 
+type MemberResponse = {
+	displayId: string;
+	user: UserResponse;
+	projectPermissions: string[];
+	state: string;
+	createdAt: string;
+	updatedAt: string;
+};
+
 export type DocumentResponse = {
+	creator: MemberResponse;
 	url: string;
 	filename: string;
 };
@@ -25,7 +35,7 @@ type DocumentResponses = {
 };
 
 type Permission = {
-    name: string;
+	name: string;
 };
 
 type UserResponse = {
@@ -34,10 +44,14 @@ type UserResponse = {
 	displayName: string;
 	iconUrl: string;
 	createdAt: string;
-    updatedAt: string;
-    permissions: {
-        permissions: Permission[];
-    };
+	updatedAt: string;
+	permissions: {
+		permissions: Permission[];
+	};
+};
+
+type ProjectPermissionResponses = {
+	projectPermissions: string[];
 };
 
 type ErrorResponse = {
@@ -75,6 +89,9 @@ const Documents = () => {
 	const [selectedDocument, setSelectedDocument] =
 		useState<DocumentResponse | null>(null);
 
+	const [projectPermissions, setProjectPermissions] =
+		useState<string[]>([]);
+
 	const fileInputRef = useRef<HTMLInputElement | null>(null);
 
 	const pageParam = searchParams.get("page");
@@ -101,6 +118,12 @@ const Documents = () => {
 		directionParam === "ASC" || directionParam === "DESC"
 			? directionParam
 			: DEFAULT_DIRECTION;
+
+	const canCreateDocument =
+		projectPermissions.includes("CREATE_DOCUMENT");
+
+	const canDeleteDocument =
+		projectPermissions.includes("DELETE_DOCUMENT");
 
 	useEffect(() => {
 		const hasAllParams =
@@ -188,6 +211,40 @@ const Documents = () => {
 					setUser(currentUser);
 				}
 
+				const permissionResponse =
+					await fetchWithAuth({
+						url:
+							`http://localhost:8080/api/projects/` +
+							`${projectDisplayId}/members/me/permissions`,
+						method: "GET",
+						headers: {
+							"Content-Type": "application/json",
+						},
+						nowAccessToken,
+						setAccessToken,
+					});
+
+				if (!permissionResponse.ok) {
+					const errorResponse: ErrorResponse =
+						await permissionResponse.json();
+
+					setError(
+						getErrorMessage(
+							errorResponse.code
+						)
+					);
+
+					setLoading(false);
+					return;
+				}
+
+				const permissionData: ProjectPermissionResponses =
+					await permissionResponse.json();
+
+				setProjectPermissions(
+					permissionData.projectPermissions ?? []
+				);
+
 				const response = await fetchWithAuth({
 					url:
 						`http://localhost:8080/api/projects/${projectDisplayId}/documents` +
@@ -251,6 +308,10 @@ const Documents = () => {
 	]);
 
 	const handleUploadButtonClick = () => {
+		if (!canCreateDocument) {
+			return;
+		}
+
 		fileInputRef.current?.click();
 	};
 
@@ -259,7 +320,11 @@ const Documents = () => {
 	) => {
 		const file = event.target.files?.[0];
 
-		if (!file || !projectDisplayId) {
+		if (
+			!file ||
+			!projectDisplayId ||
+			!canCreateDocument
+		) {
 			return;
 		}
 
@@ -339,6 +404,20 @@ const Documents = () => {
 			return;
 		}
 
+		const currentUserDisplayId = user?.displayId;
+
+		const isCreator =
+			currentUserDisplayId !== undefined &&
+			document.creator.user.displayId ===
+				currentUserDisplayId;
+
+		const canDelete =
+			canDeleteDocument || isCreator;
+
+		if (!canDelete) {
+			return;
+		}
+
 		const confirmed = window.confirm(
 			`「${document.filename}」を削除しますか？`
 		);
@@ -409,6 +488,23 @@ const Documents = () => {
 		}
 
 		setDeletingUrl(null);
+	};
+
+	const canDeleteSpecificDocument = (
+		document: DocumentResponse
+	) => {
+		if (canDeleteDocument) {
+			return true;
+		}
+
+		if (!user) {
+			return false;
+		}
+
+		return (
+			document.creator.user.displayId ===
+			user.displayId
+		);
 	};
 
 	const handleDocumentClick = (
@@ -497,26 +593,30 @@ const Documents = () => {
 						ドキュメント
 					</h1>
 
-					<div className={styles.uploadArea}>
-						<input
-							ref={fileInputRef}
-							type="file"
-							className={styles.fileInput}
-							onChange={handleFileChange}
-						/>
+					{canCreateDocument && (
+						<div className={styles.uploadArea}>
+							<input
+								ref={fileInputRef}
+								type="file"
+								className={styles.fileInput}
+								onChange={handleFileChange}
+							/>
 
-						<button
-							className={styles.uploadButton}
-							onClick={
-								handleUploadButtonClick
-							}
-							disabled={uploading}
-						>
-							{uploading
-								? "アップロード中..."
-								: "ドキュメントをアップロード"}
-						</button>
-					</div>
+							<button
+								className={
+									styles.uploadButton
+								}
+								onClick={
+									handleUploadButtonClick
+								}
+								disabled={uploading}
+							>
+								{uploading
+									? "アップロード中..."
+									: "ドキュメントをアップロード"}
+							</button>
+						</div>
+					)}
 				</div>
 
 				{error && (
@@ -544,7 +644,11 @@ const Documents = () => {
 										handleDocumentClick
 									}
 									onDelete={
-										handleDelete
+										canDeleteSpecificDocument(
+											document
+										)
+											? handleDelete
+											: undefined
 									}
 								/>
 							))}

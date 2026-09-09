@@ -18,7 +18,7 @@ import io.github.bucheapp.projectmanagementsystem.dto.response.ProjectPermission
 import io.github.bucheapp.projectmanagementsystem.services.ProjectPermissionService;
 
 @RestController
-@RequestMapping("api/projects/{projectDisplayId}/members/{memberDisplayId}/permissions")
+@RequestMapping("api/projects/{projectDisplayId}/members")
 public class ProjectPermissionController {
 	ProjectPermissionService projectPermissionService;
 	
@@ -26,21 +26,35 @@ public class ProjectPermissionController {
 		this.projectPermissionService = projectPermissionService;
 	}
 	
-	@GetMapping
-	public ResponseEntity<ProjectPermissionResponses> getAll(
+	@GetMapping("me/permissions")
+	public ResponseEntity<ProjectPermissionResponses> getMeAll(
+			@PathVariable String projectDisplayId
+			) {
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		long userId = (Long) authentication.getPrincipal();
+		
+		Set<String> projectPermissions = projectPermissionService.getMeAll(userId, projectDisplayId);
+		
+		ProjectPermissionResponses projectPermissionResposes = new ProjectPermissionResponses(projectPermissions);
+		
+		return ResponseEntity.ok(projectPermissionResposes);
+	}
+	
+	@GetMapping("{memberDisplayId}/permissions")
+	public ResponseEntity<ProjectPermissionResponses> getMemberAll(
 			@PathVariable String projectDisplayId,
 			@PathVariable String memberDisplayId
 			) {
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 		long userId = (Long) authentication.getPrincipal();
 		
-		Set<String> projectPermissions = projectPermissionService.getAll(userId,memberDisplayId, projectDisplayId);
+		Set<String> projectPermissions = projectPermissionService.getMemberAll(userId,memberDisplayId, projectDisplayId);
 		ProjectPermissionResponses projectPermissionResposes = new ProjectPermissionResponses(projectPermissions);
 		
 		return ResponseEntity.ok(projectPermissionResposes);
 	}
 	
-	@PatchMapping("/grant")
+	@PatchMapping("{memberDisplayId}/permissions/grant")
 	public ResponseEntity<Void> grant(
 			@PathVariable String projectDisplayId,
 			@PathVariable String memberDisplayId,
@@ -53,7 +67,7 @@ public class ProjectPermissionController {
 		return ResponseEntity.ok().build();
 	}
 	
-	@PatchMapping("/revoke")
+	@PatchMapping("{memberDisplayId}/permissions/revoke")
 	public ResponseEntity<Void> revoke(
 			@PathVariable String projectDisplayId,
 			@PathVariable String memberDisplayId,

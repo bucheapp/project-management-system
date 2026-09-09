@@ -33,6 +33,7 @@ type UserResponse = {
 };
 
 type MemberResponse = {
+    displayId: string;
     user: UserResponse;
     projectPermissions: Set<string> | string[];
     state: MemberState;
@@ -339,7 +340,7 @@ const Members = () => {
         memberDisplayId: string
     ) => {
         navigate(
-            `/projects/${projectDisplayId}/members/${memberDisplayId}/permission`
+            `/projects/${projectDisplayId}/members/${memberDisplayId}/permissions`
         );
     };
 
@@ -680,7 +681,6 @@ const Members = () => {
                                                     onClick={() =>
                                                         handlePermissionClick(
                                                             member
-                                                                .user
                                                                 .displayId
                                                         )
                                                     }

@@ -42,6 +42,10 @@ type ErrorResponse = {
     code: string;
 };
 
+type ProjectPermissionResponses = {
+    projectPermissions: string[];
+};
+
 type DocumentViewerProps = {
     documentData: DocumentResponse;
     projectDisplayId: string | undefined;
@@ -123,8 +127,7 @@ const getExtension = (
 
     if (
         lastDotIndex === -1 ||
-        lastDotIndex ===
-        filename.length - 1
+        lastDotIndex === filename.length - 1
     ) {
         return "";
     }
@@ -189,23 +192,16 @@ const isTextContentType = (
     contentType: string
 ) => {
     return (
-        contentType.startsWith(
-            "text/"
-        ) ||
-        contentType.includes(
-            "json"
-        ) ||
-        contentType.includes(
-            "javascript"
-        ) ||
-        contentType.includes(
-            "xml"
-        )
+        contentType.startsWith("text/") ||
+        contentType.includes("json") ||
+        contentType.includes("javascript") ||
+        contentType.includes("xml")
     );
 };
 
 const DocumentViewer = ({
     documentData,
+    projectDisplayId,
     accessToken,
     setAccessToken,
     user,
@@ -235,19 +231,21 @@ const DocumentViewer = ({
     const [_, setContentType] =
         useState("");
 
+    const [canCreateDocumentComment, setCanCreateDocumentComment] =
+        useState(false);
+
     const fileType = getFileType(
         documentData.filename
     );
 
-    const [commentOpen, setCommentOpen] = useState(false);
+    const [commentOpen, setCommentOpen] =
+        useState(false);
 
     useEffect(() => {
         const handleKeyDown = (
             event: KeyboardEvent
         ) => {
-            if (
-                event.key === "Escape"
-            ) {
+            if (event.key === "Escape") {
                 onClose();
             }
         };
@@ -264,6 +262,74 @@ const DocumentViewer = ({
             );
         };
     }, [onClose]);
+
+    useEffect(() => {
+        const loadPermissions = async () => {
+            if (!projectDisplayId) {
+                setCanCreateDocumentComment(false);
+                return;
+            }
+
+            let nowAccessToken =
+                accessToken;
+
+            if (nowAccessToken === null) {
+                nowAccessToken =
+                    await getAccessToken(
+                        accessToken,
+                        setAccessToken
+                    );
+
+                if (
+                    nowAccessToken === null
+                ) {
+                    setCanCreateDocumentComment(false);
+                    return;
+                }
+            }
+
+            try {
+                const response =
+                    await fetchWithAuth({
+                        url:
+                            `http://localhost:8080/api/projects/` +
+                            `${projectDisplayId}/members/me/permissions`,
+                        method: "GET",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        nowAccessToken,
+                        setAccessToken,
+                    });
+
+                if (!response.ok) {
+                    setCanCreateDocumentComment(false);
+                    return;
+                }
+
+                const permissionResponse: ProjectPermissionResponses =
+                    await response.json();
+
+                const projectPermissions =
+                    permissionResponse.projectPermissions ??
+                    [];
+
+                setCanCreateDocumentComment(
+                    projectPermissions.includes(
+                        "CREATE_DOCUMENT_COMMENT"
+                    )
+                );
+            } catch {
+                setCanCreateDocumentComment(false);
+            }
+        };
+
+        loadPermissions();
+    }, [
+        projectDisplayId,
+        accessToken,
+        setAccessToken,
+    ]);
 
     useEffect(() => {
         const loadDocument = async () => {
@@ -343,7 +409,6 @@ const DocumentViewer = ({
                                 errorResponse.code
                             );
                     } catch {
-                        // JSONではない場合
                     }
 
                     setError(
@@ -377,6 +442,7 @@ const DocumentViewer = ({
                     setLoading(false);
                     return;
                 }
+
                 if (
                     fileType === "image"
                 ) {
@@ -736,7 +802,7 @@ const DocumentViewer = ({
                             width={Math.min(
                                 800,
                                 window.innerWidth *
-                                0.7
+                                    0.7
                             )}
                         />
                     </PdfDocument>
@@ -812,26 +878,50 @@ const DocumentViewer = ({
                 handleBackgroundClick
             }
         >
-            <button
-                type="button"
-                className={styles.commentButton}
-                onClick={() => setCommentOpen(true)}
-                aria-label="コメント"
-            >
-                <span className={styles.commentIcon}>
-                    💬
-                </span>
-            </button>
+            {canCreateDocumentComment && (
+                <>
+                    <button
+                        type="button"
+                        className={
+                            styles.commentButton
+                        }
+                        onClick={() =>
+                            setCommentOpen(true)
+                        }
+                        aria-label="コメント"
+                    >
+                        <span
+                            className={
+                                styles.commentIcon
+                            }
+                        >
+                            💬
+                        </span>
+                    </button>
 
-            <Comment
-                open={commentOpen}
-                onClose={() => setCommentOpen(false)}
-                commentLocation={"TASK"}
-                locationDisplayId={documentData.url || ""}
-            />
+                    <Comment
+                        open={
+                            commentOpen
+                        }
+                        onClose={() =>
+                            setCommentOpen(
+                                false
+                            )
+                        }
+                        commentLocation={
+                            "DOCUMENT"
+                        }
+                        locationDisplayId={
+                            documentData.url
+                        }
+                    />
+                </>
+            )}
 
             <div
-                className={styles.viewer}
+                className={
+                    styles.viewer
+                }
             >
                 <div
                     className={
@@ -856,7 +946,9 @@ const DocumentViewer = ({
                         className={
                             styles.closeButton
                         }
-                        onClick={onClose}
+                        onClick={
+                            onClose
+                        }
                         aria-label="閉じる"
                     >
                         ×

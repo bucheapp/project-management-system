@@ -21,6 +21,7 @@ import EventInfo from "./event/EventInfo"
 import Members from "./member/Members"
 import UserLogin from "./user/UserLogin"
 import UserNew from "./user/UserNew"
+import PermissionChange from "./permission/PermissionChange"
 
 function App() {
   return (
@@ -50,6 +51,7 @@ function App() {
         <Route path="/projects/:projectDisplayId/calendar" element={<Calendar />}/>
         <Route path="/projects/:projectDisplayId/events/:eventDisplayId" element={<EventInfo />}/>
         <Route path="/projects/:projectDisplayId/members" element={<Members />}/>
+        <Route path="/projects/:projectDisplayId/members/:memberDisplayId/permissions" element={<PermissionChange />}/>
       </Routes>
     </BrowserRouter>
     </>

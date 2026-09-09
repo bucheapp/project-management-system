@@ -47,7 +47,7 @@ public class ProjectPermissionServiceImpl implements ProjectPermissionService {
 	}
 
 	@Override
-	public Set<String> getAll(long userId,String memberDisplayId, String projectDisplayId) {
+	public Set<String> getMemberAll(long userId,String memberDisplayId, String projectDisplayId) {
 		User user = userRepository
 				.findById(userId)
 				.orElseThrow(
@@ -99,8 +99,16 @@ public class ProjectPermissionServiceImpl implements ProjectPermissionService {
 					"Member not found"
 			);
 		}
+		
+		Member targetMember = memberRepository.findByDisplayIdAndDeletedAtIsNull(memberDisplayId).orElseThrow(
+				() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.MEMBER_NOT_FOUND,
+						"Member not found"
+				)
+				);
 
-		Set<ProjectPermission> projectPermissions = nowMember.getAllProjectPermissions();
+		Set<ProjectPermission> projectPermissions = targetMember.getAllProjectPermissions();
 
 		Set<String> projectPermissionNames = projectPermissions.stream()
 				.map(ProjectPermission::getName)
@@ -163,12 +171,10 @@ public class ProjectPermissionServiceImpl implements ProjectPermissionService {
 		}
 		
 		if(operatorMember.getState() != MemberState.JOINING) {
-			operatorMember.setState(MemberState.JOINING);
-		} else {
 			throw new ApiException(
-					HttpStatus.CONFLICT,
-					ErrorCode.MEMBER_ALREADY_EXISTS,
-					"Member already exists"
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
 			);
 		}
 
@@ -199,12 +205,10 @@ public class ProjectPermissionServiceImpl implements ProjectPermissionService {
 		}
 		
 		if(targetMember.getState() != MemberState.JOINING) {
-			targetMember.setState(MemberState.JOINING);
-		} else {
 			throw new ApiException(
-					HttpStatus.CONFLICT,
-					ErrorCode.MEMBER_ALREADY_EXISTS,
-					"Member already exists"
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
 			);
 		}
 
@@ -441,5 +445,68 @@ public class ProjectPermissionServiceImpl implements ProjectPermissionService {
 		} else {
 			member.getProjectRoles().add(userProjectRole);
 		}
+	}
+
+	@Override
+	public Set<String> getMeAll(long userId, String projectDisplayId) {
+		User user = userRepository
+				.findById(userId)
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.USER_NOT_FOUND,
+								"User not found"
+						)
+				);
+		
+		Project project = projectRepository
+				.findByDisplayIdAndDeletedAtIsNull(projectDisplayId)
+				.orElseThrow(
+						() -> new ApiException(
+								HttpStatus.NOT_FOUND,
+								ErrorCode.PROJECT_NOT_FOUND,
+								"Project not found"
+						)
+				);
+		
+		Member nowMember = memberRepository.findByUserAndProjectAndDeletedAtIsNull(user, project).orElseThrow(
+				() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.MEMBER_NOT_FOUND,
+						"Member not found"
+				)
+				);
+		
+		if(nowMember.getState() == MemberState.BANNED) {
+			throw new ApiException(
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
+			);
+		}
+		
+		if(nowMember.getState() == MemberState.PENDING) {
+			throw new ApiException(
+					HttpStatus.CONFLICT,
+					ErrorCode.MEMBER_PENDING,
+					"Member approval is pending"
+			);
+		}
+		
+		if(nowMember.getState() != MemberState.JOINING) {
+			throw new ApiException(
+					HttpStatus.NOT_FOUND,
+					ErrorCode.MEMBER_NOT_FOUND,
+					"Member not found"
+			);
+		}
+
+		Set<ProjectPermission> projectPermissions = nowMember.getAllProjectPermissions();
+
+		Set<String> projectPermissionNames = projectPermissions.stream()
+				.map(ProjectPermission::getName)
+				.collect(Collectors.toSet());
+
+		return projectPermissionNames;
 	}
 }

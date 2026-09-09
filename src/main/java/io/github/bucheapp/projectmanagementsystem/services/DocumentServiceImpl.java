@@ -274,20 +274,22 @@ public class DocumentServiceImpl implements DocumentService {
 						"Project permission not found"
 						));
 		
-		if(!nowMember.getAllProjectPermissions().contains(deleteDocumentProjectPermission)) {
-			throw new ApiException(
-					HttpStatus.FORBIDDEN,
-					ErrorCode.PROJECT_PERMISSION_DENIED,
-					"You do not have permission to perform this action on this project."
-					);
-		}
-		
 		Document document = documentRepository.findByUrlAndDeletedAtIsNull(deleteDocumentRequest.getUrl())
 				.orElseThrow(() -> new ApiException(
 						HttpStatus.NOT_FOUND,
 						ErrorCode.DOCUMENT_NOT_FOUND,
 						"Document not found"
 						));
+		
+		if(
+				!nowMember.getDisplayId().equals(document.getCreator().getDisplayId()) &&
+				!nowMember.getAllProjectPermissions().contains(deleteDocumentProjectPermission)) {
+			throw new ApiException(
+					HttpStatus.FORBIDDEN,
+					ErrorCode.PROJECT_PERMISSION_DENIED,
+					"You do not have permission to perform this action on this project."
+					);
+		}
 		
 		document.setDeletedAt(Instant.now());
 		

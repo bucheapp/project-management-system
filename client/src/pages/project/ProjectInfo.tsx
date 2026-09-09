@@ -19,26 +19,14 @@ import Comment from "../comment/Comment";
 import { useUser } from "../../contexts/UserContext";
 import ProjectRequest from "./ProjectRequest";
 
-type Permission = {
-    name: string;
-};
-
-type UserResponse = {
-    name: string;
-    displayId: string;
-    displayName: string;
-    iconUrl: string;
-    createdAt: string;
-    updatedAt: string;
-    permissions: {
-        permissions: Permission[];
-    };
-};
-
 type ProjectInfoResponse = {
     totalTaskCount: number;
     completedTaskCount: number;
     totalMemberCount: number;
+};
+
+type ProjectPermissionResponses = {
+    projectPermissions: string[];
 };
 
 type ErrorResponse = {
@@ -66,8 +54,10 @@ const ProjectInfo = () => {
     const [currentProject, setCurrentProject] =
         useState<Project | null>(null);
 
-    const [errorCode, setErrorCode] =
-        useState("");
+    const [projectPermissions, setProjectPermissions] =
+        useState<Set<string>>(new Set());
+
+    const [errorCode, setErrorCode] = useState("");
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -82,58 +72,60 @@ const ProjectInfo = () => {
 
             setLoading(true);
             setError(null);
+            setErrorCode("");
+            setProjectPermissions(new Set());
 
             let loadedProject: Project | null = null;
 
-            if (
-                project &&
-                project.displayId === projectDisplayId
-            ) {
-                loadedProject = project;
-            } else {
-                const nowAccessToken = await getAccessToken(
-                    accessToken,
-                    setAccessToken
-                );
+            const nowAccessToken = await getAccessToken(
+                accessToken,
+                setAccessToken
+            );
 
-                if (nowAccessToken === null) {
-                    setError("ログインしていません。");
-                    setLoading(false);
-                    return;
-                }
+            if (nowAccessToken === null) {
+                setError("ログインしていません。");
+                setLoading(false);
+                return;
+            }
 
-                try {
-                    if (user === null) {
-                        const userResponse = await fetchWithAuth({
-                            url: "http://localhost:8080/api/users/me",
-                            method: "GET",
-                            headers: {
-                                "Content-Type": "application/json",
-                            },
-                            nowAccessToken,
-                            setAccessToken,
-                        });
+            try {
+                if (user === null) {
+                    const userResponse = await fetchWithAuth({
+                        url: "http://localhost:8080/api/users/me",
+                        method: "GET",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        nowAccessToken,
+                        setAccessToken,
+                    });
 
-                        if (!userResponse.ok) {
-                            const errorResponse: ErrorResponse =
-                                await userResponse.json();
-
-                            setError(
-                                getErrorMessage(
-                                    errorResponse.code
-                                )
-                            );
-
-                            setLoading(false);
-                            return;
-                        }
-
-                        const currentUser: UserResponse =
+                    if (!userResponse.ok) {
+                        const errorResponse: ErrorResponse =
                             await userResponse.json();
 
-                        setUser(currentUser);
+                        setError(
+                            getErrorMessage(
+                                errorResponse.code
+                            )
+                        );
+
+                        setLoading(false);
+                        return;
                     }
 
+                    const currentUser =
+                        await userResponse.json();
+
+                    setUser(currentUser);
+                }
+
+                if (
+                    project &&
+                    project.displayId === projectDisplayId
+                ) {
+                    loadedProject = project;
+                } else {
                     const response = await fetchWithAuth({
                         url: `http://localhost:8080/api/projects/${projectDisplayId}`,
                         method: "GET",
@@ -150,8 +142,9 @@ const ProjectInfo = () => {
 
                         if (
                             errorResponse.code ===
-                            "MEMBER_NOT_FOUND"
-                            || "MEMBER_PENDING"
+                                "MEMBER_NOT_FOUND" ||
+                            errorResponse.code ===
+                                "MEMBER_PENDING"
                         ) {
                             setErrorCode(errorResponse.code);
                             setLoading(false);
@@ -171,31 +164,45 @@ const ProjectInfo = () => {
                     loadedProject = await response.json();
 
                     setProject(loadedProject);
-                } catch {
+                }
+
+                setCurrentProject(loadedProject);
+
+                const permissionResponse =
+                    await fetchWithAuth({
+                        url: `http://localhost:8080/api/projects/${projectDisplayId}/members/me/permissions`,
+                        method: "GET",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        nowAccessToken,
+                        setAccessToken,
+                    });
+
+                if (!permissionResponse.ok) {
+                    const errorResponse: ErrorResponse =
+                        await permissionResponse.json();
+
                     setError(
-                        "プロジェクト情報の取得に失敗しました。"
+                        getErrorMessage(
+                            errorResponse.code
+                        )
                     );
 
                     setLoading(false);
                     return;
                 }
-            }
 
-            setCurrentProject(loadedProject);
+                const permissionData: ProjectPermissionResponses =
+                    await permissionResponse.json();
 
-            const nowAccessToken = await getAccessToken(
-                accessToken,
-                setAccessToken
-            );
+                setProjectPermissions(
+                    new Set(
+                        permissionData.projectPermissions
+                    )
+                );
 
-            if (nowAccessToken === null) {
-                setError("ログインしていません。");
-                setLoading(false);
-                return;
-            }
-
-            try {
-                const response = await fetchWithAuth({
+                const infoResponse = await fetchWithAuth({
                     url: `http://localhost:8080/api/projects/${projectDisplayId}/info`,
                     method: "GET",
                     headers: {
@@ -205,9 +212,9 @@ const ProjectInfo = () => {
                     setAccessToken,
                 });
 
-                if (!response.ok) {
+                if (!infoResponse.ok) {
                     const errorResponse: ErrorResponse =
-                        await response.json();
+                        await infoResponse.json();
 
                     setError(
                         getErrorMessage(
@@ -220,7 +227,7 @@ const ProjectInfo = () => {
                 }
 
                 const projectInfoResponse: ProjectInfoResponse =
-                    await response.json();
+                    await infoResponse.json();
 
                 setProjectInfo(projectInfoResponse);
             } catch {
@@ -237,9 +244,19 @@ const ProjectInfo = () => {
         projectDisplayId,
         project,
         accessToken,
+        user,
         setAccessToken,
         setProject,
+        setUser,
     ]);
+
+    const canEditProject =
+        projectPermissions.has("EDIT");
+
+    const canViewProjectComment =
+        projectPermissions.has(
+            "VIEW_PROJECT_COMMENT"
+        );
 
     const handleEdit = () => {
         if (!projectDisplayId) {
@@ -249,9 +266,11 @@ const ProjectInfo = () => {
         navigate(`/projects/${projectDisplayId}/edit`);
     };
 
-    if (errorCode == "MEMBER_NOT_FOUND") {
+    if (errorCode === "MEMBER_NOT_FOUND") {
         return <ProjectRequest />;
-    } else if(errorCode == "MEMBER_PENDING") {
+    }
+
+    if (errorCode === "MEMBER_PENDING") {
         return <ProjectRequest pending={true} />;
     }
 
@@ -320,23 +339,37 @@ const ProjectInfo = () => {
                 projectDisplayId={projectDisplayId}
             />
 
-            <button
-                type="button"
-                className={styles.commentButton}
-                onClick={() => setCommentOpen(true)}
-                aria-label="コメント"
-            >
-                <span className={styles.commentIcon}>
-                    💬
-                </span>
-            </button>
+            {canViewProjectComment && (
+                <>
+                    <button
+                        type="button"
+                        className={styles.commentButton}
+                        onClick={() =>
+                            setCommentOpen(true)
+                        }
+                        aria-label="コメント"
+                    >
+                        <span
+                            className={
+                                styles.commentIcon
+                            }
+                        >
+                            💬
+                        </span>
+                    </button>
 
-            <Comment
-                open={commentOpen}
-                onClose={() => setCommentOpen(false)}
-                commentLocation={"PROJECT"}
-                locationDisplayId={projectDisplayId || ""}
-            />
+                    <Comment
+                        open={commentOpen}
+                        onClose={() =>
+                            setCommentOpen(false)
+                        }
+                        commentLocation="PROJECT"
+                        locationDisplayId={
+                            projectDisplayId || ""
+                        }
+                    />
+                </>
+            )}
 
             <main className={styles.content}>
                 <h1 className={styles.title}>
@@ -478,15 +511,19 @@ const ProjectInfo = () => {
                         </div>
                     </div>
 
-                    <div className={styles.editSection}>
-                        <button
-                            type="button"
-                            className={styles.editButton}
-                            onClick={handleEdit}
-                        >
-                            プロジェクトを編集
-                        </button>
-                    </div>
+                    {canEditProject && (
+                        <div className={styles.editSection}>
+                            <button
+                                type="button"
+                                className={
+                                    styles.editButton
+                                }
+                                onClick={handleEdit}
+                            >
+                                プロジェクトを編集
+                            </button>
+                        </div>
+                    )}
                 </div>
             </main>
         </div>

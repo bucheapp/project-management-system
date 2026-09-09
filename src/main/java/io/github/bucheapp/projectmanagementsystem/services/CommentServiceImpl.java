@@ -98,11 +98,23 @@ public class CommentServiceImpl implements CommentService {
 						"Comment not found"
 				));
 
-		checkPermission(
-				member,
-				comment.getLocation(),
-				PermissionAction.VIEW
-		);
+		String permissionName = getPermissionName(comment.getLocation(), PermissionAction.VIEW);
+
+		ProjectPermission permission = projectPermissionRepository
+				.findByName(permissionName)
+				.orElseThrow(() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.PROJECT_PERMISSION_NOT_FOUND,
+						"Project permission not found"
+				));
+
+		if (!member.getAllProjectPermissions().contains(permission)) {
+			throw new ApiException(
+					HttpStatus.FORBIDDEN,
+					ErrorCode.PROJECT_PERMISSION_DENIED,
+					"You do not have permission to perform this action on this project."
+			);
+		}
 
 		return comment;
 	}
@@ -141,11 +153,23 @@ public class CommentServiceImpl implements CommentService {
 			);
 		}
 
-		checkPermission(
-				member,
-				searchCommentRequest.getLocation(),
-				PermissionAction.VIEW
-		);
+		String permissionName = getPermissionName(searchCommentRequest.getLocation(), PermissionAction.VIEW);
+
+		ProjectPermission permission = projectPermissionRepository
+				.findByName(permissionName)
+				.orElseThrow(() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.PROJECT_PERMISSION_NOT_FOUND,
+						"Project permission not found"
+				));
+
+		if (!member.getAllProjectPermissions().contains(permission)) {
+			throw new ApiException(
+					HttpStatus.FORBIDDEN,
+					ErrorCode.PROJECT_PERMISSION_DENIED,
+					"You do not have permission to perform this action on this project."
+			);
+		}
 
 		Pageable pageable = PageRequest.of(
 				searchCommentRequest.getPage(),
@@ -200,11 +224,23 @@ public class CommentServiceImpl implements CommentService {
 			);
 		}
 
-		checkPermission(
-				member,
-				commentRequest.getLocation(),
-				PermissionAction.CREATE
-		);
+		String permissionName = getPermissionName(commentRequest.getLocation(), PermissionAction.CREATE);
+
+		ProjectPermission permission = projectPermissionRepository
+				.findByName(permissionName)
+				.orElseThrow(() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.PROJECT_PERMISSION_NOT_FOUND,
+						"Project permission not found"
+				));
+
+		if (!member.getAllProjectPermissions().contains(permission)) {
+			throw new ApiException(
+					HttpStatus.FORBIDDEN,
+					ErrorCode.PROJECT_PERMISSION_DENIED,
+					"You do not have permission to perform this action on this project."
+			);
+		}
 
 		Comment comment = new Comment();
 
@@ -263,6 +299,13 @@ public class CommentServiceImpl implements CommentService {
 		}
 
 		Comment comment = getComment(commentDisplayId);
+		
+		if(!comment.getCreator().getDisplayId().equals(member.getDisplayId())) {
+			throw new ApiException(
+					HttpStatus.FORBIDDEN,
+					ErrorCode.PROJECT_PERMISSION_DENIED,
+					"You can only edit your own comments");
+		}
 
 		comment.setContent(updateCommentRequest.getContent());
 
@@ -307,12 +350,27 @@ public class CommentServiceImpl implements CommentService {
 		}
 
 		Comment comment = getComment(commentDisplayId);
+		
+		String permissionName = getPermissionName(comment.getLocation(), PermissionAction.DELETE);
 
-		checkPermission(
-				member,
-				comment.getLocation(),
-				PermissionAction.DELETE
-		);
+		ProjectPermission permission = projectPermissionRepository
+				.findByName(permissionName)
+				.orElseThrow(() -> new ApiException(
+						HttpStatus.NOT_FOUND,
+						ErrorCode.PROJECT_PERMISSION_NOT_FOUND,
+						"Project permission not found"
+				));
+
+		if (
+				!member.getDisplayId().equals(member.getDisplayId())
+				&&
+				!member.getAllProjectPermissions().contains(permission)) {
+			throw new ApiException(
+					HttpStatus.FORBIDDEN,
+					ErrorCode.PROJECT_PERMISSION_DENIED,
+					"You do not have permission to perform this action on this project."
+			);
+		}
 
 		comment.setDeletedAt(Instant.now());
 
@@ -363,31 +421,6 @@ public class CommentServiceImpl implements CommentService {
 					HttpStatus.CONFLICT,
 					ErrorCode.PROJECT_ARCHIVED,
 					"Project is archived"
-			);
-		}
-	}
-
-	private void checkPermission(
-			Member member,
-			CommentLocation location,
-			PermissionAction action
-			) {
-
-		String permissionName = getPermissionName(location, action);
-
-		ProjectPermission permission = projectPermissionRepository
-				.findByName(permissionName)
-				.orElseThrow(() -> new ApiException(
-						HttpStatus.NOT_FOUND,
-						ErrorCode.PROJECT_PERMISSION_NOT_FOUND,
-						"Project permission not found"
-				));
-
-		if (!member.getAllProjectPermissions().contains(permission)) {
-			throw new ApiException(
-					HttpStatus.FORBIDDEN,
-					ErrorCode.PROJECT_PERMISSION_DENIED,
-					"You do not have permission to perform this action on this project."
 			);
 		}
 	}

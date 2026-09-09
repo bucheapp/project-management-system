@@ -90,6 +90,10 @@ type EventResponses = {
 	events: EventResponse[];
 };
 
+type ProjectPermissionResponses = {
+	projectPermissions: string[];
+};
+
 type TimeResponse = {
 	time: string;
 };
@@ -114,13 +118,6 @@ const eventTypeLabels: Record<EventType, string> = {
 	CAMPAIGN: "キャンペーン",
 	OTHER: "その他",
 };
-/*
-const eventPriorityLabels: Record<EventPriority, string> = {
-	LOW: "低",
-	MEDIUM: "中",
-	HIGH: "高",
-	URGENT: "緊急",
-};*/
 
 const Calendar = () => {
 	const navigate = useNavigate();
@@ -143,6 +140,9 @@ const Calendar = () => {
 
 	const [currentTime, setCurrentTime] =
 		useState<string | null>(null);
+
+	const [projectPermissions, setProjectPermissions] =
+		useState<string[]>([]);
 
 	useEffect(() => {
 		const loadCurrentTime = async () => {
@@ -203,6 +203,39 @@ const Calendar = () => {
 
 					setUser(userData);
 				}
+
+				const permissionResponse =
+					await fetchWithAuth({
+						url:
+							`http://localhost:8080/api/projects/` +
+							`${projectDisplayId}/members/me/permissions`,
+						method: "GET",
+						headers: {
+							"Content-Type": "application/json",
+						},
+						nowAccessToken,
+						setAccessToken,
+					});
+
+				if (!permissionResponse.ok) {
+					const errorResponse: ErrorResponse =
+						await permissionResponse.json();
+
+					setError(
+						getErrorMessage(
+							errorResponse.code
+						)
+					);
+					setLoading(false);
+					return;
+				}
+
+				const permissionData: ProjectPermissionResponses =
+					await permissionResponse.json();
+
+				setProjectPermissions(
+					permissionData.projectPermissions ?? []
+				);
 
 				const response = await fetchWithAuth({
 					url: "http://localhost:8080/api/time/current",
@@ -494,6 +527,10 @@ const Calendar = () => {
 			return;
 		}
 
+		if (!projectPermissions.includes("CREATE_EVENT")) {
+			return;
+		}
+
 		navigate(
 			`/projects/${projectDisplayId}/events/new`
 		);
@@ -656,6 +693,9 @@ const Calendar = () => {
 		];
 	};
 
+	const canCreateEvent =
+		projectPermissions.includes("CREATE_EVENT");
+
 	if (loading || currentDate === null) {
 		return (
 			<div className={styles.page}>
@@ -712,17 +752,19 @@ const Calendar = () => {
 
 			<main className={styles.content}>
 				<div className={styles.header}>
-					<button
-						type="button"
-						className={
-							styles.createButton
-						}
-						onClick={
-							handleCreateButtonClick
-						}
-					>
-						イベントを作成
-					</button>
+					{canCreateEvent && (
+						<button
+							type="button"
+							className={
+								styles.createButton
+							}
+							onClick={
+								handleCreateButtonClick
+							}
+						>
+							イベントを作成
+						</button>
+					)}
 
 					<div
 						className={

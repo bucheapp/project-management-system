@@ -387,11 +387,6 @@ public class DataInitializer implements CommandLineRunner {
 				createProjectRoleIfNotExists("USER");
 
 
-		userProjectRole.getProjectPermissions().add(createProjectCommentProjectPermission);
-		userProjectRole.getProjectPermissions().add(editProjectCommentProjectPermission);
-		userProjectRole.getProjectPermissions().add(deleteProjectCommentProjectPermission);
-
-
 		projectRoleRepository.save(superAdminProjectRole);
 		projectRoleRepository.save(adminProjectRole);
 		projectRoleRepository.save(userProjectRole);

@@ -6,7 +6,8 @@ import io.github.bucheapp.projectmanagementsystem.dto.request.GrantProjectPermis
 import io.github.bucheapp.projectmanagementsystem.dto.request.RevokeProjectPermissionRequest;
 
 public interface ProjectPermissionService {
-	public Set<String> getAll(long userId,String memberDisplayId,String projectDisplayId);
+	public Set<String> getMeAll(long userId,String projectDisplayId);
+	public Set<String> getMemberAll(long userId,String memberDisplayId,String projectDisplayId);
 	public void grant(long userId,String memberDisplayId, String projectDisplayId,GrantProjectPermissionRequest grantProjectPermissionRequest);
 	public void revoke(long userId,String memberDisplayId, String projectDisplayId,RevokeProjectPermissionRequest revokeProjectPermissionRequest);
 }

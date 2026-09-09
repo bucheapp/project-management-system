@@ -1,0 +1,195 @@
+.container {
+  width: 100%;
+  min-height: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 40px 20px;
+  box-sizing: border-box;
+}
+
+.formCard {
+  width: 100%;
+  max-width: 700px;
+  background-color: #ffffff;
+  border-radius: 12px;
+  padding: 32px;
+  box-sizing: border-box;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.title {
+  margin: 0 0 10px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #222222;
+}
+
+.description {
+  margin: 0 0 24px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #777777;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+}
+
+.permissionGroup {
+  padding: 20px 0;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.groupTitle {
+  margin: 0 0 14px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #333333;
+}
+
+.permissionList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.permissionItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  box-sizing: border-box;
+  color: #333333;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.permissionItem:hover {
+  background-color: #f7f7f7;
+}
+
+.permissionItem input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.permissionText {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.permissionItem.disabled {
+  color: #aaaaaa;
+  cursor: not-allowed;
+}
+
+.permissionItem.disabled:hover {
+  background-color: transparent;
+}
+
+.permissionItem.disabled input {
+  cursor: not-allowed;
+}
+
+.unavailable {
+  margin-left: auto;
+  font-size: 12px;
+  color: #aaaaaa;
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.cancelButton,
+.saveButton {
+  padding: 11px 24px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.cancelButton {
+  border: 1px solid #cccccc;
+  background-color: #ffffff;
+  color: #333333;
+}
+
+.saveButton {
+  border: none;
+  background-color: #333333;
+  color: #ffffff;
+}
+
+.cancelButton:hover,
+.saveButton:hover {
+  opacity: 0.8;
+}
+
+.cancelButton:disabled,
+.saveButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.error {
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  border-radius: 7px;
+  background-color: #fff1f1;
+  color: #d32f2f;
+  font-size: 14px;
+}
+
+.loading {
+  padding: 40px 0;
+  text-align: center;
+  font-size: 14px;
+  color: #777777;
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 20px 12px;
+  }
+
+  .formCard {
+    padding: 24px 18px;
+  }
+
+  .title {
+    font-size: 20px;
+  }
+
+  .permissionGroup {
+    padding: 18px 0;
+  }
+
+  .permissionItem {
+    padding: 8px 4px;
+  }
+
+  .unavailable {
+    font-size: 11px;
+  }
+
+  .buttons {
+    flex-direction: column-reverse;
+  }
+
+  .cancelButton,
+  .saveButton {
+    width: 100%;
+  }
+}

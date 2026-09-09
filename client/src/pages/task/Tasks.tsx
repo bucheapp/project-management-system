@@ -38,19 +38,22 @@ type UserResponse = {
 	iconUrl: string;
 	createdAt: string;
 	updatedAt: string;
-    permissions: {
-        permissions: Permission[];
-    };
+	permissions: {
+		permissions: Permission[];
+	};
 };
 
 type MemberResponse = {
 	user: UserResponse;
 	projectPermissions?: Set<string> | string[];
-
 };
 
 type MemberResponses = {
 	members: MemberResponse[];
+};
+
+type ProjectPermissionResponses = {
+	projectPermissions: string[];
 };
 
 export type TaskResponse = {
@@ -86,23 +89,23 @@ const progressTabs: {
 	value: TaskProgress;
 	label: string;
 }[] = [
-		{
-			value: "TODO",
-			label: "TODO",
-		},
-		{
-			value: "IN_PROGRESS",
-			label: "進行中",
-		},
-		{
-			value: "REVIEW",
-			label: "レビュー",
-		},
-		{
-			value: "DONE",
-			label: "完了",
-		},
-	];
+	{
+		value: "TODO",
+		label: "TODO",
+	},
+	{
+		value: "IN_PROGRESS",
+		label: "進行中",
+	},
+	{
+		value: "REVIEW",
+		label: "レビュー",
+	},
+	{
+		value: "DONE",
+		label: "完了",
+	},
+];
 
 const priorityOrder: Record<TaskPriority, number> = {
 	URGENT: 0,
@@ -128,6 +131,9 @@ const Tasks = () => {
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 	const [hasNext, setHasNext] = useState(true);
+
+	const [hasCreateTaskPermission, setHasCreateTaskPermission] =
+		useState(false);
 
 	const pageParam = searchParams.get("page");
 	const sizeParam = searchParams.get("size");
@@ -247,6 +253,38 @@ const Tasks = () => {
 
 					setUser(currentUser);
 				}
+
+				const permissionResponse = await fetchWithAuth({
+					url:
+						`http://localhost:8080/api/projects/${projectDisplayId}/members/me/permissions`,
+					method: "GET",
+					headers: {
+						"Content-Type": "application/json",
+					},
+					nowAccessToken,
+					setAccessToken,
+				});
+
+				if (!permissionResponse.ok) {
+					const errorResponse: ErrorResponse =
+						await permissionResponse.json();
+
+					setError(
+						getErrorMessage(errorResponse.code)
+					);
+					setLoading(false);
+					return;
+				}
+
+				const permissionResponses: ProjectPermissionResponses =
+					await permissionResponse.json();
+
+				const canCreateTask =
+					permissionResponses.projectPermissions?.includes(
+						"CREATE_TASK"
+					) ?? false;
+
+				setHasCreateTaskPermission(canCreateTask);
 
 				const response = await fetchWithAuth({
 					url:
@@ -452,16 +490,20 @@ const Tasks = () => {
 						タスク
 					</h1>
 
-					<div className={styles.createArea}>
-						<button
-							className={styles.createButton}
-							onClick={
-								handleCreateButtonClick
-							}
-						>
-							タスクを作成
-						</button>
-					</div>
+					{hasCreateTaskPermission && (
+						<div className={styles.createArea}>
+							<button
+								className={
+									styles.createButton
+								}
+								onClick={
+									handleCreateButtonClick
+								}
+							>
+								タスクを作成
+							</button>
+						</div>
+					)}
 				</div>
 
 				<div className={styles.tabs}>
@@ -469,10 +511,11 @@ const Tasks = () => {
 						<button
 							key={tab.value}
 							type="button"
-							className={`${styles.tab} ${currentProgress === tab.value
+							className={`${styles.tab} ${
+								currentProgress === tab.value
 									? styles.activeTab
 									: ""
-								}`}
+							}`}
 							onClick={() =>
 								handleProgressChange(
 									tab.value
@@ -513,11 +556,12 @@ const Tasks = () => {
 										}
 									>
 										<span
-											className={`${styles.type} ${task.type ===
-													"FEATURE"
+											className={`${styles.type} ${
+												task.type ===
+												"FEATURE"
 													? styles.feature
 													: styles.issue
-												}`}
+											}`}
 										>
 											{getTypeLabel(
 												task.type
@@ -525,10 +569,11 @@ const Tasks = () => {
 										</span>
 
 										<span
-											className={`${styles.priority} ${styles[
-												`priority${task.priority}`
+											className={`${styles.priority} ${
+												styles[
+													`priority${task.priority}`
 												]
-												}`}
+											}`}
 										>
 											{getPriorityLabel(
 												task.priority

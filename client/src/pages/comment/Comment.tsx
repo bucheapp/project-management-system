@@ -17,7 +17,7 @@ import { toResourceUrl } from "../../utils/resourceUrl";
 import styles from "./Comment.module.css";
 
 type Permission = {
-    name: string;
+	name: string;
 };
 
 type CommentUser = {
@@ -27,9 +27,9 @@ type CommentUser = {
 	iconUrl: string;
 	createdAt: string;
 	updatedAt: string;
-    permissions: {
-        permissions: Permission[];
-    };
+	permissions: {
+		permissions: Permission[];
+	};
 };
 
 type CommentMember = {
@@ -53,6 +53,10 @@ type CommentResponse = {
 
 type CommentResponses = {
 	comments: CommentResponse[];
+};
+
+type ProjectPermissionResponses = {
+	projectPermissions: string[];
 };
 
 type ErrorResponse = {
@@ -116,6 +120,9 @@ const Comment = ({
 
 	const [loadingFilePaths, setLoadingFilePaths] =
 		useState<Set<string>>(new Set());
+
+	const [projectPermissions, setProjectPermissions] =
+		useState<string[]>([]);
 
 	const scrollRef = useRef<HTMLDivElement | null>(
 		null
@@ -381,6 +388,94 @@ const Comment = ({
 			locationDisplayId,
 		]
 	);
+
+	const getMyProjectPermissions =
+		useCallback(async () => {
+			if (!projectDisplayId) {
+				return false;
+			}
+
+			const nowAccessToken =
+				await getAccessToken(
+					accessToken,
+					setAccessToken
+				);
+
+			if (nowAccessToken === null) {
+				setError(
+					"ログインしていません。"
+				);
+				return false;
+			}
+
+			try {
+				const response =
+					await fetchWithAuth({
+						url:
+							`http://localhost:8080/api/projects/` +
+							`${projectDisplayId}/members/me/permissions`,
+						method: "GET",
+						headers: {
+							"Content-Type":
+								"application/json",
+						},
+						nowAccessToken,
+						setAccessToken,
+					});
+
+				if (!response.ok) {
+					const errorResponse: ErrorResponse =
+						await response.json();
+
+					setError(
+						getErrorMessage(
+							errorResponse.code
+						)
+					);
+
+					return false;
+				}
+
+				const responseData: ProjectPermissionResponses =
+					await response.json();
+
+				const permissions =
+					responseData.projectPermissions ??
+					[];
+
+				setProjectPermissions(
+					permissions
+				);
+
+				return true;
+			} catch {
+				setError(
+					"プロジェクト権限の取得に失敗しました。"
+				);
+
+				return false;
+			}
+		}, [
+			projectDisplayId,
+			accessToken,
+			setAccessToken,
+		]);
+
+	const createCommentPermission =
+		`CREATE_${commentLocation}_COMMENT`;
+
+	const deleteCommentPermission =
+		`DELETE_${commentLocation}_COMMENT`;
+
+	const canCreateComment =
+		projectPermissions.includes(
+			createCommentPermission
+		);
+
+	const canDeleteComment =
+		projectPermissions.includes(
+			deleteCommentPermission
+		);
 
 	const isImageFile = (
 		filePath: string
@@ -663,6 +758,7 @@ const Comment = ({
 
 		hasMoreRef.current = true;
 
+		setProjectPermissions([]);
 		setComments([]);
 		setPage(0);
 		setHasMore(true);
@@ -670,18 +766,14 @@ const Comment = ({
 		setLoading(true);
 		setLoadingMore(false);
 
-		const loadInitialComments =
+		const loadInitialData =
 			async () => {
-				const result =
-					await getComments(
-						0,
-						false
-					);
+				await Promise.all([
+					getMyProjectPermissions(),
+					getComments(0, false),
+				]);
 
-				if (
-					!result ||
-					cancelled
-				) {
+				if (cancelled) {
 					return;
 				}
 
@@ -706,7 +798,7 @@ const Comment = ({
 				);
 			};
 
-		void loadInitialComments();
+		void loadInitialData();
 
 		return () => {
 			cancelled = true;
@@ -717,6 +809,7 @@ const Comment = ({
 		open,
 		projectDisplayId,
 		getComments,
+		getMyProjectPermissions,
 	]);
 
 	useEffect(() => {
@@ -924,6 +1017,13 @@ const Comment = ({
 				return;
 			}
 
+			if (!canCreateComment) {
+				setError(
+					"コメントを投稿する権限がありません。"
+				);
+				return;
+			}
+
 			if (
 				!content.trim() &&
 				files.length === 0
@@ -1043,6 +1143,24 @@ const Comment = ({
 			return;
 		}
 
+		const comment =
+			commentsRef.current.find(
+				(item) =>
+					item.displayId ===
+					commentDisplayId
+			);
+
+		if (!comment) {
+			return;
+		}
+
+		if (!isMyComment(comment)) {
+			setError(
+				"自分のコメントのみ編集できます。"
+			);
+			return;
+		}
+
 		const nowAccessToken =
 			await getAccessToken(
 				accessToken,
@@ -1135,6 +1253,30 @@ const Comment = ({
 			return;
 		}
 
+		const comment =
+			commentsRef.current.find(
+				(item) =>
+					item.displayId ===
+					commentDisplayId
+			);
+
+		if (!comment) {
+			return;
+		}
+
+		const mine =
+			isMyComment(comment);
+
+		if (
+			!mine &&
+			!canDeleteComment
+		) {
+			setError(
+				"コメントを削除する権限がありません。"
+			);
+			return;
+		}
+
 		setDeletingCommentId(
 			commentDisplayId
 		);
@@ -1203,8 +1345,8 @@ const Comment = ({
 
 						const previousComment =
 							previous[
-								deletedIndex -
-								1
+							deletedIndex -
+							1
 							];
 
 						currentCommentIdRef.current =
@@ -1324,7 +1466,7 @@ const Comment = ({
 
 					{!loading &&
 						comments.length ===
-							0 && (
+						0 && (
 							<div
 								className={
 									styles.message
@@ -1362,34 +1504,20 @@ const Comment = ({
 											styles.commentHeader
 										}
 									>
-										{creatorUser?.iconUrl ? (
-											<img
-												className={
-													styles.icon
-												}
-												src={toResourceUrl(
-													"public/icons/",
-													creatorUser.iconUrl
-												)}
-												alt={
-													creatorUser.name
-														? `${creatorUser.name}のアイコン`
-														: "ユーザーアイコン"
-												}
-											/>
-										) : (
-											<div
-												className={
-													styles.iconPlaceholder
-												}
-												aria-hidden="true"
-											>
-												{creatorUser?.name?.charAt(
-													0
-												) ??
-													"?"}
-											</div>
-										)}
+										<img
+											className={
+												styles.icon
+											}
+											src={toResourceUrl(
+												"public/icons/",
+												creatorUser?.iconUrl || ""
+											)}
+											alt={
+												creatorUser?.name
+													? `${creatorUser.name}のアイコン`
+													: "ユーザーアイコン"
+											}
+										/>
 
 										<div
 											className={
@@ -1430,7 +1558,7 @@ const Comment = ({
 									</div>
 
 									{editingCommentId ===
-									comment.displayId ? (
+										comment.displayId ? (
 										<div
 											className={
 												styles.editArea
@@ -1506,63 +1634,91 @@ const Comment = ({
 									{comment.filePaths
 										?.length >
 										0 && (
-										<div
-											className={
-												styles.files
-											}
-										>
-											{comment.filePaths.map(
-												(
-													filePath
-												) => {
-													const fileName =
-														getFileName(
-															filePath
-														);
+											<div
+												className={
+													styles.files
+												}
+											>
+												{comment.filePaths.map(
+													(
+														filePath
+													) => {
+														const fileName =
+															getFileName(
+																filePath
+															);
 
-													const imageUrl =
-														imageUrls.get(
-															filePath
-														);
+														const imageUrl =
+															imageUrls.get(
+																filePath
+															);
 
-													const isImage =
-														isImageFile(
-															filePath
-														);
+														const isImage =
+															isImageFile(
+																filePath
+															);
 
-													const isLoading =
-														loadingFilePaths.has(
-															filePath
-														);
+														const isLoading =
+															loadingFilePaths.has(
+																filePath
+															);
 
-													if (
-														isImage
-													) {
-														return (
-															<div
-																key={
-																	filePath
-																}
-																className={
-																	styles.imageFile
-																}
-															>
-																{isLoading &&
-																	!imageUrl && (
-																		<div
+														if (
+															isImage
+														) {
+															return (
+																<div
+																	key={
+																		filePath
+																	}
+																	className={
+																		styles.imageFile
+																	}
+																>
+																	{isLoading &&
+																		!imageUrl && (
+																			<div
+																				className={
+																					styles.imageLoading
+																				}
+																			>
+																				画像を読み込み中...
+																			</div>
+																		)}
+
+																	{imageUrl && (
+																		<button
+																			type="button"
 																			className={
-																				styles.imageLoading
+																				styles.imageButton
+																			}
+																			onClick={() =>
+																				handleFileDownload(
+																					filePath
+																				)
+																			}
+																			disabled={
+																				isLoading
 																			}
 																		>
-																			画像を読み込み中...
-																		</div>
+																			<img
+																				src={
+																					imageUrl
+																				}
+																				alt={
+																					fileName
+																				}
+																				className={
+																					styles.commentImage
+																				}
+																			/>
+																		</button>
 																	)}
 
-																{imageUrl && (
 																	<button
 																		type="button"
 																		className={
-																			styles.imageButton
+																			styles.fileName
 																		}
 																		onClick={() =>
 																			handleFileDownload(
@@ -1573,110 +1729,88 @@ const Comment = ({
 																			isLoading
 																		}
 																	>
-																		<img
-																			src={
-																				imageUrl
-																			}
-																			alt={
-																				fileName
-																			}
-																			className={
-																				styles.commentImage
-																			}
-																		/>
+																		{isLoading
+																			? "ダウンロード中..."
+																			: fileName}
 																	</button>
-																)}
+																</div>
+															);
+														}
 
-																<button
-																	type="button"
-																	className={
-																		styles.fileName
-																	}
-																	onClick={() =>
-																		handleFileDownload(
-																			filePath
-																		)
-																	}
-																	disabled={
-																		isLoading
-																	}
-																>
-																	{isLoading
-																		? "ダウンロード中..."
-																		: fileName}
-																</button>
-															</div>
+														return (
+															<button
+																key={
+																	filePath
+																}
+																type="button"
+																className={
+																	styles.file
+																}
+																onClick={() =>
+																	handleFileDownload(
+																		filePath
+																	)
+																}
+																disabled={
+																	isLoading
+																}
+															>
+																{isLoading
+																	? "ダウンロード中..."
+																	: fileName}
+															</button>
 														);
 													}
+												)}
+											</div>
+										)}
 
-													return (
-														<button
-															key={
-																filePath
-															}
-															type="button"
-															className={
-																styles.file
-															}
-															onClick={() =>
-																handleFileDownload(
-																	filePath
-																)
-															}
-															disabled={
-																isLoading
-															}
-														>
-															{isLoading
-																? "ダウンロード中..."
-																: fileName}
-														</button>
-													);
-												}
-											)}
-										</div>
-									)}
-
-									{mine &&
+									{(mine ||
+										canDeleteComment) &&
 										editingCommentId !==
-											comment.displayId && (
+										comment.displayId && (
 											<div
 												className={
 													styles.actions
 												}
 											>
-												<button
-													type="button"
-													onClick={() => {
-														setEditingCommentId(
-															comment.displayId
-														);
+												{mine && (
+													<button
+														type="button"
+														onClick={() => {
+															setEditingCommentId(
+																comment.displayId
+															);
 
-														setEditingContent(
-															comment.content
-														);
-													}}
-												>
-													編集
-												</button>
+															setEditingContent(
+																comment.content
+															);
+														}}
+													>
+														編集
+													</button>
+												)}
 
-												<button
-													type="button"
-													onClick={() =>
-														handleDelete(
+												{(mine ||
+													canDeleteComment) && (
+													<button
+														type="button"
+														onClick={() =>
+															handleDelete(
+																comment.displayId
+															)
+														}
+														disabled={
+															deletingCommentId ===
 															comment.displayId
-														)
-													}
-													disabled={
-														deletingCommentId ===
+														}
+													>
+														{deletingCommentId ===
 														comment.displayId
-													}
-												>
-													{deletingCommentId ===
-													comment.displayId
-														? "削除中..."
-														: "削除"}
-												</button>
+															? "削除中..."
+															: "削除"}
+													</button>
+												)}
 											</div>
 										)}
 								</div>
@@ -1685,92 +1819,94 @@ const Comment = ({
 					)}
 				</div>
 
-				<div className={styles.form}>
-					<textarea
-						className={
-							styles.textarea
-						}
-						value={content}
-						onChange={(event) =>
-							setContent(
-								event.target.value
-							)
-						}
-						placeholder="コメントを入力..."
-					/>
-
-					{files.length > 0 && (
-						<div
+				{canCreateComment && (
+					<div className={styles.form}>
+						<textarea
 							className={
-								styles.selectedFiles
+								styles.textarea
 							}
-						>
-							{files.map(
-								(file) => (
-									<span
-										key={`${file.name}-${file.size}`}
-										className={
-											styles.selectedFile
-										}
-									>
-										{
-											file.name
-										}
-									</span>
+							value={content}
+							onChange={(event) =>
+								setContent(
+									event.target.value
 								)
-							)}
-						</div>
-					)}
-
-					<div
-						className={
-							styles.formBottom
-						}
-					>
-						<input
-							ref={
-								fileInputRef
 							}
-							type="file"
-							multiple
-							className={
-								styles.fileInput
-							}
-							onChange={
-								handleFileChange
-							}
+							placeholder="コメントを入力..."
 						/>
 
-						<button
-							type="button"
-							className={
-								styles.fileButton
-							}
-							onClick={() =>
-								fileInputRef.current?.click()
-							}
-						>
-							ファイル
-						</button>
+						{files.length > 0 && (
+							<div
+								className={
+									styles.selectedFiles
+								}
+							>
+								{files.map(
+									(file) => (
+										<span
+											key={`${file.name}-${file.size}`}
+											className={
+												styles.selectedFile
+											}
+										>
+											{
+												file.name
+											}
+										</span>
+									)
+								)}
+							</div>
+						)}
 
-						<button
-							type="button"
+						<div
 							className={
-								styles.postButton
-							}
-							onClick={
-								handleCreate
-							}
-							disabled={
-								!content.trim() &&
-								files.length ===
-									0
+								styles.formBottom
 							}
 						>
-							投稿
-						</button>
+							<input
+								ref={
+									fileInputRef
+								}
+								type="file"
+								multiple
+								className={
+									styles.fileInput
+								}
+								onChange={
+									handleFileChange
+								}
+							/>
+
+							<button
+								type="button"
+								className={
+									styles.fileButton
+								}
+								onClick={() =>
+									fileInputRef.current?.click()
+								}
+							>
+								ファイル
+							</button>
+
+							<button
+								type="button"
+								className={
+									styles.postButton
+								}
+								onClick={
+									handleCreate
+								}
+								disabled={
+									!content.trim() &&
+									files.length ===
+									0
+								}
+							>
+								投稿
+							</button>
+						</div>
 					</div>
-				</div>
+				)}
 			</div>
 		</div>
 	);

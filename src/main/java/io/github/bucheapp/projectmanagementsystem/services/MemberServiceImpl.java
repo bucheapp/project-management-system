@@ -152,8 +152,19 @@ public class MemberServiceImpl implements MemberService {
 									"Project role not found"
 							)
 					);
+			
+			ProjectPermission viewProjectCommentProjectPermission = projectPermissionRepository
+					.findByName("VIEW_PROJECT_COMMENT")
+					.orElseThrow(
+							() -> new ApiException(
+									HttpStatus.NOT_FOUND,
+									ErrorCode.PROJECT_ROLE_NOT_FOUND,
+									"Project role not found"
+							)
+					);
 
 			newMember.getProjectRoles().add(userProjectRole);
+			newMember.getProjectPermissions().add(viewProjectCommentProjectPermission);
 		} else {
 			newMember = nowMember.get();
 			
