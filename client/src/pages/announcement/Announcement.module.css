@@ -1,0 +1,640 @@
+.overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 1000;
+
+	display: flex;
+	justify-content: center;
+	align-items: center;
+
+	padding: 24px;
+
+	box-sizing: border-box;
+
+	background-color: rgba(0, 0, 0, 0.45);
+
+	overflow-y: auto;
+}
+
+.card {
+	width: 100%;
+	max-width: 720px;
+	max-height: calc(100vh - 48px);
+
+	display: flex;
+	flex-direction: column;
+
+	background-color: #ffffff;
+
+	border-radius: 14px;
+
+	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+
+	overflow: hidden;
+}
+
+.header {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+
+	position: relative;
+
+	padding: 24px 56px 20px;
+
+	border-bottom: 1px solid #eeeeee;
+
+	flex-shrink: 0;
+
+	text-align: center;
+}
+
+.header > div {
+	width: 100%;
+}
+
+.title {
+	margin: 0;
+
+	color: #222222;
+
+	font-size: 20px;
+	font-weight: 700;
+
+	line-height: 1.5;
+}
+
+.description {
+	margin: 6px 0 0;
+
+	color: #888888;
+
+	font-size: 12px;
+	line-height: 1.6;
+}
+
+.closeButton {
+	position: absolute;
+	top: 20px;
+	right: 20px;
+
+	width: 32px;
+	height: 32px;
+
+	display: flex;
+	align-items: center;
+	justify-content: center;
+
+	padding: 0;
+
+	border: none;
+	border-radius: 6px;
+
+	background-color: transparent;
+	color: #777777;
+
+	font-size: 24px;
+	line-height: 1;
+
+	cursor: pointer;
+
+	transition:
+		background-color 0.15s ease,
+		color 0.15s ease;
+}
+
+.closeButton:hover {
+	background-color: #f5f5f5;
+	color: #333333;
+}
+
+.announcementList {
+	min-height: 0;
+	flex: 1;
+
+	padding: 20px 24px;
+
+	box-sizing: border-box;
+
+	overflow-y: auto;
+}
+
+.loadingMore {
+	padding: 2px 0 14px;
+
+	color: #999999;
+
+	font-size: 11px;
+
+	text-align: center;
+}
+
+.message {
+	padding: 40px 24px;
+
+	color: #666666;
+
+	font-size: 14px;
+
+	text-align: center;
+}
+
+.empty {
+	padding: 40px 24px;
+
+	color: #888888;
+
+	font-size: 14px;
+
+	text-align: center;
+}
+
+.error {
+	margin-bottom: 16px;
+	padding: 10px 12px;
+
+	border-radius: 6px;
+
+	background-color: #fff1f2;
+	color: #dc2626;
+
+	font-size: 13px;
+
+	line-height: 1.5;
+
+	text-align: center;
+}
+
+.announcement {
+	padding: 18px 20px;
+
+	border: 1px solid #eeeeee;
+	border-radius: 10px;
+
+	background-color: #ffffff;
+
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+
+	transition:
+		border-color 0.15s ease,
+		box-shadow 0.15s ease;
+}
+
+.announcement + .announcement {
+	margin-top: 12px;
+}
+
+.announcement:hover {
+	border-color: #dddddd;
+
+	box-shadow: 0 3px 10px rgba(0, 0, 0, 0.07);
+}
+
+.announcement:first-child {
+	margin-top: 0;
+}
+
+.announcementHeader {
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+
+	gap: 12px;
+
+	text-align: center;
+}
+
+.announcementHeading {
+	min-width: 0;
+
+	width: 100%;
+}
+
+.announcementTitle {
+	margin: 0;
+
+	color: #222222;
+
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1.5;
+
+	word-break: break-word;
+
+	text-align: center;
+}
+
+.meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+
+	gap: 0;
+
+	margin-top: 6px;
+
+	color: #999999;
+
+	font-size: 11px;
+	line-height: 1.5;
+
+	text-align: center;
+}
+
+.meta span:not(:last-child)::after {
+	content: "・";
+
+	margin: 0 8px;
+
+	color: #cccccc;
+}
+
+.announcementContent {
+	margin: 14px 0 0;
+
+	color: #333333;
+
+	font-size: 14px;
+	line-height: 1.8;
+
+	white-space: pre-wrap;
+	word-break: break-word;
+
+	text-align: center;
+}
+
+.actions {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+
+	gap: 16px;
+
+	margin-top: 14px;
+}
+
+.actions button {
+	padding: 0;
+
+	border: none;
+
+	background-color: transparent;
+
+	font-family: inherit;
+	font-size: 12px;
+
+	cursor: pointer;
+
+	transition:
+		color 0.15s ease,
+		opacity 0.15s ease;
+}
+
+.editButton {
+	color: #888888;
+}
+
+.editButton:hover:not(:disabled) {
+	color: #333333;
+}
+
+.deleteButton {
+	color: #dc2626;
+}
+
+.deleteButton:hover:not(:disabled) {
+	color: #b91c1c;
+}
+
+.actions button:disabled {
+	color: #cccccc;
+
+	cursor: not-allowed;
+}
+
+.editForm {
+	width: 100%;
+
+	text-align: center;
+}
+
+.editTitle {
+	width: 100%;
+	height: 38px;
+
+	padding: 0 10px;
+
+	box-sizing: border-box;
+
+	border: 1px solid #dddddd;
+	border-radius: 6px;
+
+	background-color: #ffffff;
+	color: #333333;
+
+	font-family: inherit;
+	font-size: 15px;
+
+	outline: none;
+
+	text-align: center;
+}
+
+.editTitle:focus {
+	border-color: #999999;
+}
+
+.textarea {
+	width: 100%;
+	min-height: 90px;
+
+	margin-top: 8px;
+	padding: 10px;
+
+	box-sizing: border-box;
+
+	border: 1px solid #dddddd;
+	border-radius: 6px;
+
+	background-color: #ffffff;
+	color: #333333;
+
+	resize: vertical;
+
+	font-family: inherit;
+	font-size: 14px;
+	line-height: 1.6;
+
+	outline: none;
+}
+
+.textarea:focus {
+	border-color: #999999;
+}
+
+.editForm .textarea {
+	text-align: center;
+}
+
+.editActions {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+
+	gap: 8px;
+
+	margin-top: 10px;
+}
+
+.cancelButton,
+.saveButton {
+	height: 32px;
+
+	padding: 0 16px;
+
+	border-radius: 5px;
+
+	font-family: inherit;
+	font-size: 12px;
+
+	cursor: pointer;
+
+	transition:
+		background-color 0.15s ease,
+		border-color 0.15s ease,
+		color 0.15s ease,
+		opacity 0.15s ease;
+}
+
+.cancelButton {
+	border: 1px solid #dddddd;
+
+	background-color: #ffffff;
+	color: #666666;
+}
+
+.cancelButton:hover {
+	background-color: #f5f5f5;
+}
+
+.saveButton {
+	border: none;
+
+	background-color: #333333;
+	color: #ffffff;
+}
+
+.saveButton:hover:not(:disabled) {
+	background-color: #222222;
+}
+
+.saveButton:disabled {
+	background-color: #cccccc;
+
+	cursor: not-allowed;
+}
+
+.form {
+	padding: 18px 24px 22px;
+
+	border-top: 1px solid #eeeeee;
+
+	background-color: #ffffff;
+
+	flex-shrink: 0;
+
+	text-align: center;
+}
+
+.formHeader {
+	margin-bottom: 12px;
+
+	text-align: center;
+}
+
+.formTitle {
+	color: #555555;
+
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.input {
+	width: 100%;
+	height: 40px;
+
+	padding: 0 12px;
+
+	box-sizing: border-box;
+
+	border: 1px solid #dddddd;
+	border-radius: 6px;
+
+	background-color: #ffffff;
+	color: #333333;
+
+	font-family: inherit;
+	font-size: 14px;
+
+	outline: none;
+
+	text-align: center;
+
+	transition:
+		border-color 0.15s ease,
+		box-shadow 0.15s ease;
+}
+
+.input::placeholder {
+	color: #aaaaaa;
+	text-align: center;
+}
+
+.input:focus {
+	border-color: #999999;
+
+	box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.04);
+}
+
+.form .textarea {
+	min-height: 76px;
+	max-height: 160px;
+
+	margin-top: 8px;
+
+	text-align: center;
+}
+
+.form .textarea::placeholder {
+	color: #aaaaaa;
+
+	text-align: center;
+}
+
+.createButton {
+	width: 100%;
+	height: 38px;
+
+	margin-top: 10px;
+
+	border: none;
+	border-radius: 6px;
+
+	background-color: #333333;
+	color: #ffffff;
+
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: 600;
+
+	cursor: pointer;
+
+	transition:
+		background-color 0.15s ease,
+		opacity 0.15s ease;
+}
+
+.createButton:hover:not(:disabled) {
+	background-color: #222222;
+}
+
+.createButton:disabled {
+	background-color: #cccccc;
+
+	cursor: not-allowed;
+}
+
+@media (max-width: 700px) {
+	.overlay {
+		align-items: flex-start;
+
+		padding: 16px;
+	}
+
+	.card {
+		max-height: calc(100vh - 32px);
+	}
+
+	.header {
+		padding: 20px 48px 18px;
+	}
+
+	.closeButton {
+		top: 16px;
+		right: 16px;
+	}
+
+	.announcementList {
+		padding: 16px;
+	}
+
+	.announcement {
+		padding: 16px;
+	}
+
+	.form {
+		padding: 16px 16px 18px;
+	}
+}
+
+@media (max-width: 400px) {
+	.overlay {
+		padding: 10px;
+	}
+
+	.card {
+		max-height: calc(100vh - 20px);
+
+		border-radius: 10px;
+	}
+
+	.header {
+		padding: 18px 44px 16px;
+	}
+
+	.closeButton {
+		top: 13px;
+		right: 12px;
+	}
+
+	.title {
+		font-size: 18px;
+	}
+
+	.description {
+		font-size: 11px;
+	}
+
+	.announcementList {
+		padding: 12px;
+	}
+
+	.announcement {
+		padding: 14px;
+	}
+
+	.announcementTitle {
+		font-size: 15px;
+	}
+
+	.meta {
+		display: block;
+	}
+
+	.meta span {
+		display: inline;
+	}
+
+	.announcementContent {
+		font-size: 13px;
+	}
+
+	.actions {
+		gap: 14px;
+	}
+
+	.form {
+		padding: 14px 12px 16px;
+	}
+}

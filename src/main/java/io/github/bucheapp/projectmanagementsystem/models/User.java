@@ -16,8 +16,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -37,22 +40,32 @@ public class User {
 	@Column
 	private long id;
 	
-	@Column
+	@Column(length = 39)
+	@Pattern(regexp = "^[\\p{L}]+$")
+	@Size(min = 1, max = 39)
 	@NotBlank
 	private String name;
 	
-	@Column(unique=true)
+	@Column(unique=true,length = 39)
 	@NotBlank
+	@Size(min = 1, max = 50)
+	@Pattern(regexp = "^[a-zA-Z0-9-]+$")
 	private String displayName;
 	
-	@Column(unique=true)
+	@Column(unique=true,length = 36)
 	@NotNull
+	@Pattern(regexp = "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$")
+	@Size(max = 36)
 	private String displayId;
 
-	@Column(unique=true)
+	@Column(unique=true,length = 254)
+	@Email
+	@Size(max = 254)
 	private String email;
 	
-	@Column
+	@Column(length = 50)
+	@Pattern(regexp = "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$")
+	@Size(max = 50)
 	private String iconUrl;
 
 	@ManyToMany(fetch = FetchType.EAGER)
@@ -66,11 +79,13 @@ public class User {
 	@Enumerated(EnumType.STRING)
 	private Provider provider;
 
-	@Column
+	@Column(length = 50)
 	@NotNull
 	private String providerId;
 	
-	@Column
+	@Column(length = 30)
+	@Pattern(regexp = "^[a-zA-Z0-9_]+$")
+	@Size(min = 1,max = 30)
 	private String password;
 
 	@Column

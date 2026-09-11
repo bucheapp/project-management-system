@@ -12,6 +12,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -26,12 +27,13 @@ public class Document {
 	@Column
 	private long id;
 	
-	@Column(unique=true)
+	@Column(unique=true,length = 50)
 	@NotBlank
 	private String url;
 	
-	@Column
+	@Column(length = 100)
 	@NotBlank
+	@Size(min = 1,max = 30)
 	private String filename;
 	
 	@ManyToOne

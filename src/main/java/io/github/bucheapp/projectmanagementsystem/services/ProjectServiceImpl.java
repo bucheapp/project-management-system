@@ -345,30 +345,41 @@ public class ProjectServiceImpl implements ProjectService {
 					"You do not have permission to perform this action on this project."
 			);
 		}
+		
+		boolean isUpdated = false;
 
 		if (updateProjectRequest.getTitle() != null) {
+			isUpdated = true;
 			project.setTitle(updateProjectRequest.getTitle());
 		}
 
 		if (updateProjectRequest.getDescription() != null) {
+			isUpdated = true;
 			project.setDescription(updateProjectRequest.getDescription());
 		}
 
 		if (updateProjectRequest.getStartDate() != null) {
+			isUpdated = true;
 			project.setStartDate(updateProjectRequest.getStartDate());
 		}
 
 		if (updateProjectRequest.getEndDate() != null) {
+			isUpdated = true;
 			project.setEndDate(updateProjectRequest.getEndDate());
 		}
 
 		if (updateProjectRequest.isArchive()) {
+			isUpdated = true;
 			project.setArchivedAt(Instant.now());
 		} else {
+			isUpdated = true;
 			project.setArchivedAt(null);
 		}
-
-		projectRepository.save(project);
+		
+		if(isUpdated) {
+			project.setUpdatedAt(Instant.now());
+			projectRepository.save(project);
+		}
 	}
 
 	@Override

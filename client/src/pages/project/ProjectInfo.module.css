@@ -201,6 +201,9 @@
     cursor: pointer;
     z-index: 1000;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    transition:
+        background-color 0.2s ease,
+        transform 0.1s ease;
 }
 
 .commentButton:hover {
@@ -212,6 +215,40 @@
 }
 
 .commentIcon {
+    font-size: 20px;
+    line-height: 1;
+}
+
+.announcementButton {
+    position: fixed;
+    top: 16px;
+    right: 142px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background-color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 1000;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    transition:
+        background-color 0.2s ease,
+        transform 0.1s ease;
+}
+
+.announcementButton:hover {
+    background-color: #f3f3f3;
+}
+
+.announcementButton:active {
+    transform: translateY(1px);
+}
+
+.announcementIcon {
     font-size: 20px;
     line-height: 1;
 }
@@ -236,6 +273,13 @@
     .commentButton {
         top: 12px;
         right: 60px;
+        width: 40px;
+        height: 40px;
+    }
+
+    .announcementButton {
+        top: 12px;
+        right: 108px;
         width: 40px;
         height: 40px;
     }

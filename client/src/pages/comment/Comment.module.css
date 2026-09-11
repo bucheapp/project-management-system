@@ -620,6 +620,18 @@
 	cursor: default;
 }
 
+.edited {
+	margin-left: 6px;
+
+	flex-shrink: 0;
+
+	color: #aaaaaa;
+
+	font-size: 10px;
+	font-weight: 400;
+	line-height: 1.4;
+}
+
 @media (max-width: 600px) {
 	.overlay {
 		justify-content: stretch;

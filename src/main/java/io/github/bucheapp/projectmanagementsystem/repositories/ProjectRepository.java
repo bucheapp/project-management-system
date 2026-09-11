@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import io.github.bucheapp.projectmanagementsystem.models.MemberState;
 import io.github.bucheapp.projectmanagementsystem.models.Project;
 
 public interface ProjectRepository extends JpaRepository<Project,Long> {
@@ -18,10 +19,12 @@ public interface ProjectRepository extends JpaRepository<Project,Long> {
 			SELECT m.project
 			FROM Member m
 			WHERE m.user.id = :userId
-			AND m.project.deletedAt IS NULL
+				AND m.state = :state
+				AND m.project.deletedAt IS NULL
 		""")
-	Page<Project> findProjectsByUserIdAndDeletedAtIsNull(
-		@Param("userId") long userId,
-		Pageable pageable
+	Page<Project> findProjectsByUserIdAndStateAndDeletedAtIsNull(
+			@Param("userId") long userId,
+			@Param("state") MemberState state,
+			Pageable pageable
 	);
 }

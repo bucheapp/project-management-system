@@ -64,7 +64,7 @@ public class AnnouncementController {
 	}
 
 	@PostMapping
-	public ResponseEntity<AnnouncementResponse> createEvent(
+	public ResponseEntity<AnnouncementResponse> createAnnouncement(
 			@PathVariable String projectDisplayId,
 			@RequestBody AnnouncementRequest announcementRequest) {
 
@@ -85,7 +85,7 @@ public class AnnouncementController {
 	}
 
 	@PutMapping("{announcementDisplayId}")
-	public ResponseEntity<Void> updateEvent(
+	public ResponseEntity<Void> updateAnnouncement(
 			@PathVariable String projectDisplayId,
 			@PathVariable String announcementDisplayId,
 			@RequestBody UpdateAnnouncementRequest updateAnnouncementRequest) {
@@ -106,7 +106,7 @@ public class AnnouncementController {
 	}
 
 	@DeleteMapping("{announcementDisplayId}")
-	public ResponseEntity<Void> deleteEvent(
+	public ResponseEntity<Void> deleteAnnouncement(
 			@PathVariable String projectDisplayId,
 			@PathVariable String announcementDisplayId) {
 

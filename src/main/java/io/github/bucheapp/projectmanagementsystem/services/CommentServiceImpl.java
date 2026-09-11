@@ -306,10 +306,18 @@ public class CommentServiceImpl implements CommentService {
 					ErrorCode.PROJECT_PERMISSION_DENIED,
 					"You can only edit your own comments");
 		}
-
-		comment.setContent(updateCommentRequest.getContent());
-
-		commentRepository.save(comment);
+		
+		boolean isUpdated = false;
+		
+		if(updateCommentRequest.getContent() != null) {
+			isUpdated = true;
+			comment.setContent(updateCommentRequest.getContent());
+		}
+		
+		if(isUpdated) {
+			comment.setUpdatedAt(Instant.now());
+			commentRepository.save(comment);
+		}
 	}
 
 	@Override

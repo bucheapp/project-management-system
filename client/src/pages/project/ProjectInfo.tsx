@@ -18,6 +18,7 @@ import UserIcon from "../user/UserIcon";
 import Comment from "../comment/Comment";
 import { useUser } from "../../contexts/UserContext";
 import ProjectRequest from "./ProjectRequest";
+import Announcement from "../announcement/Announcement";
 
 type ProjectInfoResponse = {
     totalTaskCount: number;
@@ -47,6 +48,8 @@ const ProjectInfo = () => {
     const { accessToken, setAccessToken } = useAccessToken();
 
     const [commentOpen, setCommentOpen] = useState(false);
+    const [announcementOpen, setAnnouncementOpen] =
+        useState(false);
 
     const [projectInfo, setProjectInfo] =
         useState<ProjectInfoResponse | null>(null);
@@ -65,7 +68,9 @@ const ProjectInfo = () => {
     useEffect(() => {
         const loadProject = async () => {
             if (!projectDisplayId) {
-                setError("プロジェクトが指定されていません。");
+                setError(
+                    "プロジェクトが指定されていません。"
+                );
                 setLoading(false);
                 return;
             }
@@ -77,10 +82,11 @@ const ProjectInfo = () => {
 
             let loadedProject: Project | null = null;
 
-            const nowAccessToken = await getAccessToken(
-                accessToken,
-                setAccessToken
-            );
+            const nowAccessToken =
+                await getAccessToken(
+                    accessToken,
+                    setAccessToken
+                );
 
             if (nowAccessToken === null) {
                 setError("ログインしていません。");
@@ -90,15 +96,17 @@ const ProjectInfo = () => {
 
             try {
                 if (user === null) {
-                    const userResponse = await fetchWithAuth({
-                        url: "http://localhost:8080/api/users/me",
-                        method: "GET",
-                        headers: {
-                            "Content-Type": "application/json",
-                        },
-                        nowAccessToken,
-                        setAccessToken,
-                    });
+                    const userResponse =
+                        await fetchWithAuth({
+                            url: "http://localhost:8080/api/users/me",
+                            method: "GET",
+                            headers: {
+                                "Content-Type":
+                                    "application/json",
+                            },
+                            nowAccessToken,
+                            setAccessToken,
+                        });
 
                     if (!userResponse.ok) {
                         const errorResponse: ErrorResponse =
@@ -122,19 +130,24 @@ const ProjectInfo = () => {
 
                 if (
                     project &&
-                    project.displayId === projectDisplayId
+                    project.displayId ===
+                        projectDisplayId
                 ) {
                     loadedProject = project;
                 } else {
-                    const response = await fetchWithAuth({
-                        url: `http://localhost:8080/api/projects/${projectDisplayId}`,
-                        method: "GET",
-                        headers: {
-                            "Content-Type": "application/json",
-                        },
-                        nowAccessToken,
-                        setAccessToken,
-                    });
+                    const response =
+                        await fetchWithAuth({
+                            url:
+                                `http://localhost:8080/api/projects/` +
+                                projectDisplayId,
+                            method: "GET",
+                            headers: {
+                                "Content-Type":
+                                    "application/json",
+                            },
+                            nowAccessToken,
+                            setAccessToken,
+                        });
 
                     if (!response.ok) {
                         const errorResponse: ErrorResponse =
@@ -146,7 +159,9 @@ const ProjectInfo = () => {
                             errorResponse.code ===
                                 "MEMBER_PENDING"
                         ) {
-                            setErrorCode(errorResponse.code);
+                            setErrorCode(
+                                errorResponse.code
+                            );
                             setLoading(false);
                             return;
                         }
@@ -161,19 +176,25 @@ const ProjectInfo = () => {
                         return;
                     }
 
-                    loadedProject = await response.json();
+                    loadedProject =
+                        await response.json();
 
                     setProject(loadedProject);
                 }
 
-                setCurrentProject(loadedProject);
+                setCurrentProject(
+                    loadedProject
+                );
 
                 const permissionResponse =
                     await fetchWithAuth({
-                        url: `http://localhost:8080/api/projects/${projectDisplayId}/members/me/permissions`,
+                        url:
+                            `http://localhost:8080/api/projects/` +
+                            `${projectDisplayId}/members/me/permissions`,
                         method: "GET",
                         headers: {
-                            "Content-Type": "application/json",
+                            "Content-Type":
+                                "application/json",
                         },
                         nowAccessToken,
                         setAccessToken,
@@ -202,15 +223,19 @@ const ProjectInfo = () => {
                     )
                 );
 
-                const infoResponse = await fetchWithAuth({
-                    url: `http://localhost:8080/api/projects/${projectDisplayId}/info`,
-                    method: "GET",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    nowAccessToken,
-                    setAccessToken,
-                });
+                const infoResponse =
+                    await fetchWithAuth({
+                        url:
+                            `http://localhost:8080/api/projects/` +
+                            `${projectDisplayId}/info`,
+                        method: "GET",
+                        headers: {
+                            "Content-Type":
+                                "application/json",
+                        },
+                        nowAccessToken,
+                        setAccessToken,
+                    });
 
                 if (!infoResponse.ok) {
                     const errorResponse: ErrorResponse =
@@ -229,7 +254,9 @@ const ProjectInfo = () => {
                 const projectInfoResponse: ProjectInfoResponse =
                     await infoResponse.json();
 
-                setProjectInfo(projectInfoResponse);
+                setProjectInfo(
+                    projectInfoResponse
+                );
             } catch {
                 setError(
                     "プロジェクト情報の取得に失敗しました。"
@@ -239,7 +266,7 @@ const ProjectInfo = () => {
             setLoading(false);
         };
 
-        loadProject();
+        void loadProject();
     }, [
         projectDisplayId,
         project,
@@ -258,20 +285,35 @@ const ProjectInfo = () => {
             "VIEW_PROJECT_COMMENT"
         );
 
+    const canCreateAnnouncement =
+        projectPermissions.has(
+            "CREATE_PROJECT_ANNOUNCEMENT"
+        );
+
     const handleEdit = () => {
         if (!projectDisplayId) {
             return;
         }
 
-        navigate(`/projects/${projectDisplayId}/edit`);
+        navigate(
+            `/projects/${projectDisplayId}/edit`
+        );
     };
 
-    if (errorCode === "MEMBER_NOT_FOUND") {
+    if (
+        errorCode === "MEMBER_NOT_FOUND"
+    ) {
         return <ProjectRequest />;
     }
 
-    if (errorCode === "MEMBER_PENDING") {
-        return <ProjectRequest pending={true} />;
+    if (
+        errorCode === "MEMBER_PENDING"
+    ) {
+        return (
+            <ProjectRequest
+                pending={true}
+            />
+        );
     }
 
     if (loading) {
@@ -279,11 +321,21 @@ const ProjectInfo = () => {
             <div className={styles.page}>
                 <SideBar
                     selected="info"
-                    projectDisplayId={projectDisplayId}
+                    projectDisplayId={
+                        projectDisplayId
+                    }
                 />
 
-                <main className={styles.content}>
-                    <div className={styles.message}>
+                <main
+                    className={
+                        styles.content
+                    }
+                >
+                    <div
+                        className={
+                            styles.message
+                        }
+                    >
                         読み込み中...
                     </div>
                 </main>
@@ -296,11 +348,21 @@ const ProjectInfo = () => {
             <div className={styles.page}>
                 <SideBar
                     selected="info"
-                    projectDisplayId={projectDisplayId}
+                    projectDisplayId={
+                        projectDisplayId
+                    }
                 />
 
-                <main className={styles.content}>
-                    <div className={styles.error}>
+                <main
+                    className={
+                        styles.content
+                    }
+                >
+                    <div
+                        className={
+                            styles.error
+                        }
+                    >
                         {error}
                     </div>
                 </main>
@@ -313,11 +375,21 @@ const ProjectInfo = () => {
             <div className={styles.page}>
                 <SideBar
                     selected="info"
-                    projectDisplayId={projectDisplayId}
+                    projectDisplayId={
+                        projectDisplayId
+                    }
                 />
 
-                <main className={styles.content}>
-                    <div className={styles.message}>
+                <main
+                    className={
+                        styles.content
+                    }
+                >
+                    <div
+                        className={
+                            styles.message
+                        }
+                    >
                         プロジェクト情報がありません。
                     </div>
                 </main>
@@ -336,14 +408,18 @@ const ProjectInfo = () => {
 
             <SideBar
                 selected="info"
-                projectDisplayId={projectDisplayId}
+                projectDisplayId={
+                    projectDisplayId
+                }
             />
 
             {canViewProjectComment && (
                 <>
                     <button
                         type="button"
-                        className={styles.commentButton}
+                        className={
+                            styles.commentButton
+                        }
                         onClick={() =>
                             setCommentOpen(true)
                         }
@@ -365,21 +441,85 @@ const ProjectInfo = () => {
                         }
                         commentLocation="PROJECT"
                         locationDisplayId={
-                            projectDisplayId || ""
+                            projectDisplayId ||
+                            ""
                         }
                     />
                 </>
             )}
 
-            <main className={styles.content}>
-                <h1 className={styles.title}>
+            {!commentOpen && (
+                <>
+                    <button
+                        type="button"
+                        className={
+                            styles.announcementButton
+                        }
+                        onClick={() =>
+                            setAnnouncementOpen(
+                                true
+                            )
+                        }
+                        aria-label="お知らせ"
+                    >
+                        <span
+                            className={
+                                styles.announcementIcon
+                            }
+                        >
+                            📢
+                        </span>
+                    </button>
+
+                    {announcementOpen && (
+                        <Announcement
+                            open={
+                                announcementOpen
+                            }
+                            onClose={() =>
+                                setAnnouncementOpen(
+                                    false
+                                )
+                            }
+                            projectDisplayId={
+                                projectDisplayId ||
+                                ""
+                            }
+                            canCreate={
+                                canCreateAnnouncement
+                            }
+                        />
+                    )}
+                </>
+            )}
+
+            <main
+                className={styles.content}
+            >
+                <h1
+                    className={styles.title}
+                >
                     プロジェクトの情報
                 </h1>
 
-                <div className={styles.project}>
-                    <div className={styles.projectHeader}>
-                        <h2 className={styles.projectTitle}>
-                            {currentProject.title}
+                <div
+                    className={
+                        styles.project
+                    }
+                >
+                    <div
+                        className={
+                            styles.projectHeader
+                        }
+                    >
+                        <h2
+                            className={
+                                styles.projectTitle
+                            }
+                        >
+                            {
+                                currentProject.title
+                            }
                         </h2>
 
                         <p
@@ -387,13 +527,24 @@ const ProjectInfo = () => {
                                 styles.projectDisplayId
                             }
                         >
-                            @{currentProject.displayId}
+                            @
+                            {
+                                currentProject.displayId
+                            }
                         </p>
                     </div>
 
                     {currentProject.description && (
-                        <div className={styles.description}>
-                            <span className={styles.label}>
+                        <div
+                            className={
+                                styles.description
+                            }
+                        >
+                            <span
+                                className={
+                                    styles.label
+                                }
+                            >
                                 説明
                             </span>
 
@@ -402,13 +553,23 @@ const ProjectInfo = () => {
                                     styles.descriptionText
                                 }
                             >
-                                {currentProject.description}
+                                {
+                                    currentProject.description
+                                }
                             </p>
                         </div>
                     )}
 
-                    <div className={styles.statistics}>
-                        <div className={styles.stat}>
+                    <div
+                        className={
+                            styles.statistics
+                        }
+                    >
+                        <div
+                            className={
+                                styles.stat
+                            }
+                        >
                             <span
                                 className={
                                     styles.statLabel
@@ -422,12 +583,18 @@ const ProjectInfo = () => {
                                     styles.statValue
                                 }
                             >
-                                {projectInfo?.totalTaskCount ??
-                                    0}
+                                {
+                                    projectInfo?.totalTaskCount ??
+                                    0
+                                }
                             </span>
                         </div>
 
-                        <div className={styles.stat}>
+                        <div
+                            className={
+                                styles.stat
+                            }
+                        >
                             <span
                                 className={
                                     styles.statLabel
@@ -441,12 +608,18 @@ const ProjectInfo = () => {
                                     styles.statValue
                                 }
                             >
-                                {projectInfo?.completedTaskCount ??
-                                    0}
+                                {
+                                    projectInfo?.completedTaskCount ??
+                                    0
+                                }
                             </span>
                         </div>
 
-                        <div className={styles.stat}>
+                        <div
+                            className={
+                                styles.stat
+                            }
+                        >
                             <span
                                 className={
                                     styles.statLabel
@@ -460,39 +633,61 @@ const ProjectInfo = () => {
                                     styles.statValue
                                 }
                             >
-                                {projectInfo?.totalMemberCount ??
-                                    0}
+                                {
+                                    projectInfo?.totalMemberCount ??
+                                    0
+                                }
                             </span>
                         </div>
                     </div>
 
-                    <div className={styles.owner}>
-                        <span className={styles.label}>
+                    <div
+                        className={
+                            styles.owner
+                        }
+                    >
+                        <span
+                            className={
+                                styles.label
+                            }
+                        >
                             オーナー
                         </span>
 
-                        <div className={styles.ownerUser}>
+                        <div
+                            className={
+                                styles.ownerUser
+                            }
+                        >
                             <img
                                 className={
                                     styles.ownerIcon
                                 }
                                 src={toResourceUrl(
                                     "public/icons/",
-                                    currentProject.owner
-                                        .user.iconUrl
+                                    currentProject
+                                        .owner
+                                        .user
+                                        .iconUrl
                                 )}
                                 alt={`${currentProject.owner.user.name}のアイコン`}
                             />
 
-                            <div className={styles.ownerInfo}>
+                            <div
+                                className={
+                                    styles.ownerInfo
+                                }
+                            >
                                 <span
                                     className={
                                         styles.ownerName
                                     }
                                 >
                                     {
-                                        currentProject.owner
-                                            .user.name
+                                        currentProject
+                                            .owner
+                                            .user
+                                            .name
                                     }
                                 </span>
 
@@ -503,8 +698,10 @@ const ProjectInfo = () => {
                                 >
                                     @
                                     {
-                                        currentProject.owner
-                                            .user.displayName
+                                        currentProject
+                                            .owner
+                                            .user
+                                            .displayName
                                     }
                                 </span>
                             </div>
@@ -512,13 +709,19 @@ const ProjectInfo = () => {
                     </div>
 
                     {canEditProject && (
-                        <div className={styles.editSection}>
+                        <div
+                            className={
+                                styles.editSection
+                            }
+                        >
                             <button
                                 type="button"
                                 className={
                                     styles.editButton
                                 }
-                                onClick={handleEdit}
+                                onClick={
+                                    handleEdit
+                                }
                             >
                                 プロジェクトを編集
                             </button>

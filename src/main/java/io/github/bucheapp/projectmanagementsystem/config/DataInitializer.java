@@ -158,8 +158,7 @@ public class DataInitializer implements CommandLineRunner {
 
 		ProjectPermission deleteEventCommentProjectPermission =
 				createProjectPermissionIfNotExists("DELETE_EVENT_COMMENT");
-
-
+		
 		ProjectPermission createAnnouncementProjectPermission =
 				createProjectPermissionIfNotExists("CREATE_ANNOUNCEMENT");
 
@@ -273,8 +272,7 @@ public class DataInitializer implements CommandLineRunner {
 		superAdminProjectRole.getProjectPermissions().add(createEventCommentProjectPermission);
 		superAdminProjectRole.getProjectPermissions().add(editEventCommentProjectPermission);
 		superAdminProjectRole.getProjectPermissions().add(deleteEventCommentProjectPermission);
-
-
+		
 		superAdminProjectRole.getProjectPermissions().add(createAnnouncementProjectPermission);
 		superAdminProjectRole.getProjectPermissions().add(editAnnouncementProjectPermission);
 		superAdminProjectRole.getProjectPermissions().add(deleteAnnouncementProjectPermission);

@@ -21,6 +21,7 @@ import io.github.bucheapp.projectmanagementsystem.dto.request.UpdateUserStateReq
 import io.github.bucheapp.projectmanagementsystem.dto.request.UserRequest;
 import io.github.bucheapp.projectmanagementsystem.exception.ApiException;
 import io.github.bucheapp.projectmanagementsystem.models.ErrorCode;
+import io.github.bucheapp.projectmanagementsystem.models.MemberState;
 import io.github.bucheapp.projectmanagementsystem.models.Project;
 import io.github.bucheapp.projectmanagementsystem.models.Provider;
 import io.github.bucheapp.projectmanagementsystem.models.User;
@@ -95,8 +96,9 @@ public class UserServiceImpl implements UserService {
 				)
 		);
 
-		return projectRepository.findProjectsByUserIdAndDeletedAtIsNull(
+		return projectRepository.findProjectsByUserIdAndStateAndDeletedAtIsNull(
 				userId,
+				MemberState.JOINING,
 				pageable
 		);
 	}
@@ -200,7 +202,10 @@ public class UserServiceImpl implements UserService {
 				)
 		);
 		
+		boolean isUpdated = false;
+		
 		if (updateUserRequest.getName() != null) {
+			isUpdated = true;
 			user.setName(updateUserRequest.getName());
 		}
 		
@@ -217,17 +222,23 @@ public class UserServiceImpl implements UserService {
 						"This display name is already in use."
 				);
 			}
+			
+			isUpdated = true;
 
 			user.setDisplayName(updateUserRequest.getDisplayName());
 		}
 
 		
 		if (updateUserRequest.getIconFile() != null) {
+			isUpdated = true;
 			String ionUrl = fileService.createIcon(updateUserRequest.getIconFile());
 			user.setIconUrl(ionUrl);
 		}
 		
-		userRepository.save(user);
+		if(isUpdated) {
+			user.setUpdatedAt(Instant.now());
+			userRepository.save(user);
+		}
 	}
 	
 	@Override

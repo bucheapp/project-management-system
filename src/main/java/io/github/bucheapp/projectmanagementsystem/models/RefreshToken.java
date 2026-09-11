@@ -25,7 +25,7 @@ public class RefreshToken {
 	@Column
 	private long id;
 
-	@Column(unique = true)
+	@Column(unique = true,length = 255)
 	@NotNull
 	private String token;
 	

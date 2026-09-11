@@ -400,32 +400,43 @@ public class EventServiceImpl implements EventService {
 								"Event not found"
 						)
 				);
+		
+		boolean isUpdated = false;
 
 		if (updateEventRequest.getTitle() != null) {
+			isUpdated = true;
 			event.setTitle(updateEventRequest.getTitle());
 		}
 
 		if (updateEventRequest.getContent() != null) {
+			isUpdated = true;
 			event.setContent(updateEventRequest.getContent());
 		}
 
 		if (updateEventRequest.getType() != null) {
+			isUpdated = true;
 			event.setType(updateEventRequest.getType());
 		}
 
 		if (updateEventRequest.getPriority() != null) {
+			isUpdated = true;
 			event.setPriority(updateEventRequest.getPriority());
 		}
 
 		if (updateEventRequest.getStartDate() != null) {
+			isUpdated = true;
 			event.setStartDate(updateEventRequest.getStartDate());
 		}
 
 		if (updateEventRequest.getEndDate() != null) {
+			isUpdated = true;
 			event.setEndDate(updateEventRequest.getEndDate());
 		}
-
-		eventRepository.save(event);
+		
+		if(isUpdated) {
+			event.setUpdatedAt(Instant.now());
+			eventRepository.save(event);
+		}
 	}
 
 	@Override

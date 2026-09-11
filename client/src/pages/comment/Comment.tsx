@@ -48,7 +48,7 @@ type CommentResponse = {
 	content: string;
 	filePaths: string[];
 	createdAt: string;
-	updatedAt: string;
+	updatedAt: string | null;
 };
 
 type CommentResponses = {
@@ -1555,6 +1555,17 @@ const Comment = ({
 												comment.createdAt
 											)}
 										</span>
+
+										{comment.updatedAt !==
+											null && (
+											<span
+												className={
+													styles.edited
+												}
+											>
+												編集済み
+											</span>
+										)}
 									</div>
 
 									{editingCommentId ===

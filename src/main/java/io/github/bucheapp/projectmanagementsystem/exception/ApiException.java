@@ -6,9 +6,15 @@ import io.github.bucheapp.projectmanagementsystem.models.ErrorCode;
 
 public class ApiException extends RuntimeException {
 	private final HttpStatus status;
-	private final ErrorCode code;
+	private final String code;
 
 	public ApiException(HttpStatus status, ErrorCode code,String message) {
+		super(message);
+		this.status = status;
+		this.code = code.toString();
+	}
+	
+	public ApiException(HttpStatus status, String code,String message) {
 		super(message);
 		this.status = status;
 		this.code = code;
@@ -18,7 +24,7 @@ public class ApiException extends RuntimeException {
 		return status;
 	}
 
-	public ErrorCode getCode() {
+	public String getCode() {
 		return code;
 	}
 }

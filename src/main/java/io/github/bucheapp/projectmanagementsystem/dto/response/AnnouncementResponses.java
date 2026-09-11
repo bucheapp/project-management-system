@@ -4,7 +4,11 @@ import java.util.HashSet;
 import java.util.Set;
 
 import io.github.bucheapp.projectmanagementsystem.models.Announcement;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
+@Data
+@NoArgsConstructor
 public class AnnouncementResponses {
 	Set<AnnouncementResponse> announcements = new HashSet<>();
 	

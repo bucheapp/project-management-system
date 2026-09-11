@@ -392,16 +392,21 @@ public class TaskServiceImpl implements TaskService {
 								"Task not found"
 						)
 				);
+		
+		boolean isUpdated = false;
 
 		if (updateTaskRequest.getTitle() != null) {
+			isUpdated = true;
 			task.setTitle(updateTaskRequest.getTitle());
 		}
 
 		if (updateTaskRequest.getContent() != null) {
+			isUpdated = true;
 			task.setContent(updateTaskRequest.getContent());
 		}
 
 		if (updateTaskRequest.getAssigneeMembers() != null) {
+			isUpdated = true;
 			task.setAssigneeMembers(updateTaskRequest.getAssigneeMembers());
 		}
 
@@ -410,22 +415,29 @@ public class TaskServiceImpl implements TaskService {
 		}
 
 		if (updateTaskRequest.getProgress() != null) {
+			isUpdated = true;
 			task.setProgress(updateTaskRequest.getProgress());
 		}
 
 		if (updateTaskRequest.getPriority() != null) {
+			isUpdated = true;
 			task.setPriority(updateTaskRequest.getPriority());
 		}
 
 		if (updateTaskRequest.getStartDate() != null) {
+			isUpdated = true;
 			task.setStartDate(updateTaskRequest.getStartDate());
 		}
 
 		if (updateTaskRequest.getEndDate() != null) {
+			isUpdated = true;
 			task.setEndDate(updateTaskRequest.getEndDate());
 		}
-
-		taskRepository.save(task);
+		
+		if(isUpdated) {
+			task.setUpdatedAt(Instant.now());
+			taskRepository.save(task);
+		}
 	}
 
 	@Override

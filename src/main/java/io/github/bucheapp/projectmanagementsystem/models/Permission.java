@@ -21,7 +21,7 @@ public class Permission {
 	@Column
 	private long id;
 
-	@Column(unique=true)
+	@Column(unique=true,length = 50)
 	@NotBlank
 	private String name;
 	

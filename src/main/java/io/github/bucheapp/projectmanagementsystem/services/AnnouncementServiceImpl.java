@@ -186,6 +186,7 @@ public class AnnouncementServiceImpl implements AnnouncementService {
 		announcement.setTitle(announcementRequest.getTitle());
 		announcement.setContent(announcementRequest.getContent());
 		announcement.setProject(project);
+		announcement.setCreator(member);
 		announcement.setCreatedAt(Instant.now());
 
 		return announcementRepository.save(announcement);
@@ -233,18 +234,23 @@ public class AnnouncementServiceImpl implements AnnouncementService {
 		);
 
 		Announcement announcement = getAnnouncement(announcementDisplayId);
+		
+		boolean isUpdated = false;
 
 		if (updateAnnouncementRequest.getTitle() != null) {
+			isUpdated = true;
 			announcement.setTitle(updateAnnouncementRequest.getTitle());
 		}
 
 		if (updateAnnouncementRequest.getContent() != null) {
+			isUpdated = true;
 			announcement.setContent(updateAnnouncementRequest.getContent());
 		}
-
-		announcement.setUpdatedAt(Instant.now());
-
-		announcementRepository.save(announcement);
+		
+		if(isUpdated) {
+			announcement.setUpdatedAt(Instant.now());
+			announcementRepository.save(announcement);
+		}
 	}
 
 	@Override

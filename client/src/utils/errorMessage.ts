@@ -24,6 +24,43 @@ const ERROR_MESSAGES: Record<string, string> = {
     ACCESS_TOKEN_GENERATION_FAILED: 'アクセストークンの生成に失敗しました。',
     MEMBER_PENDING: 'このメンバーは承認待ちです。',
     MEMBER_ALREADY_EXISTS: 'このメンバーは既に存在します。',
+
+    USER_NAME_INVALID: 'ユーザー名が不正です。',
+    DISPLAY_NAME_REQUIRED: '表示名を入力してください。',
+    DISPLAY_NAME_INVALID: '表示名が不正です。',
+    EMAIL_INVALID: 'メールアドレスが不正です。',
+    PASSWORD_INVALID: 'パスワードが不正です。',
+
+    TASK_TITLE_REQUIRED: 'タスクのタイトルを入力してください。',
+    TASK_CONTENT_INVALID: 'タスクの内容が不正です。',
+    TASK_PROGRESS_REQUIRED: 'タスクの進捗を入力してください。',
+    TASK_TYPE_REQUIRED: 'タスクの種類を選択してください。',
+    TASK_PRIORITY_REQUIRED: 'タスクの優先度を選択してください。',
+    TASK_START_DATE_REQUIRED: 'タスクの開始日を入力してください。',
+
+    PROJECT_TITLE_REQUIRED: 'プロジェクトのタイトルを入力してください。',
+    PROJECT_TITLE_INVALID: 'プロジェクトのタイトルが不正です。',
+    PROJECT_DESCRIPTION_INVALID: 'プロジェクトの説明が不正です。',
+    PROJECT_START_DATE_REQUIRED: 'プロジェクトの開始日を入力してください。',
+
+    EVENT_TITLE_REQUIRED: 'イベントのタイトルを入力してください。',
+    EVENT_TITLE_INVALID: 'イベントのタイトルが不正です。',
+    EVENT_CONTENT_INVALID: 'イベントの内容が不正です。',
+    EVENT_TYPE_REQUIRED: 'イベントの種類を選択してください。',
+    EVENT_PRIORITY_REQUIRED: 'イベントの優先度を選択してください。',
+    EVENT_START_DATE_REQUIRED: 'イベントの開始日を入力してください。',
+    EVENT_END_DATE_REQUIRED: 'イベントの終了日を入力してください。',
+
+    COMMENT_LOCATION_DISPLAY_ID_REQUIRED: 'コメントの表示位置IDを入力してください。',
+    COMMENT_LOCATION_DISPLAY_ID_INVALID: 'コメントの表示位置IDが不正です。',
+    COMMENT_LOCATION_REQUIRED: 'コメントの位置を入力してください。',
+    COMMENT_CONTENT_REQUIRED: 'コメントの内容を入力してください。',
+    COMMENT_CONTENT_INVALID: 'コメントの内容が不正です。',
+
+    ANNOUNCEMENT_TITLE_REQUIRED: 'お知らせのタイトルを入力してください。',
+    ANNOUNCEMENT_TITLE_INVALID: 'お知らせのタイトルが不正です。',
+    ANNOUNCEMENT_CONTENT_REQUIRED: 'お知らせの内容を入力してください。',
+    ANNOUNCEMENT_CONTENT_INVALID: 'お知らせの内容が不正です。',
 };
 
 export const getErrorMessage = (code: string): string => {
